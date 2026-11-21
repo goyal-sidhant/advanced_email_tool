@@ -57,8 +57,10 @@
 - **Open:** no business question is waiting. The office-PC checks (Decisions Log, Session 0, *Open*:
   checks 1-13; check 8 answered, check 7 answered by Q1 except OneDrive); the "to confirm when
   planned" points in the Brief, asked when their change is planned; whether and when to fix G43;
-  which of the bug hunt's defects G44-G143 to fix, and in what order, with its 29 questions for
-  the author (described below); and whether the toolkit's own `CLAUDE_TEMPLATE.md` gets the change
+  which of the bug hunt's defects G44-G143 to fix, and in what order (its 29 questions were
+  answered on 21-11-2026: see below); two facts the author still has to give for those answers
+  (BH9: the length of the shortest client code; BH22: whether any email uses a picture from the
+  firm's website); and whether the toolkit's own `CLAUDE_TEMPLATE.md` gets the change
   of Build Loop models described below, so that future projects follow it (the author's call; it
   is not in this repository).
 - **New gap G43 (found 03-11-2026 by the consistency check, reproduced):** clicking Resume Previous
@@ -73,8 +75,9 @@
   file, by ten Claude readers and by Codex, and the findings were re-checked on dummy data by
   independent checkers. Result: 100 further defects, **G44 to G143** (28 HIGH, 39 MEDIUM, 33 LOW),
   3 notes on weak tests, and one correction to the audit (G13 cannot happen through the window).
-  Nothing decided, nothing built, no code changed. `BUG_HUNT_advanced_email_tool.md` holds the
-  index, the author's 29 questions and a suggested order of repair;
+  Nothing built, no code changed. `BUG_HUNT_advanced_email_tool.md` holds the index, the author's
+  29 questions with the answers given on 21-11-2026 ("Agree all", Decided 36; called BH1-BH29 in
+  the Brief, Section 10) and a suggested order of repair;
   `BUG_HUNT_details_advanced_email_tool.md` holds the full entries;
   `BUG_HUNT_codex_reports_advanced_email_tool.md` holds Codex's reports word for word. The worst
   group is the record of a run: after a run stops, Resume Previous skips the clients whose emails
@@ -92,8 +95,10 @@
      safety-net tests T1-T7 (Decided 28), which must pass on today's code; then run the change
      through the Build Loop in CLAUDE.md — one step per "next".
    - when the change repairs a bug-hunt defect (G44-G143), read its full entry in
-     `BUG_HUNT_details_advanced_email_tool.md` first, and ask its "Your call" question before the
-     plan depends on it. The entry's line numbers are for v1.8.0.
+     `BUG_HUNT_details_advanced_email_tool.md` first. If it had a "Your call" question, the
+     author's answer (21-11-2026) is under it: confirm that answer with the author before the plan
+     depends on it, and ask for BH9's or BH22's missing fact if the change needs it. The entry's
+     line numbers are for v1.8.0.
 
 ## Step status
 
@@ -112,6 +117,9 @@
 - 13-11-2026 | Bug hunt | done | The whole app read by Claude and by Codex, findings re-checked on
   dummy data: 100 further defects G44-G143 listed in three `BUG_HUNT_…` files; none decided; no code
   changed; 82 tests passed on Windows in a throwaway copy.
+- 21-11-2026 | Bug hunt questions | done | The author answered all 29 ("Agree all", Decided 36):
+  answers recorded in the two bug hunt files, the Brief (BH1-BH29), the Decisions Log, this file and
+  CLAUDE.md; two facts still to come (BH9, BH22); no code changed.
 
 ## Hard-won lessons
 

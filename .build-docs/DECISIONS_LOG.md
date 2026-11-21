@@ -85,7 +85,7 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
     can reach clients (G31).
   - Not possible in this cloud session: opening the window, Outlook, Excel or the office share.
     What needs an office PC is listed under *Open*.
-- **Decided** (all by the author: 1-10 in the adoption request, 11-33 answering Q1-Q20, 34 and 35 later):
+- **Decided** (all by the author: 1-10 in the adoption request, 11-33 answering Q1-Q20, 34-36 later):
   1. Keep the app as it is: no rebuild, no new repository; all future changes happen in this one.
   2. This session adds documentation files only: no existing code file is changed, moved,
      reformatted or deleted.
@@ -239,6 +239,26 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
       nine-steps table: they no longer match `CLAUDE_TEMPLATE.md` word for word. The toolkit's own
       template is not in this repository and was not changed. What happens in each of the nine steps is
       unchanged; no code changed.
+  36. **The bug hunt's 29 questions answered (author, 21-11-2026): "Agree all"** — the reply to
+      Message 25, where Claude gave a suggested answer to each. Taken as the bug hunt's recommended
+      answer to each question, with Claude's four points: **BH7** (G57) a list saved by row number
+      before 5 July 2026 is refused, not shown for confirmation (Claude's suggestion; Message 25
+      offered both as safe and left the pick to the author, so "Agree all" is read as taking
+      Claude's — *the author may still choose the other*); **BH8** (G58) the ticks are found again
+      by address plus Identifier 1, as BH6 (G56) sets for saved lists; **BH9** (G59) whether a
+      minimum length counts as "no code" waits for the length of the office's shortest client code;
+      **BH22** (G94) whether pictures from the firm's website get a warning instead of a block waits
+      for the author to say whether any email uses one. The questions are numbered 1-29 in the bug
+      hunt file and BH1-BH29 in the Brief. Recorded under each question in
+      `BUG_HUNT_advanced_email_tool.md` (Section 5), under each entry in
+      `BUG_HUNT_details_advanced_email_tool.md`, and in the Brief (Section 10 table; Section 5, the
+      changes they widen; Section 6). The answers settle how each defect is repaired, not whether or
+      when: which defects to fix, and in what order, is still the author's call. Two "to confirm
+      when planned" points of the Brief are settled in part: Change 4 (a profile whose Excel file
+      cannot be found or opened: stop and change nothing, BH15) and Change 10 (a) (headings that
+      differ only in capitals are repeats, BH10; spaces still open). One is added to Change 2:
+      whether Refresh, and Change 1's check of "the same clients", also match by address plus
+      Identifier 1. Nothing built.
 - **Assumptions** (technical only — they stand unless the author objects):
   - A. The project tag in file names is `advanced_email_tool` (the repository's name).
   - B. The audit and the Brief describe `main` at commit `f5b9511` (v1.8.0).
@@ -327,7 +347,10 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
   - Business questions — the full list, with recommended defaults, is at the end of the Brief.
     Q1-Q20 answered 03-11-2026 (Decided 11-33): Q18 and Q19 came from the Q13 answer, Q20 from
     checking Q19. No business question is open; the points marked "to confirm when planned" in the
-    Brief are asked when their change is planned.
+    Brief are asked when their change is planned. The bug hunt's 29 questions (BH1-BH29) were
+    answered on 21-11-2026 (Decided 36); two facts are still to come from the author: BH9 (the
+    length of the shortest client code) and BH22 (whether any email uses a picture from the firm's
+    website).
   - **Needs an office PC** (cannot be checked in the cloud):
     1. Run the app's tests there (`py -m pytest` in the app folder; expect 82 passed) and note the
        Windows, Python, PyQt5, pywin32 and openpyxl versions (`py -m pip list`).
@@ -573,6 +596,55 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
   the first repair starts, because that is when code changes. Not pushed to GitHub.
 - **Open:** as in Message 21; and whether to push the branch to GitHub (the author's call: the
   files list the app's weak points, which matters if the repository can be seen by others).
+
+#### 21-11-2026 | Session 0 | Message 23
+- **Discussed:** The author asked whether any workflow had failed because of a usage limit, and to
+  continue it if so.
+- **Decided/Built:** Claude checked the records of all five multi-agent runs of 13-11-2026 (54
+  helpers): every helper returned its result, and none stopped on a usage limit. Two short
+  connection drops in one checking run recovered by themselves. Codex's first attempt had failed on
+  its expired sign-in, not on a limit, and was then run in full. Nothing to continue; nothing
+  changed. Two facts noted: the session's temporary folder no longer exists, so the reproduction
+  scripts and the readers' raw findings are gone (Assumption P; the committed entries give the
+  steps); and `adopt-toolkit` was pushed to GitHub on 13-11-2026 (not by Claude), so the three
+  commits of that day are there.
+- **Open:** as in Message 21, without the two points this settles (the scripts and the push).
+
+#### 21-11-2026 | Session 0 | Message 24
+- **Discussed:** The author asked what to do now.
+- **Decided/Built:** Nothing decided. Claude listed the next steps: choose the first group of
+  repairs (suggested: the record of a run, G44-G46, G70, G71 and G74-G76, with G1-G3, G5, G43 and
+  Change 1); run the office-PC checks when at an office PC; answer the small open points. Claude
+  also gave working habits for the office until repairs are built (for G44-G48, G51, G54, G55, G59
+  and G61).
+- **Open:** as in Message 23.
+
+#### 21-11-2026 | Session 0 | Message 25
+- **Discussed:** The author asked for the bug hunt in short and for help answering its 29
+  questions. Claude read the bug hunt summary and the full entries behind the 29 questions, then
+  gave a short summary and a suggested answer for each question, grouped by subject.
+- **Decided/Built:** Nothing decided and nothing changed in the app. Claude agreed with the bug hunt
+  file's recommended answers, with four changes or additions: Q7 (G57) Claude would rather refuse
+  lists saved by row number before 5 July 2026 than offer to confirm them, because they are at least
+  four months old and a confirm box invites a quick "Yes" (either answer is safe; the author's
+  pick); Q8 (G58) the ticks should be found again by address plus Identifier 1, the same rule as Q6
+  (G56), not by address alone; Q9 (G59) Claude asked how short the office's shortest real client
+  code is, to decide whether a minimum length is added; Q22 (G94) Claude asked whether any email
+  uses a picture from the firm's website on purpose, which would get a warning instead of a block.
+  Claude also gave the reason for keeping two buttons in Q1-Q2 (G44, G45): with a single "Continue"
+  button, emails that fail again could stop the run before the clients not yet tried get theirs.
+- **Open:** the author's answers to the 29 questions; the rest as in Message 23.
+
+#### 21-11-2026 | Session 0 | Message 26
+- **Discussed:** The author's reply to Message 25: "Agree all."
+- **Decided/Built:** Decided 36. The 29 answers written into the bug hunt summary (under each
+  question in Section 5; "answered" in the index; Sections 1 and 7), under each full entry, into the
+  Brief (Sections 5, 6 and 10), RESUME_CONTEXT and CLAUDE.md *Current Phase*. One script wrote the
+  answers into the three bug hunt and Brief copies, so the wording is the same in each. No code
+  changed.
+- **Open:** two facts from the author (BH9: the length of the shortest client code; BH22: whether
+  any email uses a picture from the firm's website); which defects to fix first (suggested: the
+  record of a run); whether and when to fix G43; the office-PC checks.
 
 ---
 

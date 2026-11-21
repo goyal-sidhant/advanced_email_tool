@@ -25,6 +25,7 @@
 - **The repair**: what the repair would do, not how to code it. A repair is planned through the
   Brief and the Build Plan like any other change.
 - **Your call**: the one question for the author, with the recommended answer in brackets.
+- **Your answer**: the author's answer to that question, given on 21-11-2026 ("Agree all").
 - **Where in the code**: files and line numbers, the most decisive first.
 
 ---
@@ -60,6 +61,9 @@
   tried again automatically as part of Resume, or be kept on a 'Retry Failed' button that stays
   available - also after closing the app - until they are sent or you dismiss them? (Recommended:
   keep them on 'Retry Failed' and never show 'Complete' while any are left.)
+- **Your answer (21-11-2026):** Resume does not retry the clients whose emails failed: they stay on
+  'Retry Failed', which stays on offer, also after the app is closed, until they are sent or you
+  dismiss them; 'Complete' is never shown while any are left.
 - **Where in the code:** data/checkpoint.py:288-292; ui/tab_send.py:628-631, 723-733, 755-757,
   767-773; core/outlook_sender.py:511-516, 30-32
 
@@ -93,6 +97,10 @@
   buttons, each keeping the other group of clients waiting, or become one 'Continue' button that
   sends to everyone not yet sent - the failed and the not-yet-tried together? (Recommended: keep the
   two buttons, each keeping the other group waiting, to match the answer recommended in G44.)
+- **Your answer (21-11-2026):** Two buttons stay, each keeping the other group waiting: Retry Failed
+  leaves the clients not yet tried for Resume Previous, and Resume Previous leaves the failed ones
+  for Retry Failed. (Not one 'Continue' button: emails that fail again could stop the run before the
+  clients not yet tried get theirs.)
 - **Where in the code:** ui/tab_send.py:791-795, 745-753, 767-773, 730-733;
   data/checkpoint.py:81-101
 
@@ -359,6 +367,9 @@
   example {Tax: Due} or {Name } - should sending be blocked in the same way you decided for
   {MISSING} in Change 5? (Recommended: yes - block the run and list the emails and the unfilled
   text, exactly as for {MISSING}.)
+- **Your answer (21-11-2026):** Yes: any curly-bracket text the app could not fill in, such as {Tax:
+  Due} or {Name }, blocks the run, with the emails and the unfilled text listed, exactly as for
+  {MISSING}.
 - **Where in the code:** core/template_engine.py:28, 37-45, 71-90, 139-153;
   core/excel_handler.py:158-163; core/email_builder.py:246-251; ui/tab_compose.py:300-308, 330-354;
   ui/components/rich_text_editor.py:391-395, 441-448
@@ -400,6 +411,10 @@
   and so are right only if the list has not changed, or only the column choices? (Recommended: put
   back the column choices and say so; put back the ticks only after asking you, and otherwise tick
   everyone and say that the saved ticks were not used.)
+- **Your answer (21-11-2026):** After 'Excel File Not Found' and Browse, the saved column choices
+  are put back and the app says so; the saved ticks are put back only after asking you, and
+  otherwise everyone is ticked and the app says the saved ticks were not used. The same for a
+  profile.
 - **Where in the code:** ui/main_window.py:513-526 (warning only), 551-561 (saved mapping and ticks
   applied only by the restore's own load), 490-507 with 677-679 (what the automatic save and close
   write), 837-855 (profile); ui/tab_excel.py:379-387 (Browse: plain load with guessed columns),
@@ -436,6 +451,9 @@
   keep your column choices (To Email, CC, BCC, Identifier 1 and 2) wherever the same headings exist,
   and tell you which ones it could not keep? (Recommended: yes, the same 'keep on switch' you chose
   for the heading row in Q19.)
+- **Your answer (21-11-2026):** Yes: a sheet switch or Apply keeps the column choices (To Email, CC,
+  BCC, Identifier 1 and 2) wherever the same headings exist, and one message names any that could
+  not be kept.
 - **Where in the code:** ui/tab_excel.py:465-471 (_on_sheet_changed reloads through _load_sheet_data
   only), 491-518 (_populate_column_combos empties all five drop-downs), 520-546 (auto-detect sets To
   and Identifier 1 only), 870-891 (Apply: after_reload calls _load_sheet_data only); contrast
@@ -508,6 +526,9 @@
   with the list, and - where it still cannot tell the rows apart - tick none of them and list them
   for you to tick by hand? (Recommended: yes - match on address plus Identifier 1, and tick none and
   list them when it cannot tell.)
+- **Your answer (21-11-2026):** Yes: a saved list ticks only the rows whose address and Identifier 1
+  value (such as the client code) were saved with it; rows it still cannot tell apart are left
+  unticked and listed for you to tick by hand.
 - **Where in the code:** data/recipient_lists.py:173-189 (every row holding a saved address is
   collected and ticked), ui/tab_recipients.py:215-224 (only the address of each ticked row is
   saved), 143-168 (the rows are ticked; a message appears only for addresses that are missing)
@@ -543,6 +564,10 @@
   should the app refuse it and ask you to tick the clients again and save a fresh list, or show you
   the names of the clients now on those rows and tick them only after you confirm? (Recommended:
   show the names, tick only after you confirm, then offer to save the list afresh)
+- **Your answer (21-11-2026):** Refuse such a list: say that it was saved by row number before July
+  2026, and ask you to tick the clients again and save a fresh list. (Claude's suggestion in the
+  Decisions Log, Session 0, Message 25, taken with 'Agree all'; the bug hunt had recommended showing
+  the names and ticking them after you confirm. Both are safe.)
 - **Where in the code:** data/recipient_lists.py:166-171 (a list without stored addresses falls back
   to its row numbers and reports nothing missing); ui/tab_recipients.py:143-147, 157-166 (the
   'Partial Load' warning is shown only when something is reported missing);
@@ -580,6 +605,10 @@
   you had ticked by hand stay ticked (found again by email address, as decided for Refresh in Change
   2) instead of everyone being ticked again? (Recommended: yes - and when you switch to a sheet with
   other clients, say that your earlier ticks do not apply there)
+- **Your answer (21-11-2026):** Yes: Apply, and going to another sheet and back, keep the clients
+  you ticked by hand, found again by address plus Identifier 1 (the same rule as BH6), instead of
+  ticking everyone; when you switch to a sheet with other clients, the app says your earlier ticks
+  do not apply there.
 - **Where in the code:** ui/main_window.py:331-344 (the list-loaded step hands the rows to the
   Recipients tab without asking to keep the ticks); ui/tab_recipients.py:292-296 (which then ticks
   everyone); ui/tab_excel.py:465-471 (sheet change), 473-489 (the list-loaded step, emitted at 489),
@@ -616,6 +645,10 @@
   attaching no client files for that row and listing it before sending? (Recommended: 0, '-', '.',
   'NA', 'N/A', 'NIL' and anything made only of punctuation; add a minimum length only if the
   office's real codes are never that short.)
+- **Your answer (21-11-2026):** 0, '-', '.', 'NA', 'N/A', 'NIL' and anything made only of
+  punctuation count as 'no code': no client files are attached for that row, and the row is listed
+  before sending. *Still to give: the length of the office's shortest real client code; if none is
+  shorter than 3 characters, anything shorter counts as 'no code' too.*
 - **Where in the code:** core/email_builder.py:264-287 (270-272, 275-277: any non-empty text is used
   as an identifier); core/attachment_matcher.py:119-134 (133: name-contains test);
   core/excel_handler.py:177 (a numeric 0 is kept); ui/main_window.py:366-378
@@ -899,6 +932,10 @@
   are and always send to exactly the one chosen in the drop-down? (Recommended: treat them as a
   repeated heading; the plain repair, that the email goes where the drop-down and Preview say, does
   not need to wait for this answer.)
+- **Your answer (21-11-2026):** Headings that differ only in capitals, such as Email and EMAIL,
+  count as a repeated heading: the left one is kept, the right one is renamed 'EMAIL (2)' and the
+  message says so, as in Change 10. The plain repair, that the email goes where the drop-down and
+  Preview say, does not wait for this.
 - **Where in the code:** core/email_builder.py:104-112 (_find_key returns the first heading equal
   ignoring capitals), 220-236 (To, CC and BCC use it), 396-398 (Preview uses the exact heading);
   ui/tab_excel.py:520-534 (auto-detect keeps the later twin, line 522), 717-733 with 115-123
@@ -981,6 +1018,8 @@
   until a complete read succeeds, or show a clear warning naming what was not read and let you
   decide to go on? (Recommended: warn, name the unread folders and ask before sending - a sub-folder
   you are simply not allowed to open would otherwise block every run.)
+- **Your answer (21-11-2026):** Warn: name the sub-folders that could not be read, and ask before
+  sending.
 - **Where in the code:** utils/file_utils.py:296 (os.walk without an error handler skips sub-folders
   it cannot list), 303-305 and 314-315 (single files dropped), 317-322 (the listing ends quietly
   after part of it was handed over); core/attachment_matcher.py:86-101
@@ -1058,6 +1097,7 @@
 - **Your call:** If the app cannot save its progress file while emails are going out, should it stop
   after the email in hand and tell you, or keep sending and only warn you that this run must not be
   resumed? (Recommended: stop after the email in hand and tell you.)
+- **Your answer (21-11-2026):** Stop after the email in hand and tell you.
 - **Where in the code:** data/checkpoint.py:160-167, 139-158, 101, 195-201, 219-230, 301-316;
   utils/file_utils.py:16-29; ui/tab_send.py:609-614, 730-733
 
@@ -1147,6 +1187,8 @@
   click Resume Previous, should the app (a) refuse and name the client, (b) send the others and keep
   that client waiting so Resume is offered again, or (c) ask whether to drop that client from the
   run? (Recommended: c - ask, naming the client.)
+- **Your answer (21-11-2026):** (c) Ask, naming the client, whether to drop that client from the
+  run.
 - **Where in the code:** ui/tab_send.py:675-689, 730-733; data/checkpoint.py:195-201
 
 ### G75 — Clients whose email failed can be retried only until the app is closed or another run starts
@@ -1176,6 +1218,8 @@
   sent, before you retry them, what should the app do next time: offer 'Retry the N clients that
   failed last time' when the same list is loaded, or only show you a list of who failed?
   (Recommended: offer the Retry again when the same list is loaded, and show who failed.)
+- **Your answer (21-11-2026):** Offer 'Retry the N clients that failed last time' again when the
+  same list is loaded, and show who failed.
 - **Where in the code:** ui/tab_send.py:767-773, 730-733, 628, 463-470; data/checkpoint.py:84-85,
   239-243
 
@@ -1249,6 +1293,8 @@
   change nothing, or load the subject, body and attachments anyway but clear the list on screen so
   that nothing can go to the earlier list? (Recommended: stop and change nothing; what a profile
   that names no Excel file should do is the point already left open under Change 4.)
+- **Your answer (21-11-2026):** Stop and change nothing. What a profile that names no Excel file
+  should do stays open under Change 4.
 - **Where in the code:** ui/main_window.py:837-855 (the list is replaced only when the profile's
   file exists; otherwise a warning at most, and nothing is cleared), 857-861 (subject, body and BCC
   are replaced regardless), 812-814 (fixed 'Profile loaded successfully!'); ui/tab_excel.py:413-420
@@ -1361,6 +1407,8 @@
   or Send Test Email First, should the app refuse to send until it is filled in, as you decided for
   {MISSING}, or only warn once and let them send anyway? (Recommended: refuse to send until it is
   filled in.)
+- **Your answer (21-11-2026):** Refuse to send, Start Sending and the test email alike, until the
+  subject and the body are filled in.
 - **Where in the code:** ui/tab_send.py:582-600 (the only test is 'no emails at all', line 584; one
   question, 592-597), 519-567 (the test email likewise, line 521); core/outlook_sender.py:295-299,
   330 and 338 (only a missing To address is refused; subject and body are passed on as they are);
@@ -1407,6 +1455,7 @@
   workbook's headings after a restore, a profile load or Refresh, should the app stop and make you
   choose that column again, or carry on with its own guess after showing you a message?
   (Recommended: stop and make you choose that column again.)
+- **Your answer (21-11-2026):** Stop and make you choose that column again.
 - **Where in the code:** ui/tab_excel.py:724-733 (a saved name that is not found is skipped, with no
   message), 495-511 and 520-546 (the drop-downs were refilled and guessed just before), 699-702
   (Refresh), 781-791; ui/main_window.py:553-555 (session restore), 840-846 (profile)
@@ -1490,6 +1539,8 @@
 - **Your call:** When rows are hidden or filtered out in the Excel list, should the app leave them
   out, load them unticked, or load and tick them as it does today? (Recommended: load them unticked
   and show a message saying how many rows are hidden in Excel.)
+- **Your answer (21-11-2026):** Load them unticked, with a message saying how many rows are hidden
+  in Excel.
 - **Where in the code:** core/excel_handler.py:143 (every row of the sheet is read), 166-171 (only
   completely empty rows are skipped), 55-59 (read-only opening, which gives no row visibility);
   ui/tab_recipients.py:292-296 (every loaded row is ticked)
@@ -1520,6 +1571,8 @@
   Selection' buttons act on every client in the list, or only on the rows shown and say so in their
   captions, like the small buttons under the table? (Recommended: only the rows shown, with '(N
   shown)' in the caption - the rule the Brief already keeps for the small buttons)
+- **Your answer (21-11-2026):** Only the rows shown, with '(N shown)' in the caption, like the small
+  buttons under the table.
 - **Where in the code:** ui/tab_recipients.py:95-101 (the second pair is wired to the same
   search-aware actions as the small pair); ui/components/recipient_list.py:290-300 (only the table's
   own three buttons get the '(N shown)' caption), 361-375 (select_all / select_none act on the shown
@@ -1658,6 +1711,9 @@
 - **Your call:** When a row's CC or BCC address is invalid, or the Universal BCC is invalid, should
   the app treat it like an invalid To address under Change 7 - list the row and leave it out unless
   you confirm, and not start a run while the Universal BCC is invalid? (Recommended: yes)
+- **Your answer (21-11-2026):** Yes: an invalid CC or BCC address is treated like an invalid To
+  address under Change 7 (the row is listed and left out unless you confirm), and no run starts
+  while the Universal BCC is invalid.
 - **Where in the code:** ui/tab_excel.py:572-575, 599-604, 613-618 (red cells and the count look
   only at the To column), 661-668 (Validate Emails checks only the To column);
   core/excel_handler.py:404-441; ui/tab_compose.py:404-407 (the Universal BCC is only trimmed);
@@ -1787,6 +1843,8 @@
   session so you can still bring it back later (for example from the File menu) until you really
   start new work, or should No throw it away, as it does today? (Recommended: keep it until real new
   work replaces it.)
+- **Your answer (21-11-2026):** Keep the saved session, so it can still be brought back later (for
+  example from the File menu), until real new work replaces it.
 - **Where in the code:** ui/main_window.py:599-615 (after anything but Yes the function simply
   ends), 677-679 (every close saves the window as it is); ui/components/dialogs.py:71-75 (only Yes
   counts as Yes); data/session_manager.py:333-343 (auto-save, no check for an empty window);
@@ -1833,6 +1891,10 @@
   when the file is on this PC and refuse to send while any picture is still only a link, or only
   warn and let staff send anyway? (Recommended: turn it into a real picture automatically and refuse
   to send while any picture is still only a link, as decided for {MISSING} in Change 5.)
+- **Your answer (21-11-2026):** Turn a picture that is only a link into a real inline picture when
+  its file is on this PC, and refuse to send, the test email included, while any picture is still
+  only a link. *Still to give: whether any email uses a picture from the firm's website on purpose;
+  such pictures would then get a warning instead of a block.*
 - **Where in the code:** ui/components/rich_text_editor.py:741-769 (line 755);
   core/outlook_sender.py:332-338, 394-423; ui/tab_compose.py:487-491, 549-567;
   utils/html_converter.py:202
@@ -1906,6 +1968,8 @@
   email body, or keep importing text only but tell you clearly that the table was left out?
   (Recommended: keep importing text only, as the Brief says, but name what was left out before
   importing.)
+- **Your answer (21-11-2026):** Keep importing text only, but name what was left out (such as
+  tables) before importing.
 - **Where in the code:** ui/tab_compose.py:525-547 (text files: the order of encodings at 528 -
   plain utf-8 accepts a BOM file before utf-8-sig is tried, UTF-16 is never tried and cp1252/latin-1
   accept its bytes, so the error at 547 cannot be reached); ui/tab_compose.py:502-514 (Word:
@@ -2231,6 +2295,7 @@
   character, count as one template today, so saving the second replaces the first: should the app
   keep both as separate templates, or refuse the second name and ask you to type a different one?
   (Recommended: keep both as separate templates.)
+- **Your answer (21-11-2026):** Keep both as separate templates.
 - **Where in the code:** data/template_storage.py:39-52 (lines 50-51: characters dropped, name cut
   at 50), 211-221 (template_exists tests the cleaned file name), 73-74 (only an empty name is
   refused); ui/tab_compose.py:236-245 (the question shows the name just typed), 255 (selects the
@@ -2272,6 +2337,7 @@
   after the 50th character, should the app keep both lists separately, or refuse the new name and
   ask for a different one? (Recommended: keep both as separate lists, the same answer as for
   template names)
+- **Your answer (21-11-2026):** Keep both as separate lists.
 - **Where in the code:** data/recipient_lists.py:50-52 (the cleaning and the 50-character cut),
   273-283 (list_exists looks only at the cleaned file name), 119-144 (load never compares the name
   stored in the file); ui/tab_recipients.py:202-211 (the question shows the typed name), 111-128
@@ -2410,6 +2476,8 @@
   email be held back and shown as failed so it can be retried, as already happens when an attachment
   cannot be added, or should it still go out without the picture? (Recommended: hold it back and
   show it as failed.)
+- **Your answer (21-11-2026):** Hold that email back and show it as failed, so it can be retried, as
+  already happens when an attachment cannot be added.
 - **Where in the code:** core/outlook_sender.py:394-432 (the whole per-picture step sits in one try
   block; any error is only logged at 431-432; the body is changed only after every step worked,
   419-423; the temporary file is deleted only on the success path, 425-429);
@@ -2468,6 +2536,9 @@
   - or only a fault-finding aid holding as little client detail as possible? (Recommended: make it
   the record of each run - keep the client's address, add the subject, the files sent and the user's
   name - and keep it only on each PC, as Change 9 plans.)
+- **Your answer (21-11-2026):** The log is the office's record of each run: it keeps the client's
+  address and adds the subject, the files sent and the user's name, and it is kept only on each PC,
+  as Change 9 plans.
 - **Where in the code:** utils/logger.py:50-67 (the file log takes everything from DEBUG up, 66);
   config.py:131 (line format has no user or PC field), 133-134 (5 MB x 4 files);
   core/attachment_matcher.py:139, 63, 79, 463; data/checkpoint.py:120, 137;
@@ -2524,6 +2595,8 @@
   body stay at 10 point with the box corrected to show 10, or should new emails really start at 11
   point? (Recommended: stay at 10 point, so emails keep the look they have today, and make the box
   show 10.)
+- **Your answer (21-11-2026):** The body stays at 10 point, so emails keep the look they have today,
+  and the box shows 10.
 - **Where in the code:** ui/components/rich_text_editor.py:69 (the editor asks for Segoe UI 11),
   123-129 (the size box starts at 11 and, line 127, reacts only when its value changes), 296-300 (it
   shows 11 whenever the text carries no size of its own), 308-316; resources/style.qss:7-11 and
@@ -2731,6 +2804,8 @@
 - **Your call:** Should sheets that are hidden in Excel be left out of the Worksheet list, so that a
   hidden sheet is never read unless it is first shown again in Excel? (Recommended: yes - leave
   hidden sheets out, together with chart sheets, which hold no rows.)
+- **Your answer (21-11-2026):** Yes: hidden sheets and chart sheets are left out of the Worksheet
+  list.
 - **Where in the code:** core/excel_handler.py:108-114 and 218-224 (the sheet taken can be a chart
   sheet), 143 (its rows cannot be read, which gives the message), 393-402 (every sheet name is
   offered, chart and hidden sheets included); ui/tab_excel.py:449-455 (the only place the Worksheet

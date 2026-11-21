@@ -262,7 +262,9 @@ The full list (R1-R46, including window sizes and message limits) is in audit Se
   - **New rule:** a profile replaces every setting it covers: no static files in the profile empties the
     list, no folder clears the folder, and every listed file that is missing is shown to you; the other
     settings it covers (mapping, subject, body, BCC, switches, account) come from the profile too.
-    *To confirm when the change is planned: what happens when the profile names no Excel file.*
+    *To confirm when the change is planned: what happens when the profile names no Excel file.* (A
+    profile whose Excel file cannot be found or opened: stop and change nothing — your answer BH15,
+    21-11-2026.)
   - **Why:** G22 reproduced on dummy data — last month's notice stayed attached for every recipient.
 
 - **Change 5 — No `{MISSING}` ever reaches a client; variable names ignore capitals** (your answer
@@ -333,8 +335,9 @@ The full list (R1-R46, including window sizes and message limits) is in audit Se
     every renamed heading and its column. `{Amount}` and the drop-downs then mean the left-most
     column — a change from today, and the message says so. This includes To, CC and BCC: if a list
     ever has two "Email" columns, the emails go to the left-most one's addresses.
-    *To confirm when the change is planned: (a) whether headings that differ only in capitals or
-    spaces ("Amount", "amount ") count as repeats — `{variables}` will ignore capitals (Change 5);
+    *To confirm when the change is planned: (a) whether headings that differ only in spaces
+    ("Amount", "Amount ") count as repeats — those that differ only in capitals ("Email", "EMAIL")
+    do, by your answer BH10 (21-11-2026), since `{variables}` will ignore capitals (Change 5);
     (b) what a saved session, profile or template that names a repeated heading should do.*
   - **Why:** G26 — a whole column of client data could vanish without anyone noticing.
 
@@ -367,6 +370,24 @@ The full list (R1-R46, including window sizes and message limits) is in audit Se
     never change sheets. A restore or a profile opens the sheet it remembered (Change 11).
   - **Why:** G42 — the list could change to another sheet's clients without a word, while the
     drop-down named a different sheet.
+
+**Bug hunt answers that widen these changes** (21-11-2026; Section 10, BH1-BH29). Each is written
+into its change's rule and contract when that change is planned:
+
+- **Change 1:** BH1, BH2 (Resume and Retry Failed each keep the other group waiting; "Complete" is
+  never shown while anyone is left), BH12 (a progress save that fails stops the run), BH13 (a
+  waiting client who is no longer ticked is asked about), BH14 (failed clients can still be retried
+  after the app is closed).
+- **Change 2:** BH8 — Apply and a sheet round trip keep the ticks too, found again by address plus
+  Identifier 1, the rule BH6 sets for saved lists. *To confirm when planned: whether Refresh, and
+  Change 1's check of "the same clients", use that rule too, instead of the address alone.*
+- **Change 4:** BH15. **Change 10:** BH10 (both above).
+- **Changes 5 and 7, the same kind of block:** BH3 (any unfilled curly-bracket text blocks the run),
+  BH16 (so does a blank subject or body), BH20 (CC, BCC and the Universal BCC are checked like the
+  To address).
+- **Change 9:** BH12, and BH27 (the log becomes the office's record of each run).
+- **Change 11:** BH4, BH5, BH17 (column choices are kept, or you are asked to choose again).
+- **Change 12:** BH29 (hidden sheets and chart sheets are left out of the Worksheet list).
 
 The other candidate changes are the remaining ⚠ rules above — R5 for identifier columns (G13), R14
 (G28) and R23 (G12): none has been asked yet; each is still for you to decide, and stays as it is
@@ -535,8 +556,9 @@ for you to decide.*
   would bite only if a PC moved to New Outlook.
 - G44-G143 — found on 13-11-2026 by the bug hunt (the whole app read again, file by file, by Claude
   and by Codex): 100 further defects, 28 of them HIGH. Built as they are worded today, Changes 1-12
-  would repair one of them fully (G61, by Change 3) and 26 partly; 29 need a decision from you
-  first. **None decided yet** — the index, your questions and a suggested order of repair are in
+  would repair one of them fully (G61, by Change 3) and 26 partly. 29 needed a decision from you
+  first: you gave all 29 on 21-11-2026 (Section 10, BH1-BH29). **Which to fix, and when, is not
+  decided yet** — the index, your questions and answers, and a suggested order of repair are in
   `BUG_HUNT_advanced_email_tool.md`, the full entries in `BUG_HUNT_details_advanced_email_tool.md`.
 
 *Seen in use (Q16, 03-11-2026) — not one of the audit's gaps, and probably not the app:*
@@ -632,8 +654,9 @@ the ideas you have parked since.
 Business questions are asked one at a time, in plain English, with a recommended default (Build Loop
 rule 3). Each answer is written back into this Brief — as a rule, a contract or an edge case — and
 into the Decisions Log. **Asked first:** Q1-Q4 — answered on 03-11-2026; Q5-Q20 were answered the
-same day (Q18 and Q19 came from the answer to Q13; Q20 was found while checking Q19). **No question
-is open.** The points marked "to confirm when planned" in Section 5 are asked when that change is
+same day (Q18 and Q19 came from the answer to Q13; Q20 was found while checking Q19). The bug hunt's
+29 questions, BH1-BH29, were answered on 21-11-2026 (after the table). **No question is open**; two
+facts are still to come from you, for BH9 and BH22. The points marked "to confirm when planned" in Section 5 are asked when that change is
 planned. Smaller gaps that are still for you to decide (Sections 4 and 6, G43 among them) need no
 answer until a change touches them, or until you want them fixed.
 
@@ -659,3 +682,37 @@ answer until a change touches them, or until you want them fixed.
 | Q18 | Some lists have two columns with the same heading (Q13). Today the app silently keeps only the later column. What should happen? | A whole column of client data can vanish without notice (G26) | Recommended: refuse such a list and name the repeated heading. **Answered 03-11-2026:** keep both, rename one — each later repeat becomes "Amount (2)", and a message lists the renamed headings → Change 10, contract C26. Not yet built |
 | Q19 | Some lists have their headings below row 1 (Q13). Should sessions and profiles remember the sheet and the "Data starts at Row / Column" setting, and should switching sheets keep it? | Today a restore or a profile reads the active sheet with headings in row 1 (G23) | Recommended: yes — remember both, and keep the setting when switching sheets. **Answered 03-11-2026 (recommended answer):** remember them; switching sheets keeps the row and column; a newly chosen file starts at row 1, column 1; the boxes always show what was read → Change 11, contract C27. Not yet built |
 | Q20 | Which sheet should a newly chosen workbook open on? (Found while checking Q19.) | Today the app reads the sheet that was in view when the workbook was last saved, but the drop-down shows the first sheet; Apply and Refresh then switch to it (G42) | Recommended: the sheet in view, shown in the drop-down. **Answered 03-11-2026:** always the first sheet; the drop-down always names the sheet read → Change 12, contract C28. Not yet built |
+
+**The bug hunt's questions BH1-BH29 — answered 21-11-2026: "Agree all".** The bug hunt of 13-11-2026 asked 29 questions (`BUG_HUNT_advanced_email_tool.md`, Section 5, where they are numbered 1-29; here BH1-BH29, so they are not mixed up with Q1-Q20). You took the recommended answer to each, with the four points Claude added (Decisions Log, Session 0, Message 25; Decided 36): BH7 refuses old lists instead of asking, BH8 finds the ticks by address plus Identifier 1, and BH9 and BH22 each wait for one fact from you. They decide *how* each defect is repaired, not *whether* or *when*: nothing is built until you ask for the change, and each answer is written into its change's rule and contract when that change is planned.
+
+| # | Defect | Your answer |
+|---|---|---|
+| BH1 | G44 — Resume Previous skips the clients whose emails failed | Resume does not retry the clients whose emails failed: they stay on 'Retry Failed', which stays on offer, also after the app is closed, until they are sent or you dismiss them; 'Complete' is never shown while any are left. |
+| BH2 | G45 — 'Retry N Failed' drops the clients not yet tried | Two buttons stay, each keeping the other group waiting: Retry Failed leaves the clients not yet tried for Resume Previous, and Resume Previous leaves the failed ones for Retry Failed. (Not one 'Continue' button: emails that fail again could stop the run before the clients not yet tried get theirs.) |
+| BH3 | G52 — A {variable} the app cannot fill in is sent as typed | Yes: any curly-bracket text the app could not fill in, such as {Tax: Due} or {Name }, blocks the run, with the emails and the unfilled text listed, exactly as for {MISSING}. |
+| BH4 | G53 — Workbook not found: saved column choices and ticks dropped | After 'Excel File Not Found' and Browse, the saved column choices are put back and the app says so; the saved ticks are put back only after asking you, and otherwise everyone is ticked and the app says the saved ticks were not used. The same for a profile. |
+| BH5 | G54 — A sheet switch or Apply resets the Column Mapping | Yes: a sheet switch or Apply keeps the column choices (To Email, CC, BCC, Identifier 1 and 2) wherever the same headings exist, and one message names any that could not be kept. |
+| BH6 | G56 — A saved list ticks every row that shares an address | Yes: a saved list ticks only the rows whose address and Identifier 1 value (such as the client code) were saved with it; rows it still cannot tell apart are left unticked and listed for you to tick by hand. |
+| BH7 | G57 — Lists saved before 5 July 2026 tick by old row numbers | Refuse such a list: say that it was saved by row number before July 2026, and ask you to tick the clients again and save a fresh list. (Claude's suggestion in the Decisions Log, Session 0, Message 25, taken with 'Agree all'; the bug hunt had recommended showing the names and ticking them after you confirm. Both are safe.) |
+| BH8 | G58 — Apply and a sheet round trip tick everyone again | Yes: Apply, and going to another sheet and back, keep the clients you ticked by hand, found again by address plus Identifier 1 (the same rule as BH6), instead of ticking everyone; when you switch to a sheet with other clients, the app says your earlier ticks do not apply there. |
+| BH9 | G59 — A filler in the identifier cell attaches other clients' files | 0, '-', '.', 'NA', 'N/A', 'NIL' and anything made only of punctuation count as 'no code': no client files are attached for that row, and the row is listed before sending. *Still to give: the length of the office's shortest real client code; if none is shorter than 3 characters, anything shorter counts as 'no code' too.* |
+| BH10 | G67 — Headings 'Email' and 'EMAIL' in one list | Headings that differ only in capitals, such as Email and EMAIL, count as a repeated heading: the left one is kept, the right one is renamed 'EMAIL (2)' and the message says so, as in Change 10. The plain repair, that the email goes where the drop-down and Preview say, does not wait for this. |
+| BH11 | G69 — A folder read that fails part-way looks normal | Warn: name the sub-folders that could not be read, and ask before sending. |
+| BH12 | G71 — A failed progress save is only logged | Stop after the email in hand and tell you. |
+| BH13 | G74 — Resume sends only the waiting clients ticked now | (c) Ask, naming the client, whether to drop that client from the run. |
+| BH14 | G75 — Failed clients forgotten once the app is closed | Offer 'Retry the N clients that failed last time' again when the same list is loaded, and show who failed. |
+| BH15 | G77 — A profile's missing Excel file leaves the previous list in place | Stop and change nothing. What a profile that names no Excel file should do stays open under Change 4. |
+| BH16 | G80 — Blank subject or empty body sent with no warning | Refuse to send, Start Sending and the test email alike, until the subject and the body are filled in. |
+| BH17 | G81 — A saved column whose heading has gone is silently swapped | Stop and make you choose that column again. |
+| BH18 | G84 — Rows hidden or filtered out in Excel are loaded and ticked | Load them unticked, with a message saying how many rows are hidden in Excel. |
+| BH19 | G85 — The second Select All / Clear Selection pair acts only on rows shown | Only the rows shown, with '(N shown)' in the caption, like the small buttons under the table. |
+| BH20 | G89 — CC, BCC and Universal BCC addresses never checked | Yes: an invalid CC or BCC address is treated like an invalid To address under Change 7 (the row is listed and left out unless you confirm), and no run starts while the Universal BCC is invalid. |
+| BH21 | G93 — 'No' to Restore Previous Session throws the session away | Keep the saved session, so it can still be brought back later (for example from the File menu), until real new work replaces it. |
+| BH22 | G94 — Pasted pictures go out as links, not pictures | Turn a picture that is only a link into a real inline picture when its file is on this PC, and refuse to send, the test email included, while any picture is still only a link. *Still to give: whether any email uses a picture from the firm's website on purpose; such pictures would then get a warning instead of a block.* |
+| BH23 | G96 — Import File: Word tables left out silently | Keep importing text only, but name what was left out (such as tables) before importing. |
+| BH24 | G105 — Two template names can share one file | Keep both as separate templates. |
+| BH25 | G106 — Two saved-list names can share one file | Keep both as separate lists. |
+| BH26 | G110 — A body picture that cannot be embedded does not stop the email | Hold that email back and show it as failed, so it can be retried, as already happens when an attachment cannot be added. |
+| BH27 | G112 — What the log holds, and for what | The log is the office's record of each run: it keeps the client's address and adds the subject, the files sent and the user's name, and it is kept only on each PC, as Change 9 plans. |
+| BH28 | G114 — Body sent at 10 point while the box shows 11 | The body stays at 10 point, so emails keep the look they have today, and the box shows 10. |
+| BH29 | G121 — Hidden and chart sheets offered in the Worksheet list | Yes: hidden sheets and chart sheets are left out of the Worksheet list. |

@@ -28,7 +28,8 @@
   run. Not one of the 58 claims that went to a checker was refuted.
 - **Already decided:** your Changes 1 to 12 would repair 1 of the 100 fully (G61) and 26 partly.
   The other 73 are covered by no decision yet.
-- **Your call is needed on 29** (Section 5). The rest need no business choice.
+- **Your call was needed on 29** (Section 5), and **you answered all 29 on 21-11-2026** ("Agree
+  all"; each answer is under its question). The rest need no business choice.
 - **Safety:** no email was sent and Outlook was never started. Every experiment ran in a throwaway
   copy of the code with Outlook blocked and made-up clients. The app's own data folder
   (`.app_data`), which holds real addresses, was never opened and was not given to Codex.
@@ -105,7 +106,7 @@ One line per defect, worst first. The full entry for each is in
 
 Columns: **Known gap** names the gap this one extends (blank = new). **Decided change** names
 the change of yours that would repair it, fully or partly. **Your call** says whether the repair
-needs a decision from you (Section 5).
+needs a decision from you (Section 5): "answered" means you gave it on 21-11-2026.
 
 ### HIGH — an email or file can reach the wrong client, an email can be wrong, missing or sent twice, or work can be lost
 
@@ -113,22 +114,22 @@ needs a decision from you (Section 5).
 
 | No. | What goes wrong | How often | Confirmed | Known gap | Decided change | Your call |
 |---|---|---|---|---|---|---|
-| G44 | Resume Previous skips the clients whose emails failed earlier, then says 'Successfully sent' | now and then | re-checked | — | — | yes |
-| G45 | 'Retry N Failed' after a stopped or cancelled run drops the clients not yet tried; they are never emailed | now and then | re-checked | — | — | yes |
+| G44 | Resume Previous skips the clients whose emails failed earlier, then says 'Successfully sent' | now and then | re-checked | — | — | answered |
+| G45 | 'Retry N Failed' after a stopped or cancelled run drops the clients not yet tried; they are never emailed | now and then | re-checked | — | — | answered |
 | G46 | Resume Previous works before Outlook is connected: each click marks three waiting clients as failed | now and then | re-checked | — | — | — |
 | G47 | The 'Retry N Failed' button outlives its campaign and sends the new list's rows without asking | now and then | re-checked | G1 | Change 1 (partly) | — |
 | G48 | After Load Profile with the Send tab open, Start Sending sends the previous campaign again to its clients | now and then | re-checked | — | — | — |
 | G49 | The 'Data starts at' boxes keep the last workbook's numbers; Refresh then silently drops clients | now and then | re-checked | G23 | Change 11 (partly) | — |
 | G50 | Loading a profile after an earlier folder read leaves clients without their files until Rescan | now and then | re-checked | G14 | — | — |
 | G51 | Bold, colour or size on just the name inside {Name} stops it being filled in: clients get the text {Name} | now and then | several readers | — | — | — |
-| G52 | A {variable} for a heading with a colon, a space at either end, a line break or & < > is sent as typed | now and then | re-checked | G31 | — | yes |
-| G53 | Workbook not found at restore or in a profile: the saved column choices and ticks are dropped, then erased | now and then | several readers | — | — | yes |
-| G54 | Choosing another worksheet or pressing Apply silently resets the Column Mapping to the app's own guess | now and then | re-checked | — | — | yes |
+| G52 | A {variable} for a heading with a colon, a space at either end, a line break or & < > is sent as typed | now and then | re-checked | G31 | — | answered |
+| G53 | Workbook not found at restore or in a profile: the saved column choices and ticks are dropped, then erased | now and then | several readers | — | — | answered |
+| G54 | Choosing another worksheet or pressing Apply silently resets the Column Mapping to the app's own guess | now and then | re-checked | — | — | answered |
 | G55 | A search left in the Recipients box decides who is ticked after Refresh or a new list: the rest are unticked | now and then | several readers | G19 | Change 2 (partly) | — |
-| G56 | Loading a saved recipient list ticks every row that shares an address, including rows never in the list | now and then | re-checked | — | — | yes |
-| G57 | Saved lists made before 5 July 2026 tick whoever now sits on the old row numbers, with no warning | now and then | re-checked | — | — | yes |
-| G58 | Apply, and going to another sheet and back, tick every recipient again - as Refresh does (G19) | now and then | one reader | G19 | Change 2 (partly) | yes |
-| G59 | A filler in the identifier cell (0, -, ., NA) attaches other clients' files to that client's email | now and then | several readers | G11 | — | yes |
+| G56 | Loading a saved recipient list ticks every row that shares an address, including rows never in the list | now and then | re-checked | — | — | answered |
+| G57 | Saved lists made before 5 July 2026 tick whoever now sits on the old row numbers, with no warning | now and then | re-checked | — | — | answered |
+| G58 | Apply, and going to another sheet and back, tick every recipient again - as Refresh does (G19) | now and then | one reader | G19 | Change 2 (partly) | answered |
+| G59 | A filler in the identifier cell (0, -, ., NA) attaches other clients' files to that client's email | now and then | several readers | G11 | — | answered |
 | G60 | 'Remove' and dropped files on the Test Matching list change only the display, not what is sent | now and then | re-checked | — | — | — |
 | G61 | A Universal BCC address that was removed or replaced still gets a copy of every email; the new one gets none | now and then | re-checked | G4 | Change 3 (fully) | — |
 | G62 | 'View HTML' box: text typed there is ignored until 'Hide HTML', and closing it can bring back an old body | now and then | re-checked | — | — | — |
@@ -136,11 +137,11 @@ needs a decision from you (Section 5).
 | G64 | New Session during a folder read keeps the old folder's files in use although no folder is shown | rarely | several readers | — | — | — |
 | G65 | Emails built while the client folder is still being read go out without the clients' own files | rarely | re-checked | G14 | Change 1 (partly) | — |
 | G66 | A workbook asked for while another is loading is silently skipped; Load Profile then mixes two campaigns | rarely | re-checked | — | — | — |
-| G67 | Headings 'Email' and 'EMAIL' in one list: emails go to the left-hand column, Preview shows the chosen one | rarely | re-checked | — | Change 10 (partly) | yes |
+| G67 | Headings 'Email' and 'EMAIL' in one list: emails go to the left-hand column, Preview shows the chosen one | rarely | re-checked | — | Change 10 (partly) | answered |
 | G68 | Lists not saved by Excel: a blank cell at the end of a row is sent as {MISSING} for that client | rarely | re-checked | G31 | Change 5 (partly) | — |
-| G69 | A folder read that fails part-way keeps a part list and shows a normal 'Found N files' line | rarely | re-checked | G16 | — | yes |
+| G69 | A folder read that fails part-way keeps a part list and shows a normal 'Found N files' line | rarely | re-checked | G16 | — | answered |
 | G70 | The session is not saved when a send starts; after a crash, Restore and Resume continue an older campaign | only when something else fails | re-checked | — | Change 1 (partly) | — |
-| G71 | A progress save that fails is only logged; sending goes on and Resume later sends the same emails again | only when something else fails | re-checked | G36 | Change 9 (partly) | yes |
+| G71 | A progress save that fails is only logged; sending goes on and Resume later sends the same emails again | only when something else fails | re-checked | G36 | Change 9 (partly) | answered |
 
 ### MEDIUM — wrong behaviour that a careful user can notice or work around
 
@@ -150,29 +151,29 @@ needs a decision from you (Section 5).
 |---|---|---|---|---|---|---|
 | G72 | After choosing a variable from the pop-up in the Subject box, the cursor jumps back near the start | in ordinary use | re-checked | — | — | — |
 | G73 | A Preview-mode run is reported as sent: 'Sent to: ...' and 'Successfully sent N emails!' | in ordinary use | re-checked | G3 | Change 1 (partly) | — |
-| G74 | Resume Previous sends only the waiting clients ticked now, then closes the run and drops the rest | now and then | re-checked | — | Change 1 (partly) | yes |
-| G75 | Clients whose email failed can be retried only until the app is closed or another run starts | now and then | re-checked | — | — | yes |
+| G74 | Resume Previous sends only the waiting clients ticked now, then closes the run and drops the rest | now and then | re-checked | — | Change 1 (partly) | answered |
+| G75 | Clients whose email failed can be retried only until the app is closed or another run starts | now and then | re-checked | — | — | answered |
 | G76 | When only failed emails are left, Resume Previous gives an untrue reason and never goes away | now and then | re-checked | — | Change 7 (partly) | — |
-| G77 | A profile whose Excel file cannot be found leaves the previous list in place under the new subject and body | now and then | re-checked | G22 | Change 4 (partly) | yes |
+| G77 | A profile whose Excel file cannot be found leaves the previous list in place under the new subject and body | now and then | re-checked | G22 | Change 4 (partly) | answered |
 | G78 | Coming back to the Send tab during a batch replaces its list: wrong status line, and Retry can disappear | now and then | re-checked | G43 | — | — |
 | G79 | An emoji in the Subject box closes the app; a saved subject with one closes it at every restore or load | now and then | re-checked | — | — | — |
-| G80 | An email with a blank subject, an empty body, or both can be sent to every ticked client with no warning | now and then | re-checked | — | — | yes |
-| G81 | A saved column choice whose heading has gone is silently swapped for the app's own guess or for 'None' | now and then | re-checked | G23 | Change 11 (partly) | yes |
+| G80 | An email with a blank subject, an empty body, or both can be sent to every ticked client with no warning | now and then | re-checked | — | — | answered |
+| G81 | A saved column choice whose heading has gone is silently swapped for the app's own guess or for 'None' | now and then | re-checked | G23 | Change 11 (partly) | answered |
 | G82 | Restored ticks past the end of a shorter list: wrong counts, and Save Selection or Copy closes the app | now and then | several readers | G20 | — | — |
 | G83 | A session saved with nobody ticked comes back with everybody ticked | now and then | re-checked | — | — | — |
-| G84 | Rows hidden or filtered out in Excel are loaded and ticked like all the others | now and then | several readers | — | — | yes |
-| G85 | The second 'Select All' / 'Clear Selection' pair acts only on rows a search shows, and does not say so | now and then | several readers | — | — | yes |
+| G84 | Rows hidden or filtered out in Excel are loaded and ticked like all the others | now and then | several readers | — | — | answered |
+| G85 | The second 'Select All' / 'Clear Selection' pair acts only on rows a search shows, and does not say so | now and then | several readers | — | — | answered |
 | G86 | Hidden Office lock files (~$...) in the client folder are matched and attached like real documents | now and then | several readers | — | — | — |
 | G87 | The 'All N emails valid' line and red cells are not redone when the To Email column changes | now and then | re-checked | — | Change 7 (partly) | — |
 | G88 | The address check passes addresses that cannot exist (gmail..com) and marks some valid ones as invalid | now and then | re-checked | — | — | — |
-| G89 | CC, BCC and Universal BCC addresses are never checked: no red cell, no warning, sent as typed | now and then | one reader | G6 | Change 7 (partly) | yes |
+| G89 | CC, BCC and Universal BCC addresses are never checked: no red cell, no warning, sent as typed | now and then | one reader | G6 | Change 7 (partly) | answered |
 | G90 | Session restore says nothing when the saved client folder cannot be reached, and the next save forgets it | now and then | several readers | — | — | — |
 | G91 | Save on the Compose tab overwrites whichever template the drop-down shows, without asking | now and then | re-checked | — | — | — |
 | G92 | Leaving 'Restore Previous Session?' unanswered for 3 minutes wipes the saved session; Yes restores nothing | now and then | re-checked | — | — | — |
-| G93 | Answering No to 'Restore Previous Session?' (or Esc, or the X) throws the saved session away for good | now and then | re-checked | — | — | yes |
-| G94 | Pictures that arrive by Ctrl+V, by dragging from a browser or by Import File go out as links, not pictures | now and then | re-checked | G34 | — | yes |
+| G93 | Answering No to 'Restore Previous Session?' (or Esc, or the X) throws the saved session away for good | now and then | re-checked | — | — | answered |
+| G94 | Pictures that arrive by Ctrl+V, by dragging from a browser or by Import File go out as links, not pictures | now and then | re-checked | G34 | — | answered |
 | G95 | Opening the Send tab with a large picture in the body freezes the window and uses a great deal of memory | now and then | re-checked | — | — | — |
-| G96 | Import File: Notepad 'UTF-16' and 'UTF-8 with BOM' text comes in wrong; Word tables are left out silently | now and then | re-checked (code) | — | — | yes |
+| G96 | Import File: Notepad 'UTF-16' and 'UTF-8 with BOM' text comes in wrong; Word tables are left out silently | now and then | re-checked (code) | — | — | answered |
 | G97 | If a newly chosen folder cannot be opened, the Folder box shows it but the previous folder's files are used | rarely | re-checked | — | Change 4 (partly) | — |
 | G98 | New Session while a workbook is still loading: the old list comes back by itself, ticked | rarely | re-checked | — | — | — |
 | G99 | Variable pop-up: Enter can replace all the text between the '{' and the cursor, or insert nothing | rarely | several readers | — | — | — |
@@ -181,12 +182,12 @@ needs a decision from you (Section 5).
 | G102 | Very long folder paths: files deep in subfolders may be left out of the scan without a message | rarely | code only | — | — | — |
 | G103 | Refresh beside 'Send from' during a run switches the remaining emails to the first Outlook account | rarely | re-checked | G7 | Change 8 (partly) | — |
 | G104 | The 'Send from' account is found by its place in Outlook's list; if the list changes, another account sends | rarely | one reader | G7 | Change 8 (partly) | — |
-| G105 | Template names: two different names can share one file; a template named '-- New Template --' cannot be used | rarely | re-checked | — | — | yes |
-| G106 | Two different saved-list names can be one file; Yes to the overwrite question destroys the other list | rarely | re-checked | — | — | yes |
+| G105 | Template names: two different names can share one file; a template named '-- New Template --' cannot be used | rarely | re-checked | — | — | answered |
+| G106 | Two different saved-list names can be one file; Yes to the overwrite question destroys the other list | rarely | re-checked | — | — | answered |
 | G107 | The Table button with plain tab-separated text drops a blank top-left cell; headings shift one column left | rarely | re-checked | — | — | — |
 | G108 | A turn of the mouse wheel over a drop-down or number box changes it without a click (Excel tab and others) | rarely | several readers | — | — | — |
 | G109 | A save of a template, profile or theme choice that stops part-way destroys the previous version | only when something else fails | re-checked | — | — | — |
-| G110 | A body picture that cannot be embedded does not stop the email: it is sent anyway and counted as sent | only when something else fails | re-checked | — | — | yes |
+| G110 | A body picture that cannot be embedded does not stop the email: it is sent anyway and counted as sent | only when something else fails | re-checked | — | — | answered |
 
 ### LOW — cosmetic or minor
 
@@ -195,16 +196,16 @@ needs a decision from you (Section 5).
 | No. | What goes wrong | How often | Confirmed | Known gap | Decided change | Your call |
 |---|---|---|---|---|---|---|
 | G111 | After File > New Session, 'Validate Emails' and 'Apply' stay clickable with nothing loaded | in ordinary use | one reader | — | — | — |
-| G112 | The log holds more client detail than the audit lists (PANs, file names) and does not say who wrote a line | in ordinary use | code only | G36 | Change 9 (partly) | yes |
+| G112 | The log holds more client detail than the audit lists (PANs, file names) and does not say who wrote a line | in ordinary use | code only | G36 | Change 9 (partly) | answered |
 | G113 | A table pasted from Excel with the Table button loses its grid lines and cell padding | in ordinary use | one reader | — | — | — |
-| G114 | The email body goes out marked 10 point although the size box shows 11; choosing 11 does nothing | in ordinary use | one reader | — | — | yes |
+| G114 | The email body goes out marked 10 point although the size box shows 11; choosing 11 does nothing | in ordinary use | one reader | — | — | answered |
 | G115 | An empty body is never seen as empty: '2. Compose' always gets its tick and a blank session is offered | in ordinary use | re-checked | — | — | — |
 | G116 | A cancelled or stopped run is logged as 'Completed'; the 'Resuming' and 'Retrying' lines vanish at once | in ordinary use | several readers | — | Change 1 (partly) | — |
 | G117 | Both themes: drop-downs show no arrow, the font-size box shows one digit, the open tab's title is cut off | in ordinary use | one reader | — | — | — |
 | G118 | Attachments tab statistics and match report keep the previous list's identifiers when none is mapped | now and then | several readers | — | — | — |
 | G119 | New Session leaves the old 'NO matching files' warning and both attachment switches as they were | now and then | several readers | — | — | — |
 | G120 | A line break inside an Excel cell (Alt+Enter) is not kept in the email; Preview glues the lines together | now and then | one reader | — | — | — |
-| G121 | The Worksheet list offers chart sheets and hidden sheets; a chart sheet left in view stops the list loading | now and then | one reader | — | Change 12 (partly) | yes |
+| G121 | The Worksheet list offers chart sheets and hidden sheets; a chart sheet left in view stops the list loading | now and then | one reader | — | Change 12 (partly) | answered |
 | G122 | Saved list: a ticked client with a blank address is never ticked again; the warning shows an empty line | now and then | one reader | — | — | — |
 | G123 | 'Open File Location' on a static file probably opens Explorer's default folder, not the file's folder | now and then | code only | — | — | — |
 | G124 | Refresh (when already connected) and the 'Online' check can freeze the window while Outlook answers | now and then | code only | — | — | — |
@@ -279,57 +280,94 @@ One correction to the audit:
 ## 5. Questions only you can answer
 
 29 repairs depend on what you want the app to do. Each question ends with the recommended answer
-in brackets. Nothing is decided until you answer; when a change is planned, its questions are
-asked again, one at a time.
+in brackets. **You answered all 29 on 21-11-2026 ("Agree all")**, and your answer is under each
+question: the recommended one, with the four points Claude added in the Decisions Log (Session 0,
+Message 25). Question 7 refuses old lists instead of asking; question 8 finds the ticks by address
+plus Identifier 1; questions 9 and 22 each wait for one fact from you. The Brief (Section 10) and
+the Decisions Log (Decided 36) call these questions BH1-BH29. An answer settles how a defect is
+repaired, not whether or when; when a change is planned, the answers it relies on are confirmed
+with you first.
 
 1. **G44** (HIGH — Resume Previous skips the clients whose emails failed earlier, then says
    'Successfully sent') When you resume a stopped run, should the clients whose emails failed
    earlier be tried again automatically as part of Resume, or be kept on a 'Retry Failed' button
    that stays available - also after closing the app - until they are sent or you dismiss them?
    (Recommended: keep them on 'Retry Failed' and never show 'Complete' while any are left.)
+   - **Your answer (21-11-2026):** Resume does not retry the clients whose emails failed: they stay
+     on 'Retry Failed', which stays on offer, also after the app is closed, until they are sent or
+     you dismiss them; 'Complete' is never shown while any are left.
 2. **G45** (HIGH — 'Retry N Failed' after a stopped or cancelled run drops the clients not yet
    tried; they are never emailed) After a run stops part-way, should 'Retry Failed' and 'Resume
    Previous' stay two buttons, each keeping the other group of clients waiting, or become one
    'Continue' button that sends to everyone not yet sent - the failed and the not-yet-tried
    together? (Recommended: keep the two buttons, each keeping the other group waiting, to match the
    answer recommended in G44.)
+   - **Your answer (21-11-2026):** Two buttons stay, each keeping the other group waiting: Retry
+     Failed leaves the clients not yet tried for Resume Previous, and Resume Previous leaves the
+     failed ones for Retry Failed. (Not one 'Continue' button: emails that fail again could stop the
+     run before the clients not yet tried get theirs.)
 3. **G52** (HIGH — A {variable} for a heading with a colon, a space at either end, a line break or &
    < > is sent as typed) If an email still contains curly-bracket text that the app could not fill
    in - for example {Tax: Due} or {Name } - should sending be blocked in the same way you decided
    for {MISSING} in Change 5? (Recommended: yes - block the run and list the emails and the unfilled
    text, exactly as for {MISSING}.)
+   - **Your answer (21-11-2026):** Yes: any curly-bracket text the app could not fill in, such as
+     {Tax: Due} or {Name }, blocks the run, with the emails and the unfilled text listed, exactly as
+     for {MISSING}.
 4. **G53** (HIGH — Workbook not found at restore or in a profile: the saved column choices and ticks
    are dropped, then erased) After 'Excel File Not Found', when you choose the workbook yourself
    with Browse, should the app also put back the ticks saved with the session, which are remembered
    by row number and so are right only if the list has not changed, or only the column choices?
    (Recommended: put back the column choices and say so; put back the ticks only after asking you,
    and otherwise tick everyone and say that the saved ticks were not used.)
+   - **Your answer (21-11-2026):** After 'Excel File Not Found' and Browse, the saved column choices
+     are put back and the app says so; the saved ticks are put back only after asking you, and
+     otherwise everyone is ticked and the app says the saved ticks were not used. The same for a
+     profile.
 5. **G54** (HIGH — Choosing another worksheet or pressing Apply silently resets the Column Mapping
    to the app's own guess) When you pick another sheet of the same workbook, or press Apply, should
    the app keep your column choices (To Email, CC, BCC, Identifier 1 and 2) wherever the same
    headings exist, and tell you which ones it could not keep? (Recommended: yes, the same 'keep on
    switch' you chose for the heading row in Q19.)
+   - **Your answer (21-11-2026):** Yes: a sheet switch or Apply keeps the column choices (To Email,
+     CC, BCC, Identifier 1 and 2) wherever the same headings exist, and one message names any that
+     could not be kept.
 6. **G56** (HIGH — Loading a saved recipient list ticks every row that shares an address, including
    rows never in the list) When several rows share one email address and a saved list held only some
    of them, should loading the list tick only the rows whose Identifier 1 value (for example PAN)
    was saved with the list, and - where it still cannot tell the rows apart - tick none of them and
    list them for you to tick by hand? (Recommended: yes - match on address plus Identifier 1, and
    tick none and list them when it cannot tell.)
+   - **Your answer (21-11-2026):** Yes: a saved list ticks only the rows whose address and
+     Identifier 1 value (such as the client code) were saved with it; rows it still cannot tell
+     apart are left unticked and listed for you to tick by hand.
 7. **G57** (HIGH — Saved lists made before 5 July 2026 tick whoever now sits on the old row numbers,
    with no warning) When a list saved before 5 July 2026 (one that holds only row numbers) is
    loaded, should the app refuse it and ask you to tick the clients again and save a fresh list, or
    show you the names of the clients now on those rows and tick them only after you confirm?
    (Recommended: show the names, tick only after you confirm, then offer to save the list afresh)
+   - **Your answer (21-11-2026):** Refuse such a list: say that it was saved by row number before
+     July 2026, and ask you to tick the clients again and save a fresh list. (Claude's suggestion in
+     the Decisions Log, Session 0, Message 25, taken with 'Agree all'; the bug hunt had recommended
+     showing the names and ticking them after you confirm. Both are safe.)
 8. **G58** (HIGH — Apply, and going to another sheet and back, tick every recipient again - as
    Refresh does (G19)) When you press Apply, or look at another sheet and come back, should the
    clients you had ticked by hand stay ticked (found again by email address, as decided for Refresh
    in Change 2) instead of everyone being ticked again? (Recommended: yes - and when you switch to a
    sheet with other clients, say that your earlier ticks do not apply there)
+   - **Your answer (21-11-2026):** Yes: Apply, and going to another sheet and back, keep the clients
+     you ticked by hand, found again by address plus Identifier 1 (the same rule as BH6), instead of
+     ticking everyone; when you switch to a sheet with other clients, the app says your earlier
+     ticks do not apply there.
 9. **G59** (HIGH — A filler in the identifier cell (0, -, ., NA) attaches other clients' files to
    that client's email) Which entries in the identifier column should the app treat as 'no code' -
    attaching no client files for that row and listing it before sending? (Recommended: 0, '-', '.',
    'NA', 'N/A', 'NIL' and anything made only of punctuation; add a minimum length only if the
    office's real codes are never that short.)
+   - **Your answer (21-11-2026):** 0, '-', '.', 'NA', 'N/A', 'NIL' and anything made only of
+     punctuation count as 'no code': no client files are attached for that row, and the row is
+     listed before sending. *Still to give: the length of the office's shortest real client code; if
+     none is shorter than 3 characters, anything shorter counts as 'no code' too.*
 10. **G67** (HIGH — Headings 'Email' and 'EMAIL' in one list: emails go to the left-hand column,
     Preview shows the chosen one) If a list has two headings that differ only in capital letters,
     such as Email and EMAIL, should the app treat them as a repeated heading (keep the left one,
@@ -337,60 +375,85 @@ asked again, one at a time.
     10), or keep both as they are and always send to exactly the one chosen in the drop-down?
     (Recommended: treat them as a repeated heading; the plain repair, that the email goes where the
     drop-down and Preview say, does not need to wait for this answer.)
+    - **Your answer (21-11-2026):** Headings that differ only in capitals, such as Email and EMAIL,
+      count as a repeated heading: the left one is kept, the right one is renamed 'EMAIL (2)' and
+      the message says so, as in Change 10. The plain repair, that the email goes where the
+      drop-down and Preview say, does not wait for this.
 11. **G69** (HIGH — A folder read that fails part-way keeps a part list and shows a normal 'Found N
     files' line) If part of the client-files folder could not be read, should the app refuse to send
     until a complete read succeeds, or show a clear warning naming what was not read and let you
     decide to go on? (Recommended: warn, name the unread folders and ask before sending - a
     sub-folder you are simply not allowed to open would otherwise block every run.)
+    - **Your answer (21-11-2026):** Warn: name the sub-folders that could not be read, and ask
+      before sending.
 12. **G71** (HIGH — A progress save that fails is only logged; sending goes on and Resume later
     sends the same emails again) If the app cannot save its progress file while emails are going
     out, should it stop after the email in hand and tell you, or keep sending and only warn you that
     this run must not be resumed? (Recommended: stop after the email in hand and tell you.)
+    - **Your answer (21-11-2026):** Stop after the email in hand and tell you.
 13. **G74** (MEDIUM — Resume Previous sends only the waiting clients ticked now, then closes the run
     and drops the rest) If a client still waiting from an interrupted run is no longer ticked when
     you click Resume Previous, should the app (a) refuse and name the client, (b) send the others
     and keep that client waiting so Resume is offered again, or (c) ask whether to drop that client
     from the run? (Recommended: c - ask, naming the client.)
+    - **Your answer (21-11-2026):** (c) Ask, naming the client, whether to drop that client from the
+      run.
 14. **G75** (MEDIUM — Clients whose email failed can be retried only until the app is closed or
     another run starts) If a run ends with some emails failed and the app is closed, or something
     else is sent, before you retry them, what should the app do next time: offer 'Retry the N
     clients that failed last time' when the same list is loaded, or only show you a list of who
     failed? (Recommended: offer the Retry again when the same list is loaded, and show who failed.)
+    - **Your answer (21-11-2026):** Offer 'Retry the N clients that failed last time' again when the
+      same list is loaded, and show who failed.
 15. **G77** (MEDIUM — A profile whose Excel file cannot be found leaves the previous list in place
     under the new subject and body) When a profile's Excel file cannot be found or opened, should
     the app stop and change nothing, or load the subject, body and attachments anyway but clear the
     list on screen so that nothing can go to the earlier list? (Recommended: stop and change
     nothing; what a profile that names no Excel file should do is the point already left open under
     Change 4.)
+    - **Your answer (21-11-2026):** Stop and change nothing. What a profile that names no Excel file
+      should do stays open under Change 4.
 16. **G80** (MEDIUM — An email with a blank subject, an empty body, or both can be sent to every
     ticked client with no warning) If the subject line is blank or the body is empty when someone
     clicks Start Sending or Send Test Email First, should the app refuse to send until it is filled
     in, as you decided for {MISSING}, or only warn once and let them send anyway? (Recommended:
     refuse to send until it is filled in.)
+    - **Your answer (21-11-2026):** Refuse to send, Start Sending and the test email alike, until
+      the subject and the body are filled in.
 17. **G81** (MEDIUM — A saved column choice whose heading has gone is silently swapped for the app's
     own guess or for 'None') When a saved column choice (To, CC, BCC or an identifier) is no longer
     among the workbook's headings after a restore, a profile load or Refresh, should the app stop
     and make you choose that column again, or carry on with its own guess after showing you a
     message? (Recommended: stop and make you choose that column again.)
+    - **Your answer (21-11-2026):** Stop and make you choose that column again.
 18. **G84** (MEDIUM — Rows hidden or filtered out in Excel are loaded and ticked like all the
     others) When rows are hidden or filtered out in the Excel list, should the app leave them out,
     load them unticked, or load and tick them as it does today? (Recommended: load them unticked and
     show a message saying how many rows are hidden in Excel.)
+    - **Your answer (21-11-2026):** Load them unticked, with a message saying how many rows are
+      hidden in Excel.
 19. **G85** (MEDIUM — The second 'Select All' / 'Clear Selection' pair acts only on rows a search
     shows, and does not say so) While a search is showing only some rows, should the bottom 'Select
     All' / 'Clear Selection' buttons act on every client in the list, or only on the rows shown and
     say so in their captions, like the small buttons under the table? (Recommended: only the rows
     shown, with '(N shown)' in the caption - the rule the Brief already keeps for the small buttons)
+    - **Your answer (21-11-2026):** Only the rows shown, with '(N shown)' in the caption, like the
+      small buttons under the table.
 20. **G89** (MEDIUM — CC, BCC and Universal BCC addresses are never checked: no red cell, no
     warning, sent as typed) When a row's CC or BCC address is invalid, or the Universal BCC is
     invalid, should the app treat it like an invalid To address under Change 7 - list the row and
     leave it out unless you confirm, and not start a run while the Universal BCC is invalid?
     (Recommended: yes)
+    - **Your answer (21-11-2026):** Yes: an invalid CC or BCC address is treated like an invalid To
+      address under Change 7 (the row is listed and left out unless you confirm), and no run starts
+      while the Universal BCC is invalid.
 21. **G93** (MEDIUM — Answering No to 'Restore Previous Session?' (or Esc, or the X) throws the
     saved session away for good) When you answer No to 'Restore Previous Session?', should the app
     keep that saved session so you can still bring it back later (for example from the File menu)
     until you really start new work, or should No throw it away, as it does today? (Recommended:
     keep it until real new work replaces it.)
+    - **Your answer (21-11-2026):** Keep the saved session, so it can still be brought back later
+      (for example from the File menu), until real new work replaces it.
 22. **G94** (MEDIUM — Pictures that arrive by Ctrl+V, by dragging from a browser or by Import File
     go out as links, not pictures) When the body contains a picture that is only a link (pasted from
     Word, Outlook or a web page, or brought in with an .html file), should the app turn it into a
@@ -398,40 +461,57 @@ asked again, one at a time.
     only a link, or only warn and let staff send anyway? (Recommended: turn it into a real picture
     automatically and refuse to send while any picture is still only a link, as decided for
     {MISSING} in Change 5.)
+    - **Your answer (21-11-2026):** Turn a picture that is only a link into a real inline picture
+      when its file is on this PC, and refuse to send, the test email included, while any picture is
+      still only a link. *Still to give: whether any email uses a picture from the firm's website on
+      purpose; such pictures would then get a warning instead of a block.*
 23. **G96** (MEDIUM — Import File: Notepad 'UTF-16' and 'UTF-8 with BOM' text comes in wrong; Word
     tables are left out silently) When a Word file you import has a table, should the app bring the
     table into the email body, or keep importing text only but tell you clearly that the table was
     left out? (Recommended: keep importing text only, as the Brief says, but name what was left out
     before importing.)
+    - **Your answer (21-11-2026):** Keep importing text only, but name what was left out (such as
+      tables) before importing.
 24. **G105** (MEDIUM — Template names: two different names can share one file; a template named '--
     New Template --' cannot be used) Two template names that differ only in punctuation, or only
     after the 50th character, count as one template today, so saving the second replaces the first:
     should the app keep both as separate templates, or refuse the second name and ask you to type a
     different one? (Recommended: keep both as separate templates.)
+    - **Your answer (21-11-2026):** Keep both as separate templates.
 25. **G106** (MEDIUM — Two different saved-list names can be one file; Yes to the overwrite question
     destroys the other list) When a new list name differs from an existing one only in punctuation,
     or only after the 50th character, should the app keep both lists separately, or refuse the new
     name and ask for a different one? (Recommended: keep both as separate lists, the same answer as
     for template names)
+    - **Your answer (21-11-2026):** Keep both as separate lists.
 26. **G110** (MEDIUM — A body picture that cannot be embedded does not stop the email: it is sent
     anyway and counted as sent) If a picture in the email body cannot be put into a client's email,
     should that email be held back and shown as failed so it can be retried, as already happens when
     an attachment cannot be added, or should it still go out without the picture? (Recommended: hold
     it back and show it as failed.)
+    - **Your answer (21-11-2026):** Hold that email back and show it as failed, so it can be
+      retried, as already happens when an attachment cannot be added.
 27. **G112** (LOW — The log holds more client detail than the audit lists (PANs, file names) and
     does not say who wrote a line) Should the log be the office's record of each run - who was sent
     what, and by whom - or only a fault-finding aid holding as little client detail as possible?
     (Recommended: make it the record of each run - keep the client's address, add the subject, the
     files sent and the user's name - and keep it only on each PC, as Change 9 plans.)
+    - **Your answer (21-11-2026):** The log is the office's record of each run: it keeps the
+      client's address and adds the subject, the files sent and the user's name, and it is kept only
+      on each PC, as Change 9 plans.
 28. **G114** (LOW — The email body goes out marked 10 point although the size box shows 11; choosing
     11 does nothing) The size box shows 11 but the body is written into emails as 10 point: should
     the body stay at 10 point with the box corrected to show 10, or should new emails really start
     at 11 point? (Recommended: stay at 10 point, so emails keep the look they have today, and make
     the box show 10.)
+    - **Your answer (21-11-2026):** The body stays at 10 point, so emails keep the look they have
+      today, and the box shows 10.
 29. **G121** (LOW — The Worksheet list offers chart sheets and hidden sheets; a chart sheet left in
     view stops the list loading) Should sheets that are hidden in Excel be left out of the Worksheet
     list, so that a hidden sheet is never read unless it is first shown again in Excel?
     (Recommended: yes - leave hidden sheets out, together with chart sheets, which hold no rows.)
+    - **Your answer (21-11-2026):** Yes: hidden sheets and chart sheets are left out of the
+      Worksheet list.
 
 ---
 
@@ -485,8 +565,8 @@ A suggested order. It is only a suggestion: the order is yours.
 
 1. **The record of a run** (G44, G45, G46, G70, G71, G74, G75, G76), together with known gaps G1
    to G3, G5 and G43 and your Change 1. This group decides whether every client gets exactly one
-   email, and most of it shows up after any ordinary failure. It needs your answers on G44, G45,
-   G71, G74 and G75.
+   email, and most of it shows up after any ordinary failure. Your answers on G44, G45, G71, G74
+   and G75 are in Section 5.
 2. **Stale campaigns and overlapping jobs** (the second and third groups in the table). One rule
    closes most of them: build the emails afresh at the moment Start, Resume or Retry is clicked,
    from what is on screen then, and ignore any result that arrives from an older job.

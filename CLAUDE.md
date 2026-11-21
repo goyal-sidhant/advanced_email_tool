@@ -76,8 +76,9 @@ changed; the app is at v1.8.0 (commit f5b9511). Questions Q1-Q20 answered; Chang
 1-12 are decided in the Brief but not built. No change in progress. A gap found
 later, G43 (Resume clicked during a run sends the pending emails twice), awaits my
 call. So do the 100 further defects (G44-G143, 28 of them HIGH) listed by the bug
-hunt of 13-11-2026, with 29 questions for me
-(`.build-docs/BUG_HUNT_advanced_email_tool.md`). Next: the office-PC checks
+hunt of 13-11-2026 (`.build-docs/BUG_HUNT_advanced_email_tool.md`): which to fix,
+and when. I answered its 29 questions on 21-11-2026 (BH1-BH29 in the Brief); two
+facts are still to come from me (BH9, BH22). Next: the office-PC checks
 (Decisions Log, Session 0), then a Build Plan when I ask for a change.
 > Once the build starts: Sub-phase [N.M] [name] · Step [.K] [step name] · [status].
 > Updated at the end of every step (Build Loop rule 1).
