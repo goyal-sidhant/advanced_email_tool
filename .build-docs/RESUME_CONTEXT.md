@@ -14,8 +14,11 @@
 - **Test suite:** 82 passed (Linux, Python 3.13, PyQt5 5.15.11 off-screen, Outlook faked) on
   03-11-2026. Also 82 passed on the author's own PC on 13-11-2026 (Windows 11, Python 3.14.10,
   PyQt5 5.15.11 off-screen), in a throwaway copy with Outlook blocked. Not yet run on an office PC.
-- **No Build Plan** (`.build-docs/BUILD_PLAN.md` does not exist): one is written when the author asks
-  for a change.
+- **The Build Plan is written and waits for the author's approval** (`.build-docs/BUILD_PLAN.md`,
+  21-11-2026). The first repair is "the record of a run": Change 1 of the Brief, widened to points
+  (a)-(l), 19 defects (G1-G3, G5, G43, G44-G48, G70, G71, G73-G76, G78, G116, G129), contracts
+  C29-C33 added, the author's answers Q21-Q25. Four sub-phases: 0.1 the safety net (tests only), 1.1
+  safe buttons, 1.2 the record of a run, 1.3 a failed save and a changed email. No code changed.
 - **Questions Q1-Q20 answered on 03-11-2026** (Brief Section 10; Decisions Log, Session 0, Decided
   11-33). In short:
   - the app runs from a shared folder on the office server, started from a desktop shortcut on each
@@ -33,9 +36,10 @@
     check 13)*;
   - the safety-net tests T1-T7 are approved (Q17); a future `[DOCS]` change may correct the README
     and the other user documents (Q15).
-- **Decided, not built — Changes 1-12** (Brief Section 5; contracts C4 extended and C15-C28):
+- **Decided, not built — Changes 1-12** (Brief Section 5; contracts C4 extended and C15-C33):
   1. Resume and Retry ask first, refuse another file or other clients, and never count Preview mode
-     as sent;
+     as sent; widened on 21-11-2026 into "the record of a run" (points (a)-(l), 19 defects), the
+     change the Build Plan above builds;
   2. Excel Refresh keeps the hand-picked ticks, by email address;
   3. the Universal BCC always applies, and Preview shows CC and BCC;
   4. loading a profile replaces everything it covers;
@@ -51,21 +55,23 @@
   12. a newly chosen workbook opens on its first sheet, and the drop-down always names the sheet
       read.
   The points marked "to confirm when planned" in the Brief are asked when that change's Change
-  Request updates the Brief (Exact next action, step 2).
+  Request updates the Brief (Exact next action, step 5).
 - **Parking Lot:** two ideas added by the author on 03-11-2026 — sending by signing in to the mail
   service (OAuth), and exporting and importing the app's settings (Brief Section 9). Not planned.
-- **Open:** no business question is waiting. The office-PC checks (Decisions Log, Session 0, *Open*:
+- **Open:** no business question asked so far is waiting; the questions listed in the Build Plan,
+  Section 3, are asked at each sub-phase's step .1. The office-PC checks (Decisions Log, Session 0, *Open*:
   checks 1-13; check 8 answered, check 7 answered by Q1 except OneDrive); the "to confirm when
-  planned" points in the Brief, asked when their change is planned; whether and when to fix G43;
-  which of the bug hunt's defects G44-G143 to fix, and in what order (its 29 questions were
+  planned" points in the Brief, asked when their change is planned; the author's approval of the
+  Build Plan; which of the bug hunt's other 86 defects to fix after the first repair, and in what
+  order (its 29 questions were
   answered on 21-11-2026: see below); two facts the author still has to give for those answers
   (BH9: the length of the shortest client code; BH22: whether any email uses a picture from the
   firm's website); and whether the toolkit's own `CLAUDE_TEMPLATE.md` gets the change
   of Build Loop models described below, so that future projects follow it (the author's call; it
   is not in this repository).
-- **New gap G43 (found 03-11-2026 by the consistency check, reproduced):** clicking Resume Previous
-  while a run is still going sends every email still pending a second time. Not decided; the fix
-  itself needs no business choice (Brief Section 6).
+- **Gap G43 (found 03-11-2026 by the consistency check, reproduced):** clicking Resume Previous
+  while a run is still going sends every email still pending a second time. Decided 21-11-2026: it
+  is repaired with Change 1, in sub-phase 1.1 of the Build Plan (contract C30).
 - **Build Loop models changed (13-11-2026, the author):** both Claude roles now run on Fable 5.2, the
   only Claude model used. CLAUDE.md names them by job: **the coder** (was "Opus") and **the test
   writer** (was "Fable"; always a separate sub-agent that starts with a clean slate). *Roles* and the
@@ -85,20 +91,30 @@
 
 ## Exact next action
 
-1. The author runs the office-PC checks listed in Session 0 and reports what they saw; write each
-   result into the Brief and Session 0 of the Decisions Log.
-2. When the author asks for the first change, follow pipeline Part 3, Template 2 (Change Request):
-   - first update the Brief (the rule and any contract the change touches), asking the "to confirm
-     when planned" points that belong to that change;
-   - then write `.build-docs/BUILD_PLAN.md` (Session 1), with the change as its first sub-phase, and
-     commit it; once the author approves it, its first step writes and commits the approved
-     safety-net tests T1-T7 (Decided 28), which must pass on today's code; then run the change
-     through the Build Loop in CLAUDE.md — one step per "next".
-   - when the change repairs a bug-hunt defect (G44-G143), read its full entry in
-     `BUG_HUNT_details_advanced_email_tool.md` first. If it had a "Your call" question, the
-     author's answer (21-11-2026) is under it: confirm that answer with the author before the plan
-     depends on it, and ask for BH9's or BH22's missing fact if the change needs it. The entry's
-     line numbers are for v1.8.0.
+1. **Wait for the author's approval of `.build-docs/BUILD_PLAN.md`.** No sub-phase starts before it
+   (CLAUDE.md, *The Build Plan*). If the author asks for changes, change the plan, its change log and
+   the Decisions Log (Session 1), commit, and wait again.
+2. **Once approved: sub-phase 0.1 (the safety net), step .1.** Start a new Decisions Log session
+   (Session 2 — Sub-phase 0.1). Make the branch `record-of-a-run` from `adopt-toolkit`. Ask the
+   three questions listed under 0.1 in the Build Plan, one at a time, before the plan depends on
+   them. Then write `.build-docs/Phase 0.1 Plan - Safety net.md` and have Codex check it. One step
+   per "next". No app file is changed in 0.1.
+3. Then 1.1, 1.2 and 1.3 in that order, each through the nine steps. At each step .1: read the full
+   entries of that sub-phase's defects in `BUG_HUNT_details_advanced_email_tool.md` (their line
+   numbers are for v1.8.0), and ask that sub-phase's questions from the Build Plan one at a time.
+   Where a defect had a "Your call" question, the author's answer of 21-11-2026 is under it:
+   confirm that answer with the author before that sub-phase's plan depends on it (BH1, BH2, BH13
+   and BH14 at 1.2; BH12 at 1.3). Each sub-phase in the Build Plan also has a "For its plan" note
+   with points the check of the plan found: read it before writing that plan.
+4. Whenever the author is at an office PC: the office-PC checks listed in Session 0; write each
+   result into the Brief and Session 0 of the Decisions Log. Check 1 has changed: the tests are run
+   only after sub-phase 0.1 is closed, in a copy of the project on that PC's own disk, never in the
+   live shared folder. Before the first release, three facts are needed from the server (Build
+   Plan, Section 7).
+5. A later change (another group of the bug hunt, or Changes 2-12) starts with a Change Request:
+   first update the Brief, asking its "to confirm when planned" points, confirming the bug hunt
+   answers it relies on, and asking for BH9's or BH22's missing fact if the change needs it; then
+   add its sub-phases to the Build Plan.
 
 ## Step status
 
@@ -120,6 +136,11 @@
 - 21-11-2026 | Bug hunt questions | done | The author answered all 29 ("Agree all", Decided 36):
   answers recorded in the two bug hunt files, the Brief (BH1-BH29), the Decisions Log, this file and
   CLAUDE.md; two facts still to come (BH9, BH22); no code changed.
+- 21-11-2026 | Session 1, Step A | done | The first repair chosen: "the record of a run" (Decided
+  37); Q21-Q25 answered (Decided 38-42); Change 1 widened in the Brief, contracts C29-C33 added.
+- 21-11-2026 | Session 1, Step B | done — waiting for approval | `BUILD_PLAN.md` written: sub-phases
+  0.1, 1.1, 1.2, 1.3 (Assumptions Q-Z); checked by four reviewers and four skeptics (88 points: 60
+  applied, 16 true but left, 12 rejected) and committed; no code changed.
 
 ## Hard-won lessons
 

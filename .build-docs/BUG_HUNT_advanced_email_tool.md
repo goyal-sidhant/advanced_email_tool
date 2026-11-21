@@ -27,7 +27,8 @@
   readers working separately; 19 were reproduced by one reader; 8 were read from the code and not
   run. Not one of the 58 claims that went to a checker was refuted.
 - **Already decided:** your Changes 1 to 12 would repair 1 of the 100 fully (G61) and 26 partly.
-  The other 73 are covered by no decision yet.
+  The other 73 are covered by no decision yet. *(The position on 13-11-2026. Since 21-11-2026
+  Change 1, widened, takes 14 of the 100 in full: Section 7 and the Brief, Section 5.)*
 - **Your call was needed on 29** (Section 5), and **you answered all 29 on 21-11-2026** ("Agree
   all"; each answer is under its question). The rest need no business choice.
 - **Safety:** no email was sent and Outlook was never started. Every experiment ran in a throwaway
@@ -517,8 +518,9 @@ with you first.
 
 ## 6. What your decided changes already cover
 
-Changes 1 to 12 are decided in the Brief but not built. Built as they are worded today, they
-would repair these defects:
+Changes 1 to 12 are decided in the Brief but not built. Built as they were worded on 13-11-2026,
+they would repair these defects (Change 1 was widened on 21-11-2026 and now takes G44-G48, G70,
+G71, G73-G76, G78, G116 and G129 in full: Section 7):
 
 | Decided change | Would repair fully | Would repair only partly |
 |---|---|---|
@@ -560,6 +562,10 @@ The defects fall into groups that share a cause, so one repair often closes seve
 | Import File | 0 | 1 | 0 | G96 |
 | Messages and labels that mislead | 0 | 1 | 10 | G73, G115, G116, G127, G128, G129, G130, G131, G132, G138, G139 |
 | The window and the themes | 0 | 1 | 4 | G108, G117, G133, G134, G135 |
+
+**Chosen on 21-11-2026 as the first repair: group 1 below, "the record of a run"**, with five more
+defects from the same code (G47, G73, G78, G116, G129) and G48: 19 defects in all, planned in
+`BUILD_PLAN.md`. The rest of this order is still only a suggestion.
 
 A suggested order. It is only a suggestion: the order is yours.
 

@@ -353,7 +353,16 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
     website).
   - **Needs an office PC** (cannot be checked in the cloud):
     1. Run the app's tests there (`py -m pytest` in the app folder; expect 82 passed) and note the
-       Windows, Python, PyQt5, pywin32 and openpyxl versions (`py -m pip list`).
+       Windows, Python, PyQt5, pywin32 and openpyxl versions (`py -m pip list`). **Changed
+       21-11-2026: do not run the tests in the live shared folder.** Until sub-phase 0.1 of the Build
+       Plan is closed, a test run writes into the office's real log and reads the real saved lists
+       (bug hunt, weak-test note T1). Run this check only after 0.1 is closed, and in a copy of the
+       project's tracked files as they stand after 0.1, in a folder of its own on that PC's own
+       disk, outside the shared folder and outside OneDrive (not a copy of the server's app folder:
+       that copy has no fence, would carry the real `.app_data`, and 0.1's tests are never released
+       there). That PC needs the test tool (`requirements-dev.txt`), which the author installs.
+       Expect the count recorded at the close of 0.1, no longer 82. Noting the versions
+       (`py -m pip list`) can be done at any time.
     2. Start the app the usual way: Send tab shows "✓ Online"; every mailbox is in "Send from".
     3. With dummy data and Preview mode on, open one email in Outlook and check From, To, CC, BCC
        (type a Universal BCC last — G4), the attachments, the inline picture and the subject; close it
@@ -648,12 +657,139 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
 
 ---
 
-## Session 1 — Build Plan (Steps A and B) — [not started: written when the author asks for the first change]
+## Session 1 — Build Plan (Steps A and B) — 21-11-2026
 
 ### Step status
 
-(One line when Step A is confirmed; one when BUILD_PLAN.md is saved)
+- 21-11-2026 | Step A (the change understood and confirmed) | done | The author chose the first
+  repair, "the record of a run", and answered Q21-Q25; Change 1 widened in the Brief; contracts
+  C29-C33 added.
+- 21-11-2026 | Step B (the Build Plan saved) | done — waiting for the author's approval |
+  `.build-docs/BUILD_PLAN.md` written, checked (88 points: 60 applied) and committed: sub-phases
+  0.1, 1.1, 1.2, 1.3. No code changed.
+
+### Decided (all by the author, 21-11-2026; numbers continue from Session 0)
+
+  37. **The first repair is "the record of a run"** — chosen from four options on a question card
+      (the others: stale campaigns and overlapping jobs; `{variables}` never filled in; not yet). It
+      is Change 1 of the Brief, widened: G44-G46, G70, G71, G74-G76 with known gaps G1-G3, G5 and
+      G43.
+  38. **Q21 — "Include all five"** (the recommended answer): G47, G73, G78, G116 and G129, which
+      sit in the same code, are part of this repair.
+  39. **Q22 — "Ask first"** (recommended): when a run of the same list is unfinished, Start Sending
+      asks whether to continue it or start again for everyone; nothing is sent until the author
+      chooses (G5). Change 1 (i); C4 (extended).
+  40. **Q23 — "Address + client code"** (recommended): for Resume Previous and Retry Failed a client
+      is recognised by email address plus Identifier 1, by the address alone when no identifier
+      column is chosen. Change 1 (b); C15.
+  41. **Q24 — "The email as it is now"** (recommended): if the subject, body or attachments were
+      changed after a run stopped, the clients still waiting get the email as it stands, and the
+      question before sending says that it differs. Change 1 (h); C31.
+  42. **Q25 — "Yes, include G48"** (recommended): the emails are put together afresh at the click,
+      which also closes G48. The repair covers 19 defects, 11 of them HIGH. Change 1 (g); C31.
+
+### Assumptions (technical only — they stand unless the author objects; letters continue from P)
+
+  - Q. The Build Plan has four sub-phases (0.1 the safety net; 1.1 safe buttons; 1.2 the record of
+    a run; 1.3 a failed save and a changed email), merged from three independent proposals (risk
+    first, technical order first, what the office sees first) that agreed on this order.
+  - R. The work is done on a new branch, `record-of-a-run`, started from `adopt-toolkit`; `main`
+    moves only to a version that is on the server.
+  - S. In sub-phase 0.1, which writes only tests, the nine steps apply as the Build Plan's table
+    says: new tests must pass on today's code and each is shown able to fail; no app file changes;
+    Codex looks for behaviour no check writes down and reviews the test code.
+  - T. From 0.1 on the coder changes no file under `tests/` except its own regression tests (step
+    .7); Codex adds break-it tests as new files only (step .5); every other change there is the
+    test writer's, the 82 existing tests included.
+  - U. Tests and experiments run only in a copy outside the project folder with Outlook blocked; T7
+    is the one exception, run only by the author.
+  - V. The app's layout is kept; `data/checkpoint.py` is not changed and from 1.2 only reads the old
+    progress file written by version 1.8.0 or 1.9.0.
+  - W. One record of a run per list, in new files beside today's progress file (follows BH14).
+  - X. A Preview-mode run records nothing (follows C16).
+  - Y. Versions: 1.9.0 after 1.1, 1.10.0 after 1.2, 1.11.0 after 1.3; none for 0.1.
+  - Z. Every new word of the Send tab lives in one new file, `ui/send_texts.py`, and is approved by
+    the author as a word sheet before its tests are written.
 
 ### Exchanges
 
-(Entries will be added automatically below)
+#### 21-11-2026 | Session 1 | Message 1
+- **Discussed:** The author's message "answered all the questions...". Claude asked which repair to
+  plan first (Decided 37), read the Brief, the recorded answers and the full entries of the group,
+  and then asked five points, one question card each (Q21-Q25, Decided 38-42).
+- **Decided/Built:** The change request written into the Brief: Change 1 widened to points (a)-(l);
+  contracts C3, C4 (extended), C15 and C16 updated and C29-C33 added; Section 3 (F17, F19), Section
+  6 (G43, G44-G143) and Section 10 (Q21-Q25) brought up to date. Three independent planners then
+  proposed how to split the work; Claude merged their proposals into `.build-docs/BUILD_PLAN.md`
+  (Assumptions Q-Z). Office-PC check 1 changed: the tests are never run in the live shared folder.
+  One limit noted on C30: the single email in hand when the app dies cannot be known. No code
+  changed.
+- **Open:** the author's approval of the Build Plan; then sub-phase 0.1, step .1. The questions
+  listed under each sub-phase in the Build Plan are asked at that sub-phase's step .1, one at a
+  time. Also open: the author's confirmation of BH1, BH2 and BH12-BH14 as written into Change 1,
+  asked at step .1 of 1.2 (BH1, BH2, BH13, BH14) and of 1.3 (BH12), because the bug hunt file,
+  Section 5, promised it. Still open from Session 0: two facts (BH9, BH22); the office-PC checks;
+  the toolkit's own template.
+
+#### 21-11-2026 | Session 1 | Message 2
+- **Discussed:** The author's messages "sorry. continue" (after stopping a set of edits by accident)
+  and "re-run the agents if failed...". Claude checked the records of both multi-agent runs of the
+  day: the three planners and the eight reviewers (four reviewers, each followed by a skeptic) all
+  returned their results in full, so nothing had to be run again.
+- **Decided/Built:** The consistency check below, applied to the Build Plan, the Brief, this log,
+  RESUME_CONTEXT and the bug hunt summary; then the Build Plan and its documents committed as one
+  documentation change on `adopt-toolkit`. Nothing decided by the author; no code changed.
+- **Open:** as in Message 1, and the eight points told to the author (below).
+
+#### 21-11-2026 | Session 1 | Consistency check of the Build Plan
+- **How:** four independent reviewers read the Build Plan and the documents changed with it, each
+  from one side: is anything of the 19 defects' repairs dropped; does the plan fit the Build Loop
+  and the code; do the documents agree with each other; can a non-programmer follow it. A skeptic
+  then tried to refute each reviewer's points against the files and the code.
+- **Result:** 88 points; 60 confirmed and applied, 16 true but left as they are, 12 rejected.
+- **Applied, in the Brief:** Change 1 (g) and C31 now name Send Test Email First and a workbook
+  still loading (both are in G48's own repair text); (h) and C31 carry the second half of Q24 (the
+  question says that the email differs), also for "continue it"; (j) and C32 say that after a
+  failed save Resume and Retry go by what the app itself knows; (l) no longer says a run with
+  failures "ends as complete" (it contradicted (d), C29 and BH1), and gains the stop message that
+  names the right buttons (G44), the count against the clients planned (G116) and Resume Previous
+  offered only while a client is waiting (G76); C15 says what "the clients match" means (BH13);
+  R33 is flagged "to change"; R32, R39 and C6 carry their notes; C30 gains its second limit (one
+  open window, until Change 9); rows F18, F19 and F20, Sections 6, 7 and 10 and "Still to settle"
+  brought up to date.
+- **Applied, in the Build Plan:** "What stays unsafe" after 1.1 and after 1.2 in plain words, with
+  two PCs; C30 split between 1.1 and 1.2; the first half of (h) in 1.1's list; the record keeps a
+  note of the email from 1.2 on, so 1.3 changes no saved file, and "what counts as a changed
+  email" moved from 1.3 to 1.2 (question 15); questions 16 (an unfinished run of another list) and
+  17 (BH1 and Q22 taken together) added to 1.2; who may change tests (Assumption T), T7 as the one
+  exception to "Outlook blocked" (Assumption U), the old progress file of 1.8.0 or 1.9.0
+  (Assumption V); the test tool on one office PC; releases, the three facts from the server and
+  going back; G95; "For its plan" notes under each sub-phase.
+- **Applied elsewhere:** office-PC check 1 (above, in Session 0); RESUME_CONTEXT (contracts
+  C15-C33, Change 1 as widened, the pointers to the next steps, the confirmation of the bug hunt
+  answers); the bug hunt summary (what was already decided is marked as the position on
+  13-11-2026).
+- **True but left, told to the author (8):** (1) BH1 and Q22 together: a run with failed clients
+  never retried stays open, so a later Start Sending for that list keeps asking; now question 17 of
+  1.2. (2) "One run at a time" holds inside one open window until Change 9. (3) A price of Q23: a
+  corrected address is recognised only through the client code. (4) Until 1.1 is released the
+  office runs 1.8.0 with all 19 defects; an "until then" note for staff can be written with no
+  code. (5) An earlier protection against G1 is possible in 1.1 (note the Excel file at Start);
+  the plan is right without it. (6) The name "the record of a run" stands for the whole repair, for
+  Phase 1 and for sub-phase 1.2. (7) Question 3 of 1.2 has a third possible choice. (8) After 1.9.0
+  `ROADMAP.md` will still say 1.8.0 and `CHANGELOG.md` jumps from 1.6.0: part of the clean-up of
+  Q15.
+- **True but left, kept for the sub-phase plans (8):** written under each sub-phase in the Build
+  Plan as "For its plan": red checks in 0.1; who does the second working-out of the expected
+  emails; what the second copy of the project is; `ui/tab_attachments.py` and `ui/tab_excel.py` in
+  1.1; `data/__init__.py`, an unreadable record and C29 with "start again for everyone" in 1.2;
+  `core/outlook_sender.py` in 1.3.
+- **Rejected (12):** points the skeptics refuted against the files, or that repeated another point.
+- **Second check, of the applied fixes:** five read-only checkers (one for each reviewer's points,
+  one reading the documents cold against each other), each followed by a skeptic. All 60 confirmed
+  points were found applied and all 16 others recorded. Four small leftovers were confirmed and
+  corrected: row F18 of the Brief (the test email is now marked as changed by Change 1 (g)); the
+  words "the last way to a second email" in Section 2.3 of the Build Plan (two limits stay after
+  1.3: the one email in hand, and a second PC); "Going back" in Section 7 (an older version put
+  back could still offer Resume Previous for an old run from before 1.2; noted for the plan of
+  1.2); and the wording of the Build Plan's change log.

@@ -56,8 +56,8 @@ technical jargon — explain it on first use.
   `BUG_HUNT_details_advanced_email_tool.md`; Codex's reports, word for word, in
   `BUG_HUNT_codex_reports_advanced_email_tool.md`. Nothing in them is decided until I say so
 - `.build-docs/BUILD_PLAN.md` — The Build Plan: tracker, structure, phases and sub-phases,
-  change log. Always written and saved before any code — even in auto mode. Not
-  written yet: one is written when I ask for a change
+  change log. Always written and saved before any code — even in auto mode. Written
+  21-11-2026 for the first repair, "the record of a run" (Change 1 of the Brief)
 - `.build-docs/RESUME_CONTEXT.md` — Where we are, the exact next action, step status,
   hard-won lessons. Read it first in a cold session
 - `.build-docs/DECISIONS_LOG.md` — Running log of every discussion and decision
@@ -72,14 +72,16 @@ technical jargon — explain it on first use.
 
 ## Current Phase
 Adopted into the toolkit (Session 0, 03-11-2026): documentation only, no code
-changed; the app is at v1.8.0 (commit f5b9511). Questions Q1-Q20 answered; Changes
-1-12 are decided in the Brief but not built. No change in progress. A gap found
-later, G43 (Resume clicked during a run sends the pending emails twice), awaits my
-call. So do the 100 further defects (G44-G143, 28 of them HIGH) listed by the bug
-hunt of 13-11-2026 (`.build-docs/BUG_HUNT_advanced_email_tool.md`): which to fix,
-and when. I answered its 29 questions on 21-11-2026 (BH1-BH29 in the Brief); two
-facts are still to come from me (BH9, BH22). Next: the office-PC checks
-(Decisions Log, Session 0), then a Build Plan when I ask for a change.
+changed; the app is at v1.8.0 (commit f5b9511). Questions Q1-Q25 answered; Changes
+1-12 are decided in the Brief but not built. The bug hunt of 13-11-2026 listed 100
+further defects (G44-G143; `.build-docs/BUG_HUNT_advanced_email_tool.md`); I answered
+its 29 questions on 21-11-2026 (BH1-BH29 in the Brief); two facts are still to come
+from me (BH9, BH22). **First repair chosen (21-11-2026): "the record of a run"** —
+Change 1 widened, 19 defects (G1-G3, G5, G43 and 14 of the bug hunt's).
+**Build Plan written and checked, waiting for my approval** (`.build-docs/BUILD_PLAN.md`:
+sub-phases 0.1, 1.1, 1.2, 1.3). No code changed. Next, once I approve: sub-phase 0.1
+(the safety net), step .1. The office-PC checks (Decisions Log, Session 0) are
+still open.
 > Once the build starts: Sub-phase [N.M] [name] · Step [.K] [step name] · [status].
 > Updated at the end of every step (Build Loop rule 1).
 

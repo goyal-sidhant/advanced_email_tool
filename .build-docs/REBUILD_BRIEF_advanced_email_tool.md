@@ -18,8 +18,9 @@
 > my reading of intent or of how the office uses the app — please confirm or correct it.
 >
 > Numbers used below: features **F1–F25** (audit Section 3), rules **R1–R46** (audit Section 5), gaps
-> **G1–G43** (audit Section 7; G42 and G43 were added on 03-11-2026), Contracts **C1–C28** (Section 5 below;
-> "C4 extended" and C15-C28 are decided, not yet built), questions **Q1–Q20** (end).
+> **G1–G43** (audit Section 7; G42 and G43 were added on 03-11-2026) and **G44–G143** (the bug hunt of
+> 13-11-2026), Contracts **C1–C33** (Section 5 below; "C4 extended" and C15-C33 are decided, not yet
+> built), questions **Q1–Q25** and **BH1–BH29** (end).
 
 ---
 
@@ -90,10 +91,10 @@ notes name the gaps that are still candidates; each needs your decision.
 | Saved recipient lists | F14 | KEEP AS-IS | Follow clients by email (C9) |
 | Preview each email | F15 | KEEP BUT IMPROVE | **Decided (Q6): Change 3** — Preview shows each email's CC and BCC. Not yet built |
 | Connect to Outlook | F16 | KEEP AS-IS | Classic Outlook only (G37, Q2) |
-| Send the batch | F17 | KEEP BUT IMPROVE | **Decided: Change 7 (Q10)** — blank rows never stop the batch; **Change 8 (Q11)** — the chosen account is remembered and never swapped (G6, G7). Not yet built. Still open: G5, G8-G10, G41 |
-| Test email to yourself | F18 | KEEP AS-IS | Clears CC/BCC, so it cannot show the BCC |
-| Checkpoint, Resume, Retry failed | F19 | KEEP BUT IMPROVE | **Decided (Q4): Change 1** — Resume/Retry ask first; Resume and Retry only on the same file and clients (by email); Preview mode never counts as sent (G1-G3). Not yet built. Found later: G43 (Resume clicked during a run sends the pending emails twice), not decided yet |
-| Session auto-save and restore | F20 | KEEP BUT IMPROVE | G20 (ticks restored by row number) kept by your decision (Q5); the session moves to each computer — **Change 9 (Q12)**, not yet built (G24); the sheet and heading row are remembered — **Change 11 (Q19)**, not yet built (G23); still open: G21 |
+| Send the batch | F17 | KEEP BUT IMPROVE | **Decided: Change 7 (Q10)** — blank rows never stop the batch; **Change 8 (Q11)** — the chosen account is remembered and never swapped (G6, G7). Not yet built. **Decided (Q22): Change 1** — Start Sending asks when a run of the same list is unfinished (G5); being planned. Still open: G8-G10, G41 |
+| Test email to yourself | F18 | KEEP BUT IMPROVE | Clears CC/BCC, so it cannot show the BCC. **Change 1 (g)**, being planned — the test email is put together at its click, from what is on screen then, and does not start while a workbook is still loading (G48; C31). Not yet built |
+| Checkpoint, Resume, Retry failed | F19 | KEEP BUT IMPROVE | **Decided (Q4): Change 1** — Resume/Retry ask first; Resume and Retry only on the same file and clients (by email address plus client code, Q23); Preview mode never counts as sent (G1-G3). **Widened 21-11-2026 into "the record of a run"**, the first repair chosen from the bug hunt: with G5, G43, G44-G48, G70, G71, G73-G76, G78, G116 and G129 (19 defects). Being planned in `BUILD_PLAN.md`; not yet built |
+| Session auto-save and restore | F20 | KEEP BUT IMPROVE | G20 (ticks restored by row number) kept by your decision (Q5); the session moves to each computer — **Change 9 (Q12)**, not yet built (G24); the sheet and heading row are remembered — **Change 11 (Q19)**, not yet built (G23); the session is also saved when a run starts and when it ends — **Change 1 (k)**, being planned (G70); still open: G21 |
 | Profiles | F21 | KEEP BUT IMPROVE | **Decided (Q7): Change 4** — a profile replaces everything it covers (G22). **Decided (Q19): Change 11** — a profile also remembers the sheet and the heading row (G23). Not yet built |
 | Remembered folders and window | F22 | KEEP BUT IMPROVE | Preferences move to each computer — **Change 9 (Q12)**; the Send from account is remembered too — **Change 8 (Q11)**. Not yet built |
 | Theme (system / light / dark) | F23 | KEEP AS-IS | Old look kept (Standard 14 exception for apps kept on PyQt5) |
@@ -194,10 +195,12 @@ others (R5 for identifier columns, R14, R23) are still for you to decide.
   Change 1 (Q4)** — (Audit: `ui/tab_send.py`, lines 592-600, 667-696, 777-800)
 - R30 — Delay between emails: default 1 s, choice 1-30 s — (Audit: `ui/tab_send.py`, lines 224-226)
 - R31 — Cancel never asks; stops within about 0.1 s — (Audit: `ui/tab_send.py`, lines 653-665)
-- R32 — The batch stops after 3 failures in a row; blank addresses will no longer count (Change 7) —
-  (Audit: `core/outlook_sender.py`, line 438)
-- R33 — A cancelled or self-stopped run stays resumable; a finished run is closed even with
-  failures — (Audit: `ui/tab_send.py`, lines 728-733)
+- R32 — The batch stops after 3 failures in a row; blank addresses will no longer count (Change 7);
+  when the third failure is the last email of the run, the run has reached its end with its
+  failures instead (Change 1 (l)) — (Audit: `core/outlook_sender.py`, line 438)
+- ⚠ R33 — A cancelled or self-stopped run stays resumable; a finished run is closed even with
+  failures (G44, G75) — **to change: Change 1 (d), (e)**: a run is closed only when every planned
+  client is sent or dropped by you (C29) — (Audit: `ui/tab_send.py`, lines 728-733)
 - ⚠ R34 — Resume sends planned rows not marked sent or failed, matched **by row number** (G1);
   Retry resends only failed rows — **to change: Change 1 (Q4)** — (Audit: `data/checkpoint.py`,
   lines 273-292)
@@ -209,7 +212,8 @@ others (R5 for identifier columns, R14, R23) are still for you to decide.
   `core/outlook_sender.py`, lines 177-179 and 309-318)
 
 **Saving state**
-- R39 — Auto-save every 3 minutes (not while sending) and on close — (Audit: `config.py`, line 56)
+- R39 — Auto-save every 3 minutes (not while sending) and on close; the session will also be saved
+  when a run starts and when it ends (Change 1 (k)) — (Audit: `config.py`, line 56)
 - R41 — Session, checkpoint, lists and preferences are written atomically — (Audit:
   `utils/file_utils.py`, lines 16-29)
 - ⚠ R42 — All user data in `.app_data` inside the app's folder (G24, G36, Q1) — **to change: Change 9
@@ -221,18 +225,79 @@ The full list (R1-R46, including window sizes and message limits) is in audit Se
 ### Rules to CHANGE:
 **Decided — not yet built** (built only when you ask for the change; the Build Plan comes then):
 
-- **Change 1 — Resume and Retry made safe** (your answer to Q4, 03-11-2026: "Fix all three")
+- **Change 1 — Resume and Retry made safe: the record of a run** (your answer to Q4, 03-11-2026:
+  "Fix all three"; widened on 21-11-2026, when you chose it as the first repair from the bug hunt,
+  by your answers BH1, BH2, BH12-BH14 and Q21-Q25). **Being planned: `BUILD_PLAN.md`.**
   - **Old rule:** Start Sending asks for confirmation, but Resume Previous and Retry Failed send at
     once (R29); Resume picks the remaining emails by **row number** only, so after another Excel file
     is loaded it sends to that file's rows (R34); a Preview-mode run is recorded as sent, so a later
-    real Resume skips those clients for good (R35).
-  - **New rule:** (a) Resume and Retry Failed show the number of emails and ask before anything is
-    sent, like Start Sending; (b) Resume and Retry Failed go ahead only when the same Excel file and
-    the same clients — checked by email address, not row number — are loaded, and otherwise refuse
-    and say why (Retry Failed, too, picks its rows by row number today); (c) a Preview-mode run never
-    counts as sent: its clients stay pending for a real send.
+    real Resume skips those clients for good (R35). And, as the bug hunt found: after a run stops,
+    Resume Previous leaves out the clients whose emails failed and Retry Failed drops the clients not
+    yet tried, and either then says "Successfully sent" (G44, G45); a second run can start on top of
+    a running one (G43, G46); an old "Retry N Failed" button, or emails put together for an earlier
+    campaign, can go to a new list (G47, G48); Start Sending after a stop emails the first clients
+    again (G5); and a progress save that fails is hidden (G71).
+  - **New rule, as first decided (Q4):** (a) Resume and Retry Failed show the number of emails and
+    ask before anything is sent, like Start Sending; (b) Resume and Retry Failed go ahead only when
+    the same Excel file and the same clients are loaded, and otherwise refuse and say why (Retry
+    Failed, too, picks its rows by row number today); (c) a Preview-mode run never counts as sent:
+    its clients stay pending for a real send.
+  - **Added on 21-11-2026:**
+    - (b) made exact — a client is recognised by email address **plus client code (Identifier 1)**,
+      by the address alone when no identifier column is chosen, never by row number (Q23). A waiting
+      client who is no longer in the list makes Resume refuse and name that client. A waiting client
+      who is in the list but no longer ticked is asked about by name: drop that client from the run,
+      or not (BH13).
+    - (d) **Nobody falls out of a run.** Resume Previous sends the clients not yet tried and leaves
+      the failed ones for Retry Failed; Retry Failed sends the failed ones and leaves the clients
+      not yet tried for Resume Previous (BH1, BH2). "Complete" is never shown, and a run is never
+      closed, while a planned client is neither sent nor dropped by you.
+    - (e) **Failed clients are remembered.** They stay on offer under Retry Failed, and the app
+      shows who they are, also after the app is closed and opened again with the same list, until
+      they are sent or you dismiss them (BH1, BH14).
+    - (f) **One run at a time.** No second run can start while one is going, and opening the Send
+      tab again during a run changes nothing (G43, G78). Resume Previous and Retry Failed can be
+      clicked only when Start Sending can: Outlook connected and no run going. If Outlook is not
+      connected when a run is about to start, nothing is recorded against any client (G46).
+    - (g) **What is sent is what is on screen at the click.** Start Sending, Resume Previous and
+      Retry Failed put the emails together afresh when clicked, from the list, ticks, subject, body
+      and attachments on screen then, never from an earlier visit to the Send tab or an earlier
+      campaign (G47, G48; Q25). Send Test Email First is put together at its click in the same way:
+      the test is the first email as it stands then. While a workbook is still loading, none of
+      these buttons starts anything, and the app says why. New Session, another Excel file or a
+      loaded profile clears the Send tab's buttons and progress lines.
+    - (h) **A changed email is sent as it is now, and the app says so.** If the subject, body or
+      attachments were changed after a run stopped, Resume Previous, Retry Failed and "continue it"
+      under Start Sending (point (i)) send the email as it stands, and the question before each says
+      that it differs from the one the first clients received (Q24).
+    - (i) **Start Sending asks when a run of the same list is unfinished:** continue it, or start
+      again for everyone; nothing is sent until you choose (Q22; G5).
+    - (j) **A progress save that fails stops the run** after the email in hand and tells you. A run
+      never starts unless its first save worked, and one run's progress is never written into
+      another run's record. After such a stop, Resume Previous and Retry Failed go by what the app
+      itself knows, saved again first, never by the older saved file, so the email just sent is not
+      sent again (BH12; G71).
+    - (k) **The session is saved when a run starts and when it ends,** so a restore after a crash
+      brings back what was being sent (G70).
+    - (l) **The words tell the truth.** A Preview-mode run says "displayed, not sent" on screen and
+      in the log; a cancelled or stopped run is not reported as "Completed", and its summary counts
+      against the clients planned ("3 of 10"), not only those tried; the message at the
+      three-failure stop names the right buttons, Retry Failed for the clients whose emails failed
+      and Resume Previous for the clients not yet tried (G44); when the three-failure stop falls on
+      the last email, nobody is left waiting, so the run has reached its end with failures: it says
+      so, not "stopped, use Resume", says how many were sent and how many failed, and offers Retry
+      Failed, but under (d) it is not called "Complete" and it stays open until those clients are
+      sent or dropped by you; Resume Previous is on offer only while a client is still waiting, and
+      says so if it is ever clicked with nobody waiting; the end message and the Retry button count
+      the same clients (G44, G73, G76, G116, G129).
+  - **Still to settle, each asked at the first step of its sub-phase, before that plan depends on
+    it:** the questions listed under sub-phases 1.1, 1.2 and 1.3 in `BUILD_PLAN.md` (Section 3).
+    Among them: what happens to an unfinished run saved by version 1.8.0 or 1.9.0; how you dismiss
+    failed clients; what counts as "the same Excel file" and as "a changed email"; and the exact
+    words of each question and message. Each answer is written back here.
   - **Why:** gaps G1-G3, each reproduced on dummy data — another file's clients emailed, clients never
-    emailed, and no chance to stop.
+    emailed, and no chance to stop — and, with the bug hunt, G5, G43, G44-G48, G70, G71, G73-G76, G78,
+    G116 and G129: 19 defects in all, 11 of them HIGH.
 
 - **Change 2 — Excel Refresh keeps your hand-picked recipients** (your answers to Q5 and its
   follow-up, 03-11-2026: "Only fix Refresh", "By email address")
@@ -377,10 +442,12 @@ into its change's rule and contract when that change is planned:
 - **Change 1:** BH1, BH2 (Resume and Retry Failed each keep the other group waiting; "Complete" is
   never shown while anyone is left), BH12 (a progress save that fails stops the run), BH13 (a
   waiting client who is no longer ticked is asked about), BH14 (failed clients can still be retried
-  after the app is closed).
+  after the app is closed). **Written into Change 1 on 21-11-2026** — its points (b), (d), (e) and
+  (j) above, contracts C15, C29 and C32.
 - **Change 2:** BH8 — Apply and a sheet round trip keep the ticks too, found again by address plus
-  Identifier 1, the rule BH6 sets for saved lists. *To confirm when planned: whether Refresh, and
-  Change 1's check of "the same clients", use that rule too, instead of the address alone.*
+  Identifier 1, the rule BH6 sets for saved lists. *To confirm when planned: whether Refresh uses
+  that rule too, instead of the address alone.* (Change 1's check of "the same clients" does: your
+  answer Q23, 21-11-2026.)
 - **Change 4:** BH15. **Change 10:** BH10 (both above).
 - **Changes 5 and 7, the same kind of block:** BH3 (any unfilled curly-bracket text blocks the run),
   BH16 (so does a blank subject or body), BH20 (CC, BCC and the Universal BCC are checked like the
@@ -414,7 +481,8 @@ contract only after you approve it here first.*
 - **C3** — Within one run each selected row gets at most one email, and Resume never sends a row the
   checkpoint has marked sent or failed, even after several interruptions. (`data/checkpoint.py:273-292`;
   tests `test_checkpoint.py`, `test_tab_send_resume.py`) — *Not kept today when Resume Previous is
-  clicked while a run is still going (G43): every email still pending is then sent twice.*
+  clicked while a run is still going (G43): every email still pending is then sent twice. To change:
+  Change 1 (f), decided 21-11-2026 — see C30.*
 - **C4** — Start Sending shows the number of emails and asks for confirmation before anything is sent
   or displayed. (`ui/tab_send.py:589-600`; no test yet) — *Resume and Retry Failed do not ask today
   (G2); Q4 decided they must: see "C4 (extended)" below.*
@@ -422,7 +490,9 @@ contract only after you approve it here first.*
   a cancelled or self-stopped run stays resumable. (`ui/tab_send.py:653-665, 728-733`; tests
   `test_send_batch.py`, `test_send_ux.py`, `test_tab_send_resume.py`)
 - **C6** — The batch stops itself after 3 failures in a row and says why. (`core/outlook_sender.py:436-438,
-  511-518`; test `test_send_batch.py`)
+  511-518`; test `test_send_batch.py`) — *Change 1 (l), decided 21-11-2026: when the third failure
+  is the last email of the run, the run has reached its end with failures and offers Retry Failed
+  instead (G76).*
 - **C7** — A recipient's attachments are exactly: the static files (when switched on) plus every
   indexed file whose **name contains** the recipient's identifier, ignoring case — OR across the two
   identifiers, AND only when the row has both. Nothing else is attached. (`core/attachment_matcher.py:107-229`;
@@ -454,12 +524,41 @@ contract only after you approve it here first.*
 **Decided, not yet built** (the Changes above). They take effect with the change that builds them;
 until then the safety-net tests pin today's behaviour, and the Change Request replaces those tests:
 - **C4 (extended)** — Start Sending, Resume Previous and Retry Failed all show the number of emails and
-  ask before anything is sent or displayed.
-- **C15** — Resume sends only when the Excel file and the clients (checked by email address) match the
-  interrupted run, and Retry Failed only when they match the run whose failures it retries; otherwise
-  nothing is sent and the app says why.
+  ask before anything is sent or displayed. When a run of the same list is unfinished, Start Sending
+  also asks whether to continue it or start again for everyone (Q22).
+- **C15** — Resume sends only when the Excel file and the clients match the interrupted run, and Retry
+  Failed only when they match the run whose failures it retries; otherwise nothing is sent and the
+  app says why. For Resume, "the clients match" means that every client still waiting is in the
+  list: one who is missing makes Resume refuse and name that client; one who is in the list but no
+  longer ticked is asked about by name, to drop that client from the run or not (BH13). A client is
+  recognised by email address plus Identifier 1 (by the address alone when no identifier column is
+  chosen), never by row number (Q23).
 - **C16** — A Preview-mode run never counts as sent: every client it only displayed stays pending for a
-  real send. *(C4 extended, C15, C16: Change 1.)*
+  real send, and nothing on screen or in the log calls it sent. *(C4 extended, C15, C16: Change 1.)*
+- **C29** — A run is closed only when every planned client has been sent or dropped by you. Until then
+  the clients not yet tried stay on Resume Previous and the failed ones on Retry Failed — also after
+  the app is closed and opened again with the same list — and the app shows who they are.
+  *(Change 1 (b), (d), (e); BH1, BH2, BH13, BH14.)*
+- **C30** — Only one run goes at a time: no second run can start while one is going, and opening the
+  Send tab again during a run changes nothing. With C3, each planned client gets at most one email
+  per run, however often it is stopped, resumed or retried. *(Change 1 (f).)* *One limit: the single
+  email in hand at the moment the app dies or is closed cannot be known to have gone or not; what
+  Resume does about that one client is asked in the plan of sub-phase 1.2.* *A second limit, until
+  Change 9: the promise holds inside one open window of the app; it cannot see a run that is going
+  on another PC, because all PCs share one data folder (G24).*
+- **C31** — Start Sending, Resume Previous and Retry Failed send what is on screen at the click — the
+  list, ticks, subject, body and attachments as they stand then — never emails put together earlier
+  or for another campaign. Send Test Email First puts its one email together the same way. While a
+  workbook is still loading, none of these buttons starts anything. When the subject, body or
+  attachments were changed after a run stopped, the question before Resume Previous, Retry Failed
+  or "continue it" under Start Sending says that the email differs from the one the first clients
+  received. *(Change 1 (g), (h); Q24, Q25.)*
+- **C32** — Progress that cannot be saved is never hidden: the run stops after the email in hand and
+  says so; a run never starts unless its first save worked; one run's progress is never written into
+  another run's record. After such a stop, Resume Previous and Retry Failed go by what the app
+  itself knows, saved again first, never by the older saved file. *(Change 1 (j); BH12.)*
+- **C33** — The saved session matches a run in progress: it is saved when a run starts and when it
+  ends. *(Change 1 (k).)*
 - **C17** — Excel Refresh never changes which clients are ticked: the same clients stay ticked, matched
   by email address, and any ticked client no longer in the file is listed. *(Change 2.)*
 - **C18** — Every email carries the Universal BCC exactly as it stands in the box when the emails are
@@ -528,8 +627,8 @@ for you to decide.*
 - G43 — clicking Resume Previous while a run is still going (the button comes back when the Send tab
   is opened again during the run) sends every email still pending a second time — found 03-11-2026 by
   the consistency check and reproduced (dummy data, fake Outlook: 3 of 5 clients got two emails). It
-  breaks contract C3. **Not decided yet** — the fix needs no business choice (no second run may start
-  while one is going); it can go in with Change 1, or on its own as a bug fix, when you ask.
+  breaks contract C3. **Decided 21-11-2026: it goes in with Change 1** (point (f): no second run may
+  start while one is going; contract C30), not yet built.
 - G4 — Universal BCC typed last is ignored — **decided: Change 3 (Q6)**, not yet built.
 - G14, G41 — stale "no files" after a Rescan; missing client files hidden by static files.
 - G19 — Refresh re-selects everyone — **decided: Change 2 (Q5)**, not yet built.
@@ -555,11 +654,15 @@ for you to decide.*
 - G37 — classic Outlook only: every sending PC uses it today (Q2), so this is a future risk — it
   would bite only if a PC moved to New Outlook.
 - G44-G143 — found on 13-11-2026 by the bug hunt (the whole app read again, file by file, by Claude
-  and by Codex): 100 further defects, 28 of them HIGH. Built as they are worded today, Changes 1-12
-  would repair one of them fully (G61, by Change 3) and 26 partly. 29 needed a decision from you
-  first: you gave all 29 on 21-11-2026 (Section 10, BH1-BH29). **Which to fix, and when, is not
-  decided yet** — the index, your questions and answers, and a suggested order of repair are in
-  `BUG_HUNT_advanced_email_tool.md`, the full entries in `BUG_HUNT_details_advanced_email_tool.md`.
+  and by Codex): 100 further defects, 28 of them HIGH. As they were worded on 13-11-2026, Changes 1-12
+  would have repaired one of them fully (G61, by Change 3) and 26 partly; Change 1 as widened on
+  21-11-2026 takes 14 in full (below). 29 needed a decision from you
+  first: you gave all 29 on 21-11-2026 (Section 10, BH1-BH29). **The first repair is chosen
+  (21-11-2026): the record of a run** — G44-G48, G70, G71, G73-G76, G78, G116 and G129, with known
+  gaps G1-G3, G5 and G43, as Change 1 (Section 5); planned in `BUILD_PLAN.md`, not yet built. Which of
+  the other 86 to fix, and when, is not decided yet — the index, your questions and answers, and a
+  suggested order of repair are in `BUG_HUNT_advanced_email_tool.md`, the full entries in
+  `BUG_HUNT_details_advanced_email_tool.md`.
 
 *Seen in use (Q16, 03-11-2026) — not one of the audit's gaps, and probably not the app:*
 - **Emails sent with client files show twice in Sent.** A "2" appears beside each one, and opening
@@ -608,6 +711,11 @@ formats), G35 (an unexpected error can close the app without a message — offic
 - **Screens:** unchanged — 1. Excel (Browse…), 2. Compose (Save), 3. Attachments (Browse… for the
   folder), 4. Recipients (Select All), 5. Preview (Next →), 6. Send (▶ Start Sending).
 - **States to draw:** none (no new design).
+- **Change 1 (21-11-2026):** the six tabs keep their screens and their old look. The change adds new
+  questions and messages on the Send tab and, if you agree at sub-phase 1.2, one small new window
+  ("Who is left…"). None has a drawn design: each is built from this Brief in the old look, you
+  approve its words on a word sheet at the first step of its sub-phase, and you see it at that
+  sub-phase's live sitting (`BUILD_PLAN.md`).
 - **Words:** the app's own words — Identifier, Static / Variable attachments, Recipients, Profile,
   Resume Previous, Retry Failed.
 - **PCs:** Windows 11 (26H2) with 1080p (1920 × 1080) screens (your answer to Q14); the Windows display
@@ -655,9 +763,12 @@ Business questions are asked one at a time, in plain English, with a recommended
 rule 3). Each answer is written back into this Brief — as a rule, a contract or an edge case — and
 into the Decisions Log. **Asked first:** Q1-Q4 — answered on 03-11-2026; Q5-Q20 were answered the
 same day (Q18 and Q19 came from the answer to Q13; Q20 was found while checking Q19). The bug hunt's
-29 questions, BH1-BH29, were answered on 21-11-2026 (after the table). **No question is open**; two
-facts are still to come from you, for BH9 and BH22. The points marked "to confirm when planned" in Section 5 are asked when that change is
-planned. Smaller gaps that are still for you to decide (Sections 4 and 6, G43 among them) need no
+29 questions, BH1-BH29, were answered on 21-11-2026 (after the table), and so were Q21-Q25, asked that
+day when you chose the first repair. **No question asked so far is open**; two
+facts are still to come from you, for BH9 and BH22. The questions of the first repair that are
+still to be asked are listed in `BUILD_PLAN.md`, Section 3, under each sub-phase; each is asked at
+that sub-phase's first step. The points marked "to confirm when planned" in Section 5 are asked when that change is
+planned. Smaller gaps that are still for you to decide (Sections 4 and 6) need no
 answer until a change touches them, or until you want them fixed.
 
 | # | Question | Why it matters | Recommended default |
@@ -682,8 +793,13 @@ answer until a change touches them, or until you want them fixed.
 | Q18 | Some lists have two columns with the same heading (Q13). Today the app silently keeps only the later column. What should happen? | A whole column of client data can vanish without notice (G26) | Recommended: refuse such a list and name the repeated heading. **Answered 03-11-2026:** keep both, rename one — each later repeat becomes "Amount (2)", and a message lists the renamed headings → Change 10, contract C26. Not yet built |
 | Q19 | Some lists have their headings below row 1 (Q13). Should sessions and profiles remember the sheet and the "Data starts at Row / Column" setting, and should switching sheets keep it? | Today a restore or a profile reads the active sheet with headings in row 1 (G23) | Recommended: yes — remember both, and keep the setting when switching sheets. **Answered 03-11-2026 (recommended answer):** remember them; switching sheets keeps the row and column; a newly chosen file starts at row 1, column 1; the boxes always show what was read → Change 11, contract C27. Not yet built |
 | Q20 | Which sheet should a newly chosen workbook open on? (Found while checking Q19.) | Today the app reads the sheet that was in view when the workbook was last saved, but the drop-down shows the first sheet; Apply and Refresh then switch to it (G42) | Recommended: the sheet in view, shown in the drop-down. **Answered 03-11-2026:** always the first sheet; the drop-down always names the sheet read → Change 12, contract C28. Not yet built |
+| Q21 | Five more defects sit in the same code as the first repair, "the record of a run" (G47, G73, G78, G116, G129). Should the repair take them too? | Change 1 already half-covers three of them; left out, they would stay half-repaired | **Answered 21-11-2026 (recommended answer):** include all five → Change 1 (f), (g), (l) |
+| Q22 | A run stopped part-way. What should Start Sending do when a run of the same list is unfinished? | Today it emails everyone again, so the clients already sent get the email twice (G5) | **Answered 21-11-2026 (recommended answer):** ask first — continue the earlier run, or start again for everyone; nothing is sent until you choose → Change 1 (i), C4 (extended) |
+| Q23 | For Resume Previous and Retry Failed, what recognises "the same client": the email address alone, or the address together with the client code (Identifier 1)? | Two rows can share one address; by the address alone the app could not say which of them was already sent | **Answered 21-11-2026 (recommended answer):** address plus client code; the address alone when no identifier column is chosen → Change 1 (b), C15 |
+| Q24 | The subject, body or attachments were changed after a run stopped. What should the clients still waiting receive? | Correcting a mistake is a common reason to stop a run | **Answered 21-11-2026 (recommended answer):** the email as it is now, and the question before sending says that it differs from the one the first clients received → Change 1 (h), C31 |
+| Q25 | Should the first repair also close G48 (after Load Profile with the Send tab open, Start Sending sends the previous campaign again)? | Putting the emails together afresh at the click, which this repair needs anyway, closes it | **Answered 21-11-2026 (recommended answer):** yes → Change 1 (g), C31 |
 
-**The bug hunt's questions BH1-BH29 — answered 21-11-2026: "Agree all".** The bug hunt of 13-11-2026 asked 29 questions (`BUG_HUNT_advanced_email_tool.md`, Section 5, where they are numbered 1-29; here BH1-BH29, so they are not mixed up with Q1-Q20). You took the recommended answer to each, with the four points Claude added (Decisions Log, Session 0, Message 25; Decided 36): BH7 refuses old lists instead of asking, BH8 finds the ticks by address plus Identifier 1, and BH9 and BH22 each wait for one fact from you. They decide *how* each defect is repaired, not *whether* or *when*: nothing is built until you ask for the change, and each answer is written into its change's rule and contract when that change is planned.
+**The bug hunt's questions BH1-BH29 — answered 21-11-2026: "Agree all".** The bug hunt of 13-11-2026 asked 29 questions (`BUG_HUNT_advanced_email_tool.md`, Section 5, where they are numbered 1-29; here BH1-BH29, so they are not mixed up with Q1-Q25). You took the recommended answer to each, with the four points Claude added (Decisions Log, Session 0, Message 25; Decided 36): BH7 refuses old lists instead of asking, BH8 finds the ticks by address plus Identifier 1, and BH9 and BH22 each wait for one fact from you. They decide *how* each defect is repaired, not *whether* or *when*: nothing is built until you ask for the change, and each answer is written into its change's rule and contract when that change is planned.
 
 | # | Defect | Your answer |
 |---|---|---|
