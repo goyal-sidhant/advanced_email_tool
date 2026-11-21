@@ -147,15 +147,17 @@ same run.
   on one office PC, in a copy of the project in a folder of its own outside the shared folder, if
   you agree (question 2).
 - **Size:** large. Its heavy steps are split, with a commit and a stop between (Build Loop rule 8).
-- **Questions for you at its step .1** (each with the recommended answer):
+- **Questions for you at its step .1** (each with the recommended answer). **All answered on
+  21-11-2026, each with the recommended answer (Decisions Log, Session 2, Decided 44 to 47):**
   1. May building and testing be done in a second copy of the project outside OneDrive, with no
      data folder at all (for example `C:\Apps-dev\advanced_email_tool`)? (Recommended: yes.)
+     **Answered: yes, at `C:\Apps-dev\advanced_email_tool`.**
   2. Test T7 opens one made-up email in your real Outlook and never sends it. Will you run it
      yourself at the close, and once on an office PC before the first release? (Recommended: yes;
      nobody but you ever runs it.) The office PC then needs the test tool installed (from
      `requirements-dev.txt`) and a copy of the project outside the shared folder; you will be told
-     exactly what to install and the one line to run.
-  3. Do you want the practice window? (Recommended: yes.)
+     exactly what to install and the one line to run. **Answered: yes to both.**
+  3. Do you want the practice window? (Recommended: yes.) **Answered: yes.**
 - **Risks:** a check can write down a wrong expectation as if it were right, so the expected emails
   are worked out from the Brief's rules by the test writer, not copied from the app unread. A check
   that is red (failing) on today's code may be a newly found defect: it comes to you with a new
@@ -176,7 +178,7 @@ tests; Assumption S):
 |---|---|
 | .1 Plan + plan check | The plan lists every check (what is clicked, what must be seen, which rule or gap it writes down), the fence, the made-up data and the two small files. Codex checks it for behaviour left unwritten. |
 | .2 Tests first | The test writer writes the fence, the helpers and T1 to T7, in parts with a commit and a stop after each. No code is missing, so every new test must pass on today's code, and each one is shown able to fail by breaking that behaviour in a throwaway copy. |
-| .3 Code | No app file is changed. The coder adds only `pytest.ini` and `requirements-dev.txt`. The expected emails of the made-up list are worked out a second time, independently, by a sub-agent that has seen neither the app's code nor the first answer, and compared (the evidence is saved). |
+| .3 Code | No app file is changed. (The coder's two small files, `pytest.ini` and `requirements-dev.txt`, are added before step .2, so that every test is written and proved under the settings it will always run with: plan of 0.1, P11.) The expected emails of the made-up list are worked out a second time, independently, by a sub-agent that has seen neither the app's code nor the first answer, and compared (the evidence is saved). |
 | .4 Disputes | Only if a check and today's app, or a check and the Brief, disagree. The test writer corrects the check, or re-marks it as a check of today's behaviour under a new G number that comes to you. The app is never repaired here. |
 | .5 Break-it tests | Codex looks for behaviour of today that no check writes down, and adds checks for it (new files only, passing on today's code). |
 | .6 Fixes + code review | Codex reviews the test code. You are asked whether you want the second, adversarial review. |

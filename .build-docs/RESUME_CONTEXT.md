@@ -94,12 +94,30 @@
 
 1. **The Build Plan is approved** (21-11-2026, Decided 43). If the author later asks for a change
    to it, change the plan, its change log and the Decisions Log, and commit.
-2. **Now: sub-phase 0.1 (the safety net), step .1** (Decisions Log, Session 2). Ask the three
-   questions listed under 0.1 in the Build Plan, one at a time, before the plan depends on them
-   (question 2 holds two points: ask each on its own). Make the branch `record-of-a-run` from
-   `adopt-toolkit` once question 1 says where the work is done. Then write
-   `.build-docs/Phase 0.1 Plan - Safety net.md` (read the "For its plan" note under 0.1 in the
-   Build Plan first) and have Codex check it. One step per "next". No app file is changed in 0.1.
+2. **Now: sub-phase 0.1 (the safety net), step .1, PAUSED part-way on 21-11-2026** at the author's
+   request (usage limit near). Finish, do not restart (Build Loop rule 6):
+   - **Done:** the three questions of 0.1 are answered (Decided 44-47). The branch
+     `record-of-a-run` exists, and the work is done in a second working copy,
+     `C:\Apps-dev\advanced_email_tool` (a git worktree of this repository: P1). After every commit
+     there, the project folder inside OneDrive is moved forward to the same commit with
+     `git merge --ff-only record-of-a-run` (P2), so both folders show the same documents. Seven
+     read-only readers gathered the facts of v1.8.0; their sheets are saved as
+     `.build-docs/Phase 0.1 facts - *.md` (seven files; three were re-checked by a second reader).
+     The core of the plan is written: `.build-docs/Phase 0.1 Plan - Safety net.md`, Sections 1-9
+     and 11-16 (status DRAFT).
+   - **Next, in this order:** (a) fill Section 10 of that plan, "The checks, file by file": one
+     table per test file of its Section 6.3 (the fence; the helpers' own checks; T6; the 19 marked
+     checks; T2 with the golden list of Section 9.3; T1; T3; T4; T5; T7 and the practice window;
+     the four corrected tests), each check with its name, what is done and what must be seen, the
+     rule, contract or gap it writes down, and the one small break that must turn it red. Draft
+     them with parallel sub-agents (Fable 5.2, stated each time), each reading its fact sheets in
+     full plus the plan's Sections 5 to 9; the coder assembles and checks them. (b) Correct the
+     Build Plan's 0.1 step table for P11 if not yet done, and commit. (c) Have Codex check the plan
+     read-only (from a clean copy; never pass a model or an effort), verify each point, fix or
+     rebut it, and add the answers table. (d) Set the plan's status to "approved for tests",
+     update the status lines, commit, report in plain English, and STOP for the author's "next".
+   - No app file is changed in 0.1. Tests are run only in the second working copy, never in the
+     project folder.
 3. Then 1.1, 1.2 and 1.3 in that order, each through the nine steps. At each step .1: read the full
    entries of that sub-phase's defects in `BUG_HUNT_details_advanced_email_tool.md` (their line
    numbers are for v1.8.0), and ask that sub-phase's questions from the Build Plan one at a time.

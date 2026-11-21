@@ -827,3 +827,53 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
 - **Decided/Built:** Session 2 opened. Nothing built yet; no code changed.
 - **Open:** the three questions of 0.1 (Build Plan, Section 3): where the work is done; who runs
   T7 and where; whether the practice window is wanted.
+
+#### 21-11-2026 | Session 2 | Message 2
+- **Discussed:** The three questions of 0.1, asked one at a time on four question cards (question 2
+  holds two points, each asked on its own). The author took the recommended answer to each.
+- **Decided/Built:** (numbers continue from Session 1)
+  44. **Where the work is done — "Yes, C:\Apps-dev":** building and testing happen in a second
+      working copy of the project at `C:\Apps-dev\advanced_email_tool`, outside OneDrive, with no
+      data folder at all. The author's usual project folder stays as it is, and its documents are
+      brought up to date after every step.
+  45. **T7 on this PC — "Yes, I run it":** the author runs T7 himself at the close of 0.1. It opens
+      one made-up email in the real Outlook and never sends it. Nobody and nothing else ever runs
+      it.
+  46. **T7 and the tests on one office PC — "Yes, on one office PC":** once, before the first
+      release (after sub-phase 1.1). The author installs the test tool on that one PC and copies
+      the project into a folder of its own on that PC's disk, never the shared server folder; Claude
+      gives the command and the lines to run, word for word. This is office-PC check 1.
+  47. **The practice window — "Yes, build it":** the real window with a pretend Outlook and a
+      temporary data folder, its title saying that it is the practice window, with a switch to make
+      one client's email fail and one to make a save of progress fail. Never released.
+  The branch `record-of-a-run` was made from `adopt-toolkit` (Assumption R), and the second working
+  copy created from it. These four answers are about how the work is done, not about what the app
+  does with client work, so they are recorded here and in the Build Plan, not as numbered questions
+  in the Brief.
+- **P-flags** (technical choices made without asking; the first of the project):
+  - **P1.** The second copy is a second working folder of this same repository (a git "worktree":
+    one history, two folders), checked out on branch `record-of-a-run`. The coder, the test writer
+    and every commit work there. It holds only the files git keeps, so it has no `.app_data`.
+  - **P2.** After every commit there, the author's project folder (which stays on branch
+    `adopt-toolkit`) is moved forward to the same commit, so CLAUDE.md, RESUME_CONTEXT and every
+    document a cold session reads first are current where that session starts. In 0.1 this brings
+    documents and test files only, because 0.1 changes no app file. From 1.1 on it would also bring
+    app code that is not yet reviewed into a folder that sits beside the real data and the real
+    Outlook: the plan of 1.1 must settle that before any app file changes (carried forward).
+- **Open:** the plan of 0.1 (being written from the facts seven read-only readers are collecting
+  in the second copy); then Codex's check of it.
+
+#### 21-11-2026 | Session 2 | Message 3
+- **Discussed:** The author's message while the plan was being written: "pause after drafting the
+  core... usage limit approaching limit...".
+- **Decided/Built:** The seven readers finished (ten agents with the three re-checks; none failed).
+  Their fact sheets are saved as `.build-docs/Phase 0.1 facts - *.md`. The core of
+  `.build-docs/Phase 0.1 Plan - Safety net.md` is written (Sections 1-9 and 11-16, status DRAFT),
+  with technical choices P3 to P20 in its Section 5. Among them: a test run refuses to start
+  beside a real data folder (P4); the add-on pytest-qt is switched off for every run so that a run
+  means the same on every PC (P7); the coder's two small files are added before step .2, not at
+  .3 (P11; the Build Plan's table corrected). Work paused there, as asked. No code changed; no
+  test written.
+- **Open:** Section 10 of the plan (the checks, file by file); then Codex's check of the plan; then
+  the report and the stop for the author's "next". The exact order is in RESUME_CONTEXT, *Exact
+  next action*, step 2.
