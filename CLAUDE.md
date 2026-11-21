@@ -78,11 +78,11 @@ further defects (G44-G143; `.build-docs/BUG_HUNT_advanced_email_tool.md`); I ans
 its 29 questions on 21-11-2026 (BH1-BH29 in the Brief); two facts are still to come
 from me (BH9, BH22). **First repair chosen (21-11-2026): "the record of a run"** —
 Change 1 widened, 19 defects (G1-G3, G5, G43 and 14 of the bug hunt's).
-**Build Plan written and checked, waiting for my approval** (`.build-docs/BUILD_PLAN.md`:
-sub-phases 0.1, 1.1, 1.2, 1.3). No code changed. Next, once I approve: sub-phase 0.1
-(the safety net), step .1. The office-PC checks (Decisions Log, Session 0) are
-still open.
-> Once the build starts: Sub-phase [N.M] [name] · Step [.K] [step name] · [status].
+**Build Plan approved by me on 21-11-2026** (`.build-docs/BUILD_PLAN.md`:
+sub-phases 0.1, 1.1, 1.2, 1.3). No code changed. The office-PC checks (Decisions
+Log, Session 0) are still open.
+> **Sub-phase 0.1 The safety net · Step .1 Plan + plan check · in progress**
+> (its three questions for me first; then the plan and Codex's check of it).
 > Updated at the end of every step (Build Loop rule 1).
 
 ---

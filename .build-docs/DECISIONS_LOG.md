@@ -667,6 +667,8 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
 - 21-11-2026 | Step B (the Build Plan saved) | done — waiting for the author's approval |
   `.build-docs/BUILD_PLAN.md` written, checked (88 points: 60 applied) and committed: sub-phases
   0.1, 1.1, 1.2, 1.3. No code changed.
+- 21-11-2026 | The Build Plan approved | done | The author's reply "Go ahead" (Decided 43). Session
+  1 is closed; Session 2 (sub-phase 0.1) follows.
 
 ### Decided (all by the author, 21-11-2026; numbers continue from Session 0)
 
@@ -687,6 +689,11 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
       question before sending says that it differs. Change 1 (h); C31.
   42. **Q25 — "Yes, include G48"** (recommended): the emails are put together afresh at the click,
       which also closes G48. The repair covers 19 defects, 11 of them HIGH. Change 1 (g); C31.
+  43. **The Build Plan is approved** — the author's reply "Go ahead" to the plan as committed
+      (`95f3785`) and to the eight points told with it. The approval covers the order of the work
+      (0.1, 1.1, 1.2, 1.3) and the new files of the plan's Section 4. It does not cover any wording
+      on screen or any of the questions listed under each sub-phase: each is asked at that
+      sub-phase's step .1.
 
 ### Assumptions (technical only — they stand unless the author objects; letters continue from P)
 
@@ -793,3 +800,30 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
   1.3: the one email in hand, and a second PC); "Going back" in Section 7 (an older version put
   back could still offer Resume Previous for an old run from before 1.2; noted for the plan of
   1.2); and the wording of the Build Plan's change log.
+
+#### 21-11-2026 | Session 1 | Message 3
+- **Discussed:** Claude reported the plan as checked and committed (`95f3785`), with the eight points
+  the check had left for the author. The author replied "Go ahead".
+- **Decided/Built:** Decided 43: the Build Plan is approved. The plan's status and tracker, this
+  log, RESUME_CONTEXT and CLAUDE.md *Current Phase* brought up to date. No code changed.
+- **Open:** none for Session 1. The eight points told to the author stay as they were told (none
+  needed an answer now; points 3 and 7 come back as questions of 1.2). Carried into Session 2: the
+  three questions of 0.1; two facts (BH9, BH22); the office-PC checks; the toolkit's own template;
+  whether an "until then" note for staff is wanted.
+
+---
+
+## Session 2 — Sub-phase 0.1 The safety net — 21-11-2026
+
+### Step status
+
+- 21-11-2026 | 0.1.1 Plan + plan check | in progress | The three questions of 0.1 are being asked,
+  one at a time; then the plan is written and Codex checks it.
+
+### Exchanges
+
+#### 21-11-2026 | Session 2 | Message 1
+- **Discussed:** The start of sub-phase 0.1 after the author's "Go ahead".
+- **Decided/Built:** Session 2 opened. Nothing built yet; no code changed.
+- **Open:** the three questions of 0.1 (Build Plan, Section 3): where the work is done; who runs
+  T7 and where; whether the practice window is wanted.

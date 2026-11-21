@@ -14,8 +14,9 @@
 - **Test suite:** 82 passed (Linux, Python 3.13, PyQt5 5.15.11 off-screen, Outlook faked) on
   03-11-2026. Also 82 passed on the author's own PC on 13-11-2026 (Windows 11, Python 3.14.10,
   PyQt5 5.15.11 off-screen), in a throwaway copy with Outlook blocked. Not yet run on an office PC.
-- **The Build Plan is written and waits for the author's approval** (`.build-docs/BUILD_PLAN.md`,
-  21-11-2026). The first repair is "the record of a run": Change 1 of the Brief, widened to points
+- **The Build Plan is approved** (`.build-docs/BUILD_PLAN.md`; the author's "Go ahead" on
+  21-11-2026, Decided 43) **and sub-phase 0.1 has started at step .1** (Decisions Log, Session 2).
+  The first repair is "the record of a run": Change 1 of the Brief, widened to points
   (a)-(l), 19 defects (G1-G3, G5, G43, G44-G48, G70, G71, G73-G76, G78, G116, G129), contracts
   C29-C33 added, the author's answers Q21-Q25. Four sub-phases: 0.1 the safety net (tests only), 1.1
   safe buttons, 1.2 the record of a run, 1.3 a failed save and a changed email. No code changed.
@@ -91,14 +92,14 @@
 
 ## Exact next action
 
-1. **Wait for the author's approval of `.build-docs/BUILD_PLAN.md`.** No sub-phase starts before it
-   (CLAUDE.md, *The Build Plan*). If the author asks for changes, change the plan, its change log and
-   the Decisions Log (Session 1), commit, and wait again.
-2. **Once approved: sub-phase 0.1 (the safety net), step .1.** Start a new Decisions Log session
-   (Session 2 — Sub-phase 0.1). Make the branch `record-of-a-run` from `adopt-toolkit`. Ask the
-   three questions listed under 0.1 in the Build Plan, one at a time, before the plan depends on
-   them. Then write `.build-docs/Phase 0.1 Plan - Safety net.md` and have Codex check it. One step
-   per "next". No app file is changed in 0.1.
+1. **The Build Plan is approved** (21-11-2026, Decided 43). If the author later asks for a change
+   to it, change the plan, its change log and the Decisions Log, and commit.
+2. **Now: sub-phase 0.1 (the safety net), step .1** (Decisions Log, Session 2). Ask the three
+   questions listed under 0.1 in the Build Plan, one at a time, before the plan depends on them
+   (question 2 holds two points: ask each on its own). Make the branch `record-of-a-run` from
+   `adopt-toolkit` once question 1 says where the work is done. Then write
+   `.build-docs/Phase 0.1 Plan - Safety net.md` (read the "For its plan" note under 0.1 in the
+   Build Plan first) and have Codex check it. One step per "next". No app file is changed in 0.1.
 3. Then 1.1, 1.2 and 1.3 in that order, each through the nine steps. At each step .1: read the full
    entries of that sub-phase's defects in `BUG_HUNT_details_advanced_email_tool.md` (their line
    numbers are for v1.8.0), and ask that sub-phase's questions from the Build Plan one at a time.
@@ -141,6 +142,9 @@
 - 21-11-2026 | Session 1, Step B | done — waiting for approval | `BUILD_PLAN.md` written: sub-phases
   0.1, 1.1, 1.2, 1.3 (Assumptions Q-Z); checked by four reviewers and four skeptics (88 points: 60
   applied, 16 true but left, 12 rejected) and committed; no code changed.
+- 21-11-2026 | The Build Plan approved | done | The author's "Go ahead" (Decided 43).
+- 21-11-2026 | 0.1.1 Plan + plan check | in progress | Session 2 opened; the three questions of 0.1
+  are being asked.
 
 ## Hard-won lessons
 

@@ -5,8 +5,9 @@
 > code (CLAUDE.md, *The Build Plan*). Every piece of work below ("sub-phase") then goes through the
 > nine steps of the Build Loop in CLAUDE.md, one step per "next".
 >
-> **Status: waiting for your approval (written 21-11-2026). Nothing in the app has been changed.**
-> Approving this plan approves the order of the work and the new files listed in Section 4. It does
+> **Status: approved by you on 21-11-2026 ("Go ahead"; Decisions Log, Decided 43). Sub-phase 0.1 has
+> started; nothing in the app has been changed.**
+> Your approval covers the order of the work and the new files listed in Section 4. It does
 > not approve any wording on screen or any of the questions in Section 3: each of those comes to you
 > at the first step of its sub-phase. The questions there are short previews: where one holds two
 > points (question 2 of 0.1, question 5 of 1.1, questions 13 and 14 of 1.2, question 1 of 1.3), each
@@ -18,12 +19,13 @@
 
 | Sub-phase | .1 Plan | .2 Tests | .3 Code | .4 Disputes | .5 Break-it | .6 Review | .7 Answers | .7b | .8 Settle | .9 Close |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 0.1 The safety net | — | — | — | — | — | — | — | — | — | — |
+| 0.1 The safety net | in progress | — | — | — | — | — | — | — | — | — |
 | 1.1 Safe buttons | — | — | — | — | — | — | — | — | — | — |
 | 1.2 The record of a run | — | — | — | — | — | — | — | — | — | — |
 | 1.3 A failed save, a changed email | — | — | — | — | — | — | — | — | — | — |
 
-"—" means not started. **Now:** this plan waits for your approval. **Next:** sub-phase 0.1, step .1.
+"—" means not started. **Now:** sub-phase 0.1, step .1: its three questions for you, then its plan
+and Codex's check of that plan. **Next:** step .2, the tests are written.
 
 ---
 
@@ -533,3 +535,4 @@ app on one PC cannot see a run going on another PC, because all PCs share one da
 |---|---|---|
 | 21-11-2026 | Written: Phase 0 (0.1) and Phase 1 (1.1 to 1.3), for the first repair, "the record of a run" | You chose it as the first repair and answered Q21 to Q25 (Decisions Log, Session 1) |
 | 21-11-2026 | Checked before approval and corrected: what each sub-phase leaves unsafe is now said in plain words (two PCs included); the test email and a workbook still loading are named in 1.1; question 2 of 1.3 moved to 1.2 as question 15, and questions 16 and 17 added; who may change tests, T7 and the office-PC test run, releases and going back made exact; "For its plan" notes added under each sub-phase | Four independent reviewers, each followed by a skeptic: 88 points, 60 confirmed and applied (most here and in the Brief; a few in the Decisions Log, RESUME_CONTEXT and the bug hunt summary), 16 true but left as they are, 12 rejected. A second check then found all 60 applied and four small leftovers, corrected too (Decisions Log, Session 1, *Consistency check*) |
+| 21-11-2026 | Approved; sub-phase 0.1 started at step .1 | Your reply "Go ahead" (Decisions Log, Decided 43) |
