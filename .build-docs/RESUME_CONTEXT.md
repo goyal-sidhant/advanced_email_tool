@@ -187,6 +187,10 @@
   checks, each tried on version 1.8.0; Codex's 68 points fixed or answered (its Section 16.3); six more
   faults of the app numbered (G199 to G204). The one-page staff note is written. No code changed.
   Waiting for the author's "next" (the two small files, then step .2, part A).
+- 26-12-2026 | 0.1, before .2 | done | `pytest.ini` and `requirements-dev.txt` added, word for word from the
+  plan's Section 6.2; the 82 tests passed under them in a throwaway copy with Outlook blocked.
+- 26-12-2026 | 0.1.2 Tests first, part A (the fence) | in progress | The test writer (a new sub-agent with
+  a clean slate) is writing it in a throwaway copy, `C:\Apps-dev\_claude-scratch\part_a`.
 
 ## Hard-won lessons
 

@@ -19,7 +19,7 @@
 
 | Sub-phase | .1 Plan | .2 Tests | .3 Code | .4 Disputes | .5 Break-it | .6 Review | .7 Answers | .7b | .8 Settle | .9 Close |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 0.1 The safety net | done 26-12-2026 | — | — | — | — | — | — | — | — | — |
+| 0.1 The safety net | done 26-12-2026 | part A in progress | — | — | — | — | — | — | — | — |
 | 1.1 Safe buttons | — | — | — | — | — | — | — | — | — | — |
 | 1.2 The record of a run | — | — | — | — | — | — | — | — | — | — |
 | 1.3 A failed save, a changed email | — | — | — | — | — | — | — | — | — | — |

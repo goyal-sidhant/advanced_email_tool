@@ -1,0 +1,6 @@
+# The test tool for Advanced Email Tool. Needed only where the tests are run:
+# the development PC, and the one office PC used for office-PC check 1 and T7.
+# The app itself never needs it.
+# Install with:  py -3.14 -m pip install -r requirements-dev.txt
+-r requirements.txt
+pytest==9.1.1

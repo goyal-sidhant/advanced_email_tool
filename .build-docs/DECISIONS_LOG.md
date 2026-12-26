@@ -825,6 +825,8 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
 - 26-12-2026 | 0.1.1 Plan + plan check | done | The plan is complete, tried on version 1.8.0, checked by
   Codex (68 points, all fixed or answered) and approved for tests; the staff note is written. Next, at
   the author's word: the two small files, then step .2, part A.
+- 26-12-2026 | 0.1, before .2 | done | The two small files added; 82 tests passed under them.
+- 26-12-2026 | 0.1.2 Tests first, part A | in progress | The test writer is writing the fence.
 
 ### Exchanges
 
@@ -964,3 +966,11 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
 - **Open:** the author's "next" (the two small files, then step .2, part A); whether a client code also
   stands inside another code, a year or a date in the file names; what the cells with the client codes
   hold (G144), with BH9; BH22; which repair comes second; the office-PC checks.
+
+#### 26-12-2026 | Session 2 | Message 6
+- **Discussed:** The author's word: "go ahead with the next step", in answer to the question whether to
+  add the two small files, run the 82 tests with them, and let the test writer write the fence (step .2,
+  part A).
+- **Decided/Built:** `pytest.ini` and `requirements-dev.txt` added, taken word for word out of the plan
+  (Section 6.2). The 82 existing tests passed under them in a throwaway copy with Outlook blocked, with no
+  add-on of pytest loaded.
