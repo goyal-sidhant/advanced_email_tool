@@ -13,13 +13,21 @@
   `.build-docs/context/.gitkeep`.
 - **Test suite:** 82 passed (Linux, Python 3.13, PyQt5 5.15.11 off-screen, Outlook faked) on
   03-11-2026. Also 82 passed on the author's own PC on 13-11-2026 (Windows 11, Python 3.14.10,
-  PyQt5 5.15.11 off-screen), in a throwaway copy with Outlook blocked. Not yet run on an office PC.
+  PyQt5 5.15.11 off-screen), in a throwaway copy with Outlook blocked, and again on 26-12-2026. Not
+  yet run on an office PC. They do not notice even grave faults
+  (`Phase 0.1 facts - Check of 26-12-2026.md`, Section 2.1).
 - **The Build Plan is approved** (`.build-docs/BUILD_PLAN.md`; the author's "Go ahead" on
-  21-11-2026, Decided 43) **and sub-phase 0.1 has started at step .1** (Decisions Log, Session 2).
+  21-11-2026, Decided 43) **and sub-phase 0.1 is at step .1, paused part-way** (Decisions Log,
+  Session 2; *Exact next action*, step 2).
   The first repair is "the record of a run": Change 1 of the Brief, widened to points
   (a)-(l), 19 defects (G1-G3, G5, G43, G44-G48, G70, G71, G73-G76, G78, G116, G129), contracts
   C29-C33 added, the author's answers Q21-Q25. Four sub-phases: 0.1 the safety net (tests only), 1.1
   safe buttons, 1.2 the record of a run, 1.3 a failed save and a changed email. No code changed.
+- **A fresh check of the whole app was made on 26-12-2026** (the author asked for the code to be read
+  and for the next step). `.build-docs/Phase 0.1 facts - Check of 26-12-2026.md` holds 55 new points,
+  G144 to G198 (5 HIGH), 21 points for the plans of 0.1, 1.1 and 1.2 (its Section 2), the known ways
+  something can reach the wrong person, and habits that hold until the repairs are in. Nothing in it
+  is decided, and the bug hunt's index does not list these points yet.
 - **Questions Q1-Q20 answered on 03-11-2026** (Brief Section 10; Decisions Log, Session 0, Decided
   11-33). In short:
   - the app runs from a shared folder on the office server, started from a desktop shortcut on each
@@ -62,19 +70,21 @@
 - **Open:** no business question asked so far is waiting; the questions listed in the Build Plan,
   Section 3, are asked at each sub-phase's step .1. The office-PC checks (Decisions Log, Session 0, *Open*:
   checks 1-13; check 8 answered, check 7 answered by Q1 except OneDrive); the "to confirm when
-  planned" points in the Brief, asked when their change is planned; the author's approval of the
-  Build Plan; which of the bug hunt's other 86 defects to fix after the first repair, and in what
-  order (its 29 questions were
+  planned" points in the Brief, asked when their change is planned; the author's word to go on
+  with 0.1; which of the bug hunt's other 86 defects and of the 55 new points to fix after the first
+  repair, and in what order (its 29 questions were
   answered on 21-11-2026: see below); two facts the author still has to give for those answers
   (BH9: the length of the shortest client code; BH22: whether any email uses a picture from the
-  firm's website); and whether the toolkit's own `CLAUDE_TEMPLATE.md` gets the change
-  of Build Loop models described below, so that future projects follow it (the author's call; it
-  is not in this repository).
+  firm's website); what the cells with the client codes hold, a number shown as 001 or text (G144);
+  whether a one-page note of safe habits for staff is wanted; and whether the toolkit's own
+  `CLAUDE_TEMPLATE.md` gets the change of Build Loop models described below, so that future projects
+  follow it (the author's call; it is not in this repository).
 - **Gap G43 (found 03-11-2026 by the consistency check, reproduced):** clicking Resume Previous
   while a run is still going sends every email still pending a second time. Decided 21-11-2026: it
   is repaired with Change 1, in sub-phase 1.1 of the Build Plan (contract C30).
-- **Build Loop models changed (13-11-2026, the author):** both Claude roles now run on Fable 5.2, the
-  only Claude model used. CLAUDE.md names them by job: **the coder** (was "Opus") and **the test
+- **Claude's model: Opus 5.6 for everything (26-12-2026, the author; Decided 48).** Both Claude roles
+  and every sub-agent run on Opus 5.6, in place of Fable 5.2 (the author's choice of 13-11-2026,
+  Decided 35). CLAUDE.md names the roles by job: **the coder** (was "Opus") and **the test
   writer** (was "Fable"; always a separate sub-agent that starts with a clean slate). *Roles* and the
   nine-steps table therefore no longer match the toolkit's `CLAUDE_TEMPLATE.md` word for word
   (Decisions Log, Session 0, Decided 35, Assumptions J-M). What happens in each step is unchanged.
@@ -95,7 +105,8 @@
 1. **The Build Plan is approved** (21-11-2026, Decided 43). If the author later asks for a change
    to it, change the plan, its change log and the Decisions Log, and commit.
 2. **Now: sub-phase 0.1 (the safety net), step .1, PAUSED part-way on 21-11-2026** at the author's
-   request (usage limit near). Finish, do not restart (Build Loop rule 6):
+   request (usage limit near). On 26-12-2026 the author was told that finishing it is the recommended
+   next step: go on when they say so. Finish, do not restart (Build Loop rule 6):
    - **Done:** the three questions of 0.1 are answered (Decided 44-47). The branch
      `record-of-a-run` exists, and the work is done in a second working copy,
      `C:\Apps-dev\advanced_email_tool` (a git worktree of this repository: P1). After every commit
@@ -105,14 +116,16 @@
      `.build-docs/Phase 0.1 facts - *.md` (seven files; three were re-checked by a second reader).
      The core of the plan is written: `.build-docs/Phase 0.1 Plan - Safety net.md`, Sections 1-9
      and 11-16 (status DRAFT).
-   - **Next, in this order:** (a) fill Section 10 of that plan, "The checks, file by file": one
+   - **Next, in this order:** (0) read Section 2 of `Phase 0.1 facts - Check of 26-12-2026.md` and
+     settle its points 1 to 11 in the plan (its points 12 to 21 belong to 1.1, 1.2 and the
+     releases). (a) Fill Section 10 of that plan, "The checks, file by file": one
      table per test file of its Section 6.3 (the fence; the helpers' own checks; T6; the 19 marked
      checks; T2 with the golden list of Section 9.3; T1; T3; T4; T5; T7 and the practice window;
      the four corrected tests), each check with its name, what is done and what must be seen, the
      rule, contract or gap it writes down, and the one small break that must turn it red. Draft
-     them with parallel sub-agents (Fable 5.2, stated each time), each reading its fact sheets in
-     full plus the plan's Sections 5 to 9; the coder assembles and checks them. (b) Correct the
-     Build Plan's 0.1 step table for P11 if not yet done, and commit. (c) Have Codex check the plan
+     them with parallel sub-agents (Opus 5.6, stated each time), each reading its fact sheets in
+     full plus the plan's Sections 5 to 9; the coder assembles and checks them. (b) Done
+     already: the Build Plan's 0.1 step table was corrected for P11. (c) Have Codex check the plan
      read-only (from a clean copy; never pass a model or an effort), verify each point, fix or
      rebut it, and add the answers table. (d) Set the plan's status to "approved for tests",
      update the status lines, commit, report in plain English, and STOP for the author's "next".
@@ -163,6 +176,13 @@
 - 21-11-2026 | The Build Plan approved | done | The author's "Go ahead" (Decided 43).
 - 21-11-2026 | 0.1.1 Plan + plan check | in progress | Session 2 opened; the three questions of 0.1
   are being asked.
+- 21-11-2026 | 0.1.1 Plan + plan check | paused part-way | The three questions answered (Decided 44 to
+  47); seven fact sheets and the core of the plan written; Section 10 and Codex's check still to do.
+- 26-12-2026 | Claude's model | done | Opus 5.6 for all of Claude's work, sub-agents included
+  (Decided 48); CLAUDE.md, this file and the plan of 0.1 changed to match; no code changed.
+- 26-12-2026 | Fresh check of the whole app | done | 55 new points (G144 to G198) and 21 points for
+  the plans, in `Phase 0.1 facts - Check of 26-12-2026.md`; none decided; no code changed; 82 tests
+  passed in a throwaway copy. Next: the author's word to finish step .1 of 0.1.
 
 ## Hard-won lessons
 

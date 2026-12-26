@@ -24,8 +24,9 @@
 | 1.2 The record of a run | — | — | — | — | — | — | — | — | — | — |
 | 1.3 A failed save, a changed email | — | — | — | — | — | — | — | — | — | — |
 
-"—" means not started. **Now:** sub-phase 0.1, step .1: its three questions for you, then its plan
-and Codex's check of that plan. **Next:** step .2, the tests are written.
+"—" means not started. **Now:** sub-phase 0.1, step .1, paused part-way since 21-11-2026: its three
+questions are answered; the rest of its plan (Section 10) and Codex's check of it are still to do.
+**Next:** step .2, the tests are written.
 
 ---
 
@@ -538,3 +539,4 @@ app on one PC cannot see a run going on another PC, because all PCs share one da
 | 21-11-2026 | Written: Phase 0 (0.1) and Phase 1 (1.1 to 1.3), for the first repair, "the record of a run" | You chose it as the first repair and answered Q21 to Q25 (Decisions Log, Session 1) |
 | 21-11-2026 | Checked before approval and corrected: what each sub-phase leaves unsafe is now said in plain words (two PCs included); the test email and a workbook still loading are named in 1.1; question 2 of 1.3 moved to 1.2 as question 15, and questions 16 and 17 added; who may change tests, T7 and the office-PC test run, releases and going back made exact; "For its plan" notes added under each sub-phase | Four independent reviewers, each followed by a skeptic: 88 points, 60 confirmed and applied (most here and in the Brief; a few in the Decisions Log, RESUME_CONTEXT and the bug hunt summary), 16 true but left as they are, 12 rejected. A second check then found all 60 applied and four small leftovers, corrected too (Decisions Log, Session 1, *Consistency check*) |
 | 21-11-2026 | Approved; sub-phase 0.1 started at step .1 | Your reply "Go ahead" (Decisions Log, Decided 43) |
+| 26-12-2026 | Only the note under the tracker brought up to date | You answered the three questions of 0.1 on 21-11-2026. The points a fresh check found for this plan stand in `Phase 0.1 facts - Check of 26-12-2026.md`, Section 2.3, and wait for you |

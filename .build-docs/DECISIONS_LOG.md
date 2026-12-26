@@ -819,6 +819,9 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
 
 - 21-11-2026 | 0.1.1 Plan + plan check | in progress | The three questions of 0.1 are being asked,
   one at a time; then the plan is written and Codex checks it.
+- 26-12-2026 | 0.1.1 Plan + plan check | paused part-way since 21-11-2026 | The three questions are
+  answered (Decided 44 to 47) and the core of the plan is written; its Section 10 and Codex's check
+  of it are still to do, and wait for the author's word.
 
 ### Exchanges
 
@@ -877,3 +880,29 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
 - **Open:** Section 10 of the plan (the checks, file by file); then Codex's check of the plan; then
   the report and the stop for the author's "next". The exact order is in RESUME_CONTEXT, *Exact
   next action*, step 2.
+
+#### 26-12-2026 | Session 2 | Message 4
+- **Discussed:** The author asked Claude to read the whole code base and the bug hunt files, and
+  asked for the next step: "This program is functional but wanted it to smoothen out and make it
+  work flawlessly." Claude read them and started four helpers for a second look, on Fable 5.2, the
+  model CLAUDE.md named. The author: "No no. Keep it Opus 5.6 for everything". Claude stopped the
+  four before any had finished and started the check again on Opus 5.6.
+- **Decided/Built:** (numbers continue)
+  48. **Opus 5.6 does all of Claude's work (author, 26-12-2026):** the coder, the test writer, and
+      every sub-agent and workflow helper. It replaces Fable 5.2 as the model (Decided 35); the
+      role names, the test writer's clean slate and the nine steps stay as they are. CLAUDE.md,
+      RESUME_CONTEXT and the plan of 0.1 are changed to match; records of work done on Fable 5.2
+      keep that name.
+- **Assumption AA** (Claude's reading, told to the author): "everything" means all of Claude's work.
+  Codex is another company's model and keeps the model and effort set in its own file.
+- **The check:** eight sub-agents on Opus 5.6, none failed. 55 new points, G144 to G198 (5 HIGH, 20
+  MEDIUM, 30 LOW), and 21 points for the plans of 0.1, 1.1 and 1.2, all in
+  `.build-docs/Phase 0.1 facts - Check of 26-12-2026.md`. Grave faults planted in throwaway copies
+  (every client gets every client's files; every email goes to one stranger; sending after a No)
+  went unnoticed by the 82 tests. No code changed, and nothing in that sheet is decided.
+- **Recommended to the author:** finish the plan of 0.1 with the new sheet's points in it, have Codex
+  check it, and go on in the approved order as far as 1.1; at the close of 1.1 decide whether "the
+  right files to the right client" comes before 1.2.
+- **Open:** the author's word to go on with step .1 of 0.1; what the cells with the client codes hold
+  (a number shown as 001, or text: G144), together with BH9; BH22; whether a one-page note of safe
+  habits for staff is wanted; the office-PC checks.

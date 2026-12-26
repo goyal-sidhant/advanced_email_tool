@@ -162,7 +162,7 @@ Log (Session 2); the numbers go on from there.
 ### 6.1 Who may write what
 
 - **The coder** writes only `pytest.ini`, `requirements-dev.txt` and the documents in `.build-docs/`.
-- **The test writer** (always a separate sub-agent that starts with a clean slate; Fable 5.2)
+- **The test writer** (always a separate sub-agent that starts with a clean slate; Opus 5.6)
   writes everything under `tests/`: the fence, the helpers, the tests, the practice window, and the
   four corrections of P17.
 - **Codex** adds its break-it tests as new files only (step .5).

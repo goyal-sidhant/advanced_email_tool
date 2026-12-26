@@ -81,8 +81,11 @@ Change 1 widened, 19 defects (G1-G3, G5, G43 and 14 of the bug hunt's).
 **Build Plan approved by me on 21-11-2026** (`.build-docs/BUILD_PLAN.md`:
 sub-phases 0.1, 1.1, 1.2, 1.3). No code changed. The office-PC checks (Decisions
 Log, Session 0) are still open.
-> **Sub-phase 0.1 The safety net · Step .1 Plan + plan check · in progress**
-> (its three questions for me first; then the plan and Codex's check of it).
+> **Sub-phase 0.1 The safety net · Step .1 Plan + plan check · paused part-way**
+> (its three questions are answered; Section 10 of its plan and Codex's check of
+> the plan are still to do). A fresh check of the whole app on 26-12-2026 listed 55
+> more points (G144-G198) in `.build-docs/Phase 0.1 facts - Check of 26-12-2026.md`;
+> nothing in it is decided.
 > Updated at the end of every step (Build Loop rule 1).
 
 ---
@@ -144,9 +147,9 @@ Loop, which every sub-phase of that plan goes through.
   file lives in `tests/`.
 
 ### Roles
-- **The coder** (Fable 5.2, Claude's most capable generally available model) plans, codes and answers reviews.
+- **The coder** (Opus 5.6) plans, codes and answers reviews.
   It keeps the Decisions Log, RESUME_CONTEXT and the git commits, and runs every multi-agent workflow.
-- **The test writer** (Fable 5.2 as well, but always a separate sub-agent: a second copy of Claude that starts
+- **The test writer** (Opus 5.6 as well, but always a separate sub-agent: a second copy of Claude that starts
   with a clean slate) writes the tests **before** any code exists and settles every disagreement. It works from
   the written files, never from the coder's conversation: the message the coder starts it with names the step
   and the files to read, and never retells or explains them. Both are the same model, so that clean slate is what
@@ -155,7 +158,7 @@ Loop, which every sub-phase of that plan goes through.
   - It must run the model and effort set in `~/.codex/config.toml`. **Never pass `--model` or `--effort`.**
     If Codex reports any other model or effort, the break-it tests go back to the test writer.
   - Drive Codex **from Bash through the codex-companion script** (or through the codex-rescue agent with its
-    model set to Fable 5.2). Never through a Sonnet wrapper. Fable 5.2 is the only Claude model used,
+    model set to Opus 5.6). Never through a Sonnet wrapper. Opus 5.6 is the only Claude model used,
     sub-agents included: the coder states the model each time it starts a sub-agent, because some of
     Claude Code's ready-made helpers otherwise run on a different model.
   - **Never rush Codex.** Run it in the background with no time limit, and poll
@@ -200,7 +203,7 @@ Loop, which every sub-phase of that plan goes through.
 | **.4 Disputes** | Test writer | Rules on each dispute from primary evidence (the spec, the real files, library source): "test is wrong" (the test writer corrects its own test, minimally, keeping the guard's purpose) or "test stands" (the coder changes the code). The ruling is appended to the disputes file. | Every dispute ruled; suite green; commit | No disputes |
 | **.5 Break-it tests** | Codex | Writes **new files only** (`tests/test_breakit_<phase>_*.py`), asking "how could this fail silently?" against the Brief's edge cases and contracts. Plan-silent cases are marked `# SPEC-SILENT`. The coder then runs the suite (Codex's sandbox may not be able to run tests) and classifies every failure: real defect, spec-silent, or test error. | New tests added; failures classified; commit | — |
 | **.6 Fixes + code review** | Coder → Codex | The coder fixes the real defects. Spec-silent failures are either hardened (refusing an ambiguous input rather than guessing is usually right) or disputed for .8. Profile anything slow before blaming the disk. Then Codex reviews all the sub-phase's code, read-only, with no time limit; the findings ([BLOCKING] / [should-fix] / [minor]) are saved verbatim in `.build-docs/Phase <N> Codex code review.md`. **Ask the author** whether a second review in adversarial mode is wanted (step .7b). | Fixes in; review saved; commit | — |
-| **.7 Answers** | Coder | Reproduces each finding first, then either fixes it test-first (a regression test in `tests/test_regressions_<phase>.py` that fails on the old code and passes on the new), rebuts it with evidence, or hands it to the test writer when the fix belongs in the test writer's or Codex's test files. An independent Fable 5.2 checker rebuilds each scenario and confirms each fix on the old and the new code. An answers table is appended to the review file. Any change to what the app does with client work goes to the author as a question. | Every finding fixed, rebutted or handed on; suite re-run; commit | Codex found nothing |
+| **.7 Answers** | Coder | Reproduces each finding first, then either fixes it test-first (a regression test in `tests/test_regressions_<phase>.py` that fails on the old code and passes on the new), rebuts it with evidence, or hands it to the test writer when the fix belongs in the test writer's or Codex's test files. An independent Opus 5.6 checker rebuilds each scenario and confirms each fix on the old and the new code. An answers table is appended to the review file. Any change to what the app does with client work goes to the author as a question. | Every finding fixed, rebutted or handed on; suite re-run; commit | Codex found nothing |
 | **.7b Adversarial review** (optional, the author's call) | Codex → Coder | Codex's adversarial-review mode (`adversarial-review --background --base <ref> "<plain focus text; known deferred items excluded>"`), over this sub-phase or over several together. Saved verbatim; the coder answers as in .7, with an independent checker. When a fix overturns a plan rule, the plan is rewritten in place, and tests pinned to the old rule become disputes for .8. | Findings answered; commit | Author declines |
 | **.8 Settle** | Test writer | Settles every rebuttal and every remaining dispute from primary evidence, and applies the review items handed to it. The coder applies any ruling that goes against the code. | Suite fully green; rulings logged; commit | Nothing to settle |
 | **.9 Close** | Coder (+ author if a live sitting) | The live sitting first, if the sub-phase has one. Then a read-only gate check with evidence (suite, real-data gate timed, contract tests, fixture tests ran and did not skip). In parallel, on separate files: (a) the Decisions Log session entry (built; decisions; P-flags from the plan and the coders' saved choices; assumptions; disputes; break-it, review and adversarial outcomes; superseded items; open items; status with the suite count and version); (b) small tidy-ups the checkers listed; (c) BUILD_PLAN (tracker, the sub-phase's status, carry-forwards into later blocks, change log) **and the next sub-phase broken into its nine steps, not started**; (d) RESUME_CONTEXT (where we are, the exact next action, new hard-won lessons) and CLAUDE.md *Current Phase*. A cross-document consistency critic then hunts contradictions; a fixer applies the real ones. Bump the version if the author can now see or run something new. | Sub-phase closed; commit; the author pauses before the next sub-phase | — |
