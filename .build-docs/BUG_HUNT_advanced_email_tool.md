@@ -9,8 +9,9 @@
 > **G44 to G143**. The Brief decides what gets fixed: nothing here is decided until you say so.
 >
 > **Later points:** a fresh check on 26-12-2026 found 55 more, **G144 to G198** (5 HIGH, 20 MEDIUM,
-> 30 LOW). They stand in `Phase 0.1 facts - Check of 26-12-2026.md`, with their own index, and are
-> not in the counts or the index of this file.
+> 30 LOW), and six more came to light the same day while Codex's check of the plan was worked
+> through, **G199 to G204** (2 MEDIUM, 4 LOW). They stand in `Phase 0.1 facts - Check of
+> 26-12-2026.md`, with their own index, and are not in the counts or the index of this file.
 >
 > **The three files of the hunt:**
 > - this file: the summary, the index of every defect, your questions, and a suggested order;

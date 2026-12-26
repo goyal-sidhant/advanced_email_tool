@@ -6,7 +6,7 @@
 > nine steps of the Build Loop in CLAUDE.md, one step per "next".
 >
 > **Status: approved by you on 21-11-2026 ("Go ahead"; Decisions Log, Decided 43). Sub-phase 0.1 has
-> started; nothing in the app has been changed.**
+> its plan; nothing in the app has been changed.**
 > Your approval covers the order of the work and the new files listed in Section 4. It does
 > not approve any wording on screen or any of the questions in Section 3: each of those comes to you
 > at the first step of its sub-phase. The questions there are short previews: where one holds two
@@ -19,14 +19,15 @@
 
 | Sub-phase | .1 Plan | .2 Tests | .3 Code | .4 Disputes | .5 Break-it | .6 Review | .7 Answers | .7b | .8 Settle | .9 Close |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 0.1 The safety net | in progress | — | — | — | — | — | — | — | — | — |
+| 0.1 The safety net | done 26-12-2026 | — | — | — | — | — | — | — | — | — |
 | 1.1 Safe buttons | — | — | — | — | — | — | — | — | — | — |
 | 1.2 The record of a run | — | — | — | — | — | — | — | — | — | — |
 | 1.3 A failed save, a changed email | — | — | — | — | — | — | — | — | — | — |
 
-"—" means not started. **Now:** sub-phase 0.1, step .1, paused part-way since 21-11-2026: its three
-questions are answered; the rest of its plan (Section 10) and Codex's check of it are still to do.
-**Next:** step .2, the tests are written.
+"—" means not started. **Now:** sub-phase 0.1, step .1 is done: its plan is
+approved for tests (`Phase 0.1 Plan - Safety net.md`). **Next**, at your word: the two small files
+(`pytest.ini`, `requirements-dev.txt`), then step .2, part A, the fence. Step .2 has five parts, A to
+E, each with a commit and a stop.
 
 ---
 
@@ -180,7 +181,7 @@ tests; Assumption S):
 | .1 Plan + plan check | The plan lists every check (what is clicked, what must be seen, which rule or gap it writes down), the fence, the made-up data and the two small files. Codex checks it for behaviour left unwritten. |
 | .2 Tests first | The test writer writes the fence, the helpers and T1 to T7, in parts with a commit and a stop after each. No code is missing, so every new test must pass on today's code, and each one is shown able to fail by breaking that behaviour in a throwaway copy. |
 | .3 Code | No app file is changed. (The coder's two small files, `pytest.ini` and `requirements-dev.txt`, are added before step .2, so that every test is written and proved under the settings it will always run with: plan of 0.1, P11.) The expected emails of the made-up list are worked out a second time, independently, by a sub-agent that has seen neither the app's code nor the first answer, and compared (the evidence is saved). |
-| .4 Disputes | Only if a check and today's app, or a check and the Brief, disagree. The test writer corrects the check, or re-marks it as a check of today's behaviour under a new G number that comes to you. The app is never repaired here. |
+| .4 Disputes | Only if a check and today's app, or a check and the Brief, disagree. The test writer corrects the check, or re-marks it as a check of today's behaviour under a new G number that comes to you. The app is never repaired here. A way past the fence, or a fault in a helper, is repaired and never marked (plan of 0.1, Section 13). |
 | .5 Break-it tests | Codex looks for behaviour of today that no check writes down, and adds checks for it (new files only, passing on today's code). |
 | .6 Fixes + code review | Codex reviews the test code. You are asked whether you want the second, adversarial review. |
 | .7 Answers, .8 Settle | As in CLAUDE.md, if there is anything to answer or settle. Everything reviewed in 0.1 is test code, so each fix to it is made by the test writer. |
@@ -255,6 +256,8 @@ tests; Assumption S):
   put together at the click (G95, Section 8). *Added 26-12-2026:* it also settles points 12 to 17
   of Section 2.3 in `Phase 0.1 facts - Check of 26-12-2026.md`. Point 12 matters most: clearing the
   Send tab's leftovers when another list is opened would lose failed clients sooner than today.
+  Point 15 is one more question for you, beside question 1: what happens to a letter, files or ticks
+  that somebody corrects while a run is going (G160).
 
 #### 1.2 The record of a run: nobody falls out
 
@@ -546,3 +549,4 @@ app on one PC cannot see a run going on another PC, because all PCs share one da
 | 21-11-2026 | Checked before approval and corrected: what each sub-phase leaves unsafe is now said in plain words (two PCs included); the test email and a workbook still loading are named in 1.1; question 2 of 1.3 moved to 1.2 as question 15, and questions 16 and 17 added; who may change tests, T7 and the office-PC test run, releases and going back made exact; "For its plan" notes added under each sub-phase | Four independent reviewers, each followed by a skeptic: 88 points, 60 confirmed and applied (most here and in the Brief; a few in the Decisions Log, RESUME_CONTEXT and the bug hunt summary), 16 true but left as they are, 12 rejected. A second check then found all 60 applied and four small leftovers, corrected too (Decisions Log, Session 1, *Consistency check*) |
 | 21-11-2026 | Approved; sub-phase 0.1 started at step .1 | Your reply "Go ahead" (Decisions Log, Decided 43) |
 | 26-12-2026 | Only the note under the tracker brought up to date | You answered the three questions of 0.1 on 21-11-2026. The points a fresh check found for this plan stand in `Phase 0.1 facts - Check of 26-12-2026.md`, Section 2.3, and wait for you |
+| 26-12-2026 | Step .1 of 0.1 done. G145 and G146 join the 19 faults as marked checks; pointers to the fresh check added to the notes of 1.1 and 1.2; one more question named for 1.1 (G160); a way past the fence is never marked as today's behaviour | Your "go ahead, finish the plan and write the staff note" (Decisions Log, Decided 49 and 50), and Codex's check of the plan of 0.1 (its Section 16.3) |

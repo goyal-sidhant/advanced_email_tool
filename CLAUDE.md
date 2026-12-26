@@ -65,6 +65,8 @@ technical jargon — explain it on first use.
   then one session per sub-phase)
 - `.build-docs/Phase <N> ….md` — Each sub-phase's plan, test disputes, reviews and
   re-count evidence (see *Files the loop produces* below)
+- `.build-docs/Staff note - sending client emails.docx` — One page for the staff: how to
+  send safely with version 1.8.0 until the repairs are in (26-12-2026)
 - `.build-docs/context/` — Dummy sample files only (made-up clients, PANs and
   example.com addresses). Never real client data in this repository
 - `.build-docs/readme_template.md` — The README format, for when the user README is
@@ -81,11 +83,12 @@ Change 1 widened, 19 defects (G1-G3, G5, G43 and 14 of the bug hunt's).
 **Build Plan approved by me on 21-11-2026** (`.build-docs/BUILD_PLAN.md`:
 sub-phases 0.1, 1.1, 1.2, 1.3). No code changed. The office-PC checks (Decisions
 Log, Session 0) are still open.
-> **Sub-phase 0.1 The safety net · Step .1 Plan + plan check · paused part-way**
-> (its three questions are answered; Section 10 of its plan and Codex's check of
-> the plan are still to do). A fresh check of the whole app on 26-12-2026 listed 55
-> more points (G144-G198) in `.build-docs/Phase 0.1 facts - Check of 26-12-2026.md`;
-> nothing in it is decided.
+> **Sub-phase 0.1 The safety net · Step .1 Plan + plan check · done (26-12-2026)**:
+> its plan is approved for tests, and Codex's 68 points are answered in it (its
+> Section 16.3). Waiting for my "next": then the two small files, and step .2, part A
+> (the fence). A fresh check of the whole app on 26-12-2026 listed 55 more points
+> (G144-G198), and Codex's check of the plan brought six more (G199-G204), all in
+> `.build-docs/Phase 0.1 facts - Check of 26-12-2026.md`; nothing in it is decided.
 > Updated at the end of every step (Build Loop rule 1).
 
 ---

@@ -822,6 +822,9 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
 - 26-12-2026 | 0.1.1 Plan + plan check | paused part-way since 21-11-2026 | The three questions are
   answered (Decided 44 to 47) and the core of the plan is written; its Section 10 and Codex's check
   of it are still to do, and wait for the author's word.
+- 26-12-2026 | 0.1.1 Plan + plan check | done | The plan is complete, tried on version 1.8.0, checked by
+  Codex (68 points, all fixed or answered) and approved for tests; the staff note is written. Next, at
+  the author's word: the two small files, then step .2, part A.
 
 ### Exchanges
 
@@ -839,7 +842,7 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
       working copy of the project at `C:\Apps-dev\advanced_email_tool`, outside OneDrive, with no
       data folder at all. The author's usual project folder stays as it is, and its documents are
       brought up to date after every step.
-  45. **T7 on this PC — "Yes, I run it":** the author runs T7 himself at the close of 0.1. It opens
+  45. **T7 on this PC — "Yes, I run it":** the author runs T7 in person at the close of 0.1. It opens
       one made-up email in the real Outlook and never sends it. Nobody and nothing else ever runs
       it.
   46. **T7 and the tests on one office PC — "Yes, on one office PC":** once, before the first
@@ -906,3 +909,58 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
 - **Open:** the author's word to go on with step .1 of 0.1; what the cells with the client codes hold
   (a number shown as 001, or text: G144), together with BH9; BH22; whether a one-page note of safe
   habits for staff is wanted; the office-PC checks.
+
+#### 26-12-2026 | Session 2 | Message 5
+- **Discussed:** The author's word to go on: "go ahead, finish the plan and write the staff note".
+- **Decided/Built:** (numbers continue)
+  49. **Finish the plan of 0.1 (author, 26-12-2026)**, with the points of the fresh check in it. So
+      G145 and G146 join the 19 faults of the first repair as marked checks. 0.1 repairs nothing.
+  50. **A one-page note of safe habits for the staff (author, 26-12-2026)**, to be used until the
+      repairs are in: `.build-docs/Staff note - sending client emails.docx`.
+- **The plan** (`Phase 0.1 Plan - Safety net.md`, status "approved for tests"): 260 checks in its
+  Section 10 (469 with their variants), and T7. Eight helpers tried the first draft on version
+  1.8.0, each check green as it stands and red with one small planted fault: 122 of 194 rows needed a
+  correction (its 16.2). Then Codex checked it: 68 points, 23 of them blocking. Seven helpers made
+  them happen; 53 were right, 13 in part, 2 were right but left as they are; all are answered in its
+  16.3. Four fresh readers then read the merged plan from end to end: 25 more points, all worked in.
+- **Codex** ran read-only in three clean copies, with the model and effort of its own settings
+  (`gpt-6.2-astra`, `ultra`), checked in its session logs. Its reports, word for word:
+  `Phase 0.1 Codex plan check.md`.
+- **P-flags** P21 to P37 (the plan, Section 5). Those with the most weight: every add-on of pytest is
+  switched off (P7, made wider); the real Outlook stays blocked in every run but while T7 itself works
+  (P18); a marker names the fault, what closes it and, if need be, the question it hangs on (P22);
+  where Codex asked for more than a risk is worth, the smallest rule that closes it was taken (P37).
+- **Assumption AB** (told to the author): "the office in-charge" in the staff note is the person staff
+  ask when something goes wrong.
+- **Six more faults of the app:** G199 to G204, none HIGH, none decided (`Phase 0.1 facts - Check of
+  26-12-2026.md`, Section 7).
+- **The staff note:** its statements were tried on version 1.8.0 with a pretend Outlook (33 planned
+  ways a sending can end, and 550 random ones: following the note, nobody was emailed twice and nobody
+  was left out without a word); four readers who knew only the note looked for lines that could be
+  misread, and what was changed after the last of them only sharpens the words. **What the office
+  in-charge answers when staff ask** (not in the note):
+  - *Excel shows 001, tab 4 shows 1:* add a column `File Code` with `=IF(A2="","",TEXT(A2,"000"))` (A is
+    the column of the codes; as many zeros as digits), save, Refresh, choose it as Identifier 1, Rescan,
+    set the ticks again.
+  - *A code also stands in other clients' file names (202 in 2026):* add a column with the sign that
+    follows the code in the file names, `=IF(A2="","",A2&"_")`, and choose it as Identifier 1. It does not
+    help where another code ends in the same digits (2101 beside 101): send to that client alone, from a
+    folder that holds only their files.
+  - *Wrong clients or wrong list, Cancel clicked:* do not resume. Copy Log; tick only those who should
+    get the email and have no "Sent to" line; Start Sending.
+  - *Some clients got a wrong letter or file before Cancel:* first let the others be finished (Resume
+    Previous, then Retry), because any new start makes the app forget who is waiting. Only then tick those
+    few, say in the subject that this is a correction, and Start Sending.
+  - *The app closed while sending:* look into Outlook's Sent Items and Outbox, tick only the others,
+    Start Sending; never Resume Previous. (Not tried in full.)
+  - *The same clients fail again:* correct the address in Excel, Refresh, Clear Selection, tick only
+    them, Start Sending.
+  - *"Resume Failed" after a stop:* everybody had been tried. When the number on Retry … Failed is the
+    number of clients marked "Failed" in the copied log, click it.
+- **An incident:** at about noon a clean-up from outside emptied the PC's temporary folder, with this
+  session's scratch files in it. Nothing in the project was touched; the lost files were rebuilt.
+  Scratch work then moved to `C:\Apps-dev\_claude-scratch`, deleted at the end of this step.
+- **No code changed; no test written; nothing pushed.**
+- **Open:** the author's "next" (the two small files, then step .2, part A); whether a client code also
+  stands inside another code, a year or a date in the file names; what the cells with the client codes
+  hold (G144), with BH9; BH22; which repair comes second; the office-PC checks.

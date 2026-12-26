@@ -668,6 +668,10 @@ for you to decide.*
   after a stopped run, sending anything else makes the app forget the clients still waiting; G146 a
   Preview-mode run continued after a restart really sends; G147 `#N/A` goes out as text; G148 merged
   cells). None is decided. Index and full entries: `Phase 0.1 facts - Check of 26-12-2026.md`.
+- G199-G204 — six more, found on 26-12-2026 while Codex's check of the plan of 0.1 was worked through
+  (2 MEDIUM, 4 LOW): among them a Refresh beside "Send from" that fails and leaves the wrong mailbox
+  in use (G200), and a faulty profile file that is taken over by half (G202). None is decided, but
+  G201 is covered by Change 1 (h). Same file, Section 7.
 
 *Seen in use (Q16, 03-11-2026) — not one of the audit's gaps, and probably not the app:*
 - **Emails sent with client files show twice in Sent.** A "2" appears beside each one, and opening

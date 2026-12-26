@@ -7,13 +7,15 @@
 > and no repair named here is planned until the author says so.
 >
 > **Numbers.** The 55 new points are numbered G144 to G198, going on from the bug hunt (G44 to
-> G143). So far they stand only in this file, not in the bug hunt's index and not in the Brief.
+> G143). Six more, G199 to G204, came to light later the same day, while Codex's check of the plan was
+> worked through: Section 7. They all stand only in this file, not in the bug hunt's index; the Brief and
+> the bug hunt only point here.
 >
 > Line numbers are those of version 1.8.0 (commit `f5b9511`); the app's code has not changed since.
 
 **Contents:** 1 How the check was made · 2 What it means for the plan · 3 Index of the new points ·
 4 The ways something can reach the wrong person · 5 Habits that hold until the repairs are in ·
-6 The new points in full
+6 The new points in full · 7 Found later the same day: G199 to G204
 
 ---
 
@@ -1798,3 +1800,109 @@ checker. The repairs are ideas; none is decided.
   and 280-288 (the buttons do know their state); resources/style.qss:196-206 and
   resources/style_dark.qss:209-219 (ticked box without a tick mark)
 - **Found as:** everyday-14
+
+---
+
+## 7. Found later the same day: G199 to G204
+
+On 26-12-2026 Codex checked the plan of 0.1. While its points were tried on version 1.8.0 (plan, Section
+16.3), six more faults of the app came to light: 2 MEDIUM, 4 LOW. The form is that of Section 6. They come on
+top of the counts in Sections 1 and 2.4. Nothing about them is decided, except that Change 1 (h) covers G201
+already. None is repaired in 0.1.
+
+| No. | What goes wrong | How serious | How often | Where it could be repaired | Its check in 0.1 |
+|---|---|---|---|---|---|
+| G199 | A profile can be replaced without a question when its name is typed without `.json` | LOW | rarely | Everyday use (suggested), with G189 | none (plan, 10.14) |
+| G200 | When Refresh beside "Send from" brings no mailbox, the app goes on with the mailbox used before, or with the first one | MEDIUM | only when something else fails | Change 8 | `test_no_mailbox_found` |
+| G201 | Nothing says that the clients of one run got two versions of the letter | LOW | now and then | 1.3 (Change 1 (h), decided) | `test_letter_changed_after_start` |
+| G202 | A faulty profile file is taken over by half, although the app says that it could not be loaded | MEDIUM | rarely | Change 4 | `test_profile_that_breaks_off_leaves_half_of_itself` |
+| G203 | Validate Emails names a wrong Excel row when the headings are not in row 1, or an empty row stands above | LOW | now and then | Reading the list, near Change 11 | `test_validate_emails_names_the_wrong_excel_row` |
+| G204 | Test Matching keeps the file of the client tested before when nothing is typed | LOW | now and then | Right files (suggested), with G119 and G184 | none (plan, 10.14) |
+
+#### G199 — A profile can be replaced without a question when its name is typed without `.json`
+
+- **What happens:** The app puts `.json` behind the name only after the save window has closed. If the window
+  hands back `campaign`, it had nothing to ask about, and an existing `campaign.json` is then replaced without a
+  word; the box says "Profile Saved".
+- **When:** 1. A profile `campaign.json` exists. 2. Profile › Save Profile, type `campaign`, Save.
+- **How serious, how often:** LOW · rarely · a defect.
+- **How it was confirmed:** Own script, with the save window played by the script: the old profile was gone, no
+  question came. Whether Windows' own save window hands back a name without its ending was not tried.
+- **Nearest known:** G109 and G189 are other faults of the same place.
+- **The repair (an idea):** Add the ending first, look whether that file exists, and then ask.
+- **Where in the code:** ui/main_window.py:738-755; ui/components/dialogs.py:237
+- **Found as:** on the way, while point 1-3 was tried
+
+#### G200 — When Refresh beside "Send from" brings no mailbox, the app goes on with the mailbox used before
+
+- **What happens:** If Outlook does not answer the Refresh, or the mailbox is gone, the box says `No accounts
+  found`. Yet Send Test Email First and Start Sending go on: with the mailbox used before, or with the first one
+  if none was used yet. No line on the screen says so, and the record of the run names no mailbox.
+- **When:** 1. Two mailboxes, the second chosen. 2. Refresh beside "Send from" while Outlook does not answer.
+  3. Outlook answers again; Start Sending.
+- **How serious, how often:** MEDIUM · only when something else fails · a defect.
+- **How it was confirmed:** Own script, pretend Outlook: the question of the test email named the first mailbox,
+  and all eight emails left from it. The only trace was `Error loading accounts: …` in the app's log. The same
+  happened with a single mailbox that was gone. The coder read the lines in the code as well.
+- **Nearest known:** G7, G103 and G104 (the wrong mailbox by another way). Contract C24 forbids the result, but
+  Change 8 does not name this way into it.
+- **The repair (an idea):** Forget the chosen mailbox together with the old list, and leave Start off until one is
+  chosen.
+- **Where in the code:** core/outlook_sender.py:161, 177-182, 310-317; ui/tab_send.py:412-434, 527-537, 602-612
+- **Found as:** Codex, point 2-14, made wider
+
+#### G201 — Nothing says that the clients of one run got two versions of the letter
+
+- **What happens:** After a stopped run, or a run with failures, somebody corrects the subject, the letter or the
+  files. Resume Previous or Retry Failed then sends the corrected email to the clients who are left, while the
+  first ones had the old one, and nothing on the screen says so.
+- **When:** 1. Cancel after a few emails. 2. Correct the letter. 3. Resume Previous.
+- **How serious, how often:** LOW · now and then · a defect. Nobody gets a wrong email.
+- **How it was confirmed:** Own script, by Resume and by Retry: no box and no line in the progress list speaks of
+  the change.
+- **Nearest known:** Decided already as Change 1 (h), Q24 and contract C31, and planned for 1.3; it had no number.
+- **The repair (an idea):** That of 1.3: the question before Resume or Retry says that the email is another one now.
+- **Where in the code:** ui/tab_send.py:677-696, 779-797
+- **Found as:** Codex, points 2-11 and 2-12
+
+#### G202 — A faulty profile file is taken over by half, although the app says that it could not be loaded
+
+- **What happens:** When one part of a profile file is faulty, for example after a change by hand, the app says
+  `Could not load profile`, but the parts before the fault are already in place. With the attachments part emptied,
+  the new list and its letter are there, together with the previous campaign's file for everyone and its client
+  folder. Whoever opens the Send tab and clicks Start sends the old notice to the new clients.
+- **When:** 1. A campaign is on the screen. 2. Load Profile with a file whose part `attachments` holds `null`.
+- **How serious, how often:** MEDIUM · rarely (the app itself never writes such a file) · a defect.
+- **How it was confirmed:** Own script, eight faulty values tried; `null` for `attachments`, `static_attachments`,
+  `compose` or `enable_static` stops the loading half-way. The coder read the lines in the code as well.
+- **Nearest known:** G22 and G77 (a profile that loads, but leaves old things in place).
+- **The repair (an idea):** Look at every part of the profile before anything is changed.
+- **Where in the code:** ui/main_window.py:820-822, 834-897
+- **Found as:** Codex, point 3-19
+
+#### G203 — Validate Emails names a wrong Excel row
+
+- **What happens:** The box counts the rows of the loaded list, plus 2, not the rows of the sheet. When the headings
+  stand below row 1, or an empty row stands among the clients, it names a wrong row. The faulty address stands
+  beside the number, so it can be noticed.
+- **When:** 1. Headings in row 3, an empty row 5, a client with a wrong address in row 6. 2. Apply with row 3.
+  3. Validate Emails.
+- **How serious, how often:** LOW · now and then (some of the office's lists have their headings below row 1) · a
+  defect.
+- **How it was confirmed:** Own script: the client in Excel's row 6 was called `Row 3`, the row of the headings.
+- **Nearest known:** The audit mentions it (Section 7.7) without a number.
+- **The repair (an idea):** Note the number each row has in the sheet, and say that one.
+- **Where in the code:** core/excel_handler.py:166-179, 419-431
+- **Found as:** Codex, point 3-18
+
+#### G204 — Test Matching keeps the file of the client tested before when nothing is typed
+
+- **What happens:** A click on Test (or Enter) with an empty box changes only the title, to "Enter an identifier to
+  test". The file found for the code tested before stays in the list, with "1 file" beside it.
+- **When:** 1. Test 201. 2. Empty the box and click Test.
+- **How serious, how often:** LOW · now and then · a defect, on the screen only: no email changes.
+- **How it was confirmed:** Own script; read in the code by the coder.
+- **Nearest known:** G119 (after New Session) and G184 (after another folder).
+- **The repair (an idea):** Empty the list together with the title.
+- **Where in the code:** ui/tab_attachments.py:377-380
+- **Found as:** on the way, while point 3-22 was tried

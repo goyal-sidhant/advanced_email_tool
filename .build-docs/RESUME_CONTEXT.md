@@ -17,8 +17,9 @@
   yet run on an office PC. They do not notice even grave faults
   (`Phase 0.1 facts - Check of 26-12-2026.md`, Section 2.1).
 - **The Build Plan is approved** (`.build-docs/BUILD_PLAN.md`; the author's "Go ahead" on
-  21-11-2026, Decided 43) **and sub-phase 0.1 is at step .1, paused part-way** (Decisions Log,
-  Session 2; *Exact next action*, step 2).
+  21-11-2026, Decided 43) **and step .1 of sub-phase 0.1 is done (26-12-2026)**: its plan,
+  `.build-docs/Phase 0.1 Plan - Safety net.md`, is approved for tests. Next is the author's "next"
+  (Decisions Log, Session 2; *Exact next action*, step 2).
   The first repair is "the record of a run": Change 1 of the Brief, widened to points
   (a)-(l), 19 defects (G1-G3, G5, G43, G44-G48, G70, G71, G73-G76, G78, G116, G129), contracts
   C29-C33 added, the author's answers Q21-Q25. Four sub-phases: 0.1 the safety net (tests only), 1.1
@@ -26,8 +27,14 @@
 - **A fresh check of the whole app was made on 26-12-2026** (the author asked for the code to be read
   and for the next step). `.build-docs/Phase 0.1 facts - Check of 26-12-2026.md` holds 55 new points,
   G144 to G198 (5 HIGH), 21 points for the plans of 0.1, 1.1 and 1.2 (its Section 2), the known ways
-  something can reach the wrong person, and habits that hold until the repairs are in. Nothing in it
-  is decided, and the bug hunt's index does not list these points yet.
+  something can reach the wrong person, and habits that hold until the repairs are in. Its Section 7
+  holds six more, G199 to G204 (none HIGH), from Codex's check of the plan. Nothing in it
+  is decided, and the bug hunt's index does not list these points.
+- **The staff note is written (26-12-2026):** one page,
+  `.build-docs/Staff note - sending client emails.docx`: how to send safely with version 1.8.0 until
+  the repairs are in. The author hands it out. What the office in-charge answers when staff ask stands
+  in the Decisions Log, Session 2, Message 5. When a repair reaches the office, the note changes with
+  it: some of its points then no longer hold.
 - **Questions Q1-Q20 answered on 03-11-2026** (Brief Section 10; Decisions Log, Session 0, Decided
   11-33). In short:
   - the app runs from a shared folder on the office server, started from a desktop shortcut on each
@@ -70,13 +77,14 @@
 - **Open:** no business question asked so far is waiting; the questions listed in the Build Plan,
   Section 3, are asked at each sub-phase's step .1. The office-PC checks (Decisions Log, Session 0, *Open*:
   checks 1-13; check 8 answered, check 7 answered by Q1 except OneDrive); the "to confirm when
-  planned" points in the Brief, asked when their change is planned; the author's word to go on
-  with 0.1; which of the bug hunt's other 86 defects and of the 55 new points to fix after the first
+  planned" points in the Brief, asked when their change is planned; the author's "next" for step .2
+  of 0.1; which of the bug hunt's other 86 defects and of the 61 new points to fix after the first
   repair, and in what order (its 29 questions were
   answered on 21-11-2026: see below); two facts the author still has to give for those answers
   (BH9: the length of the shortest client code; BH22: whether any email uses a picture from the
   firm's website); what the cells with the client codes hold, a number shown as 001 or text (G144);
-  whether a one-page note of safe habits for staff is wanted; and whether the toolkit's own
+  whether a client code also stands inside another code, a year or a date in the file names (a client
+  202 gets every file with 2026 in its name; the staff note warns of it); and whether the toolkit's own
   `CLAUDE_TEMPLATE.md` gets the change of Build Loop models described below, so that future projects
   follow it (the author's call; it is not in this repository).
 - **Gap G43 (found 03-11-2026 by the consistency check, reproduced):** clicking Resume Previous
@@ -104,33 +112,25 @@
 
 1. **The Build Plan is approved** (21-11-2026, Decided 43). If the author later asks for a change
    to it, change the plan, its change log and the Decisions Log, and commit.
-2. **Now: sub-phase 0.1 (the safety net), step .1, PAUSED part-way on 21-11-2026** at the author's
-   request (usage limit near). On 26-12-2026 the author was told that finishing it is the recommended
-   next step: go on when they say so. Finish, do not restart (Build Loop rule 6):
-   - **Done:** the three questions of 0.1 are answered (Decided 44-47). The branch
-     `record-of-a-run` exists, and the work is done in a second working copy,
-     `C:\Apps-dev\advanced_email_tool` (a git worktree of this repository: P1). After every commit
-     there, the project folder inside OneDrive is moved forward to the same commit with
-     `git merge --ff-only record-of-a-run` (P2), so both folders show the same documents. Seven
-     read-only readers gathered the facts of v1.8.0; their sheets are saved as
-     `.build-docs/Phase 0.1 facts - *.md` (seven files; three were re-checked by a second reader).
-     The core of the plan is written: `.build-docs/Phase 0.1 Plan - Safety net.md`, Sections 1-9
-     and 11-16 (status DRAFT).
-   - **Next, in this order:** (0) read Section 2 of `Phase 0.1 facts - Check of 26-12-2026.md` and
-     settle its points 1 to 11 in the plan (its points 12 to 21 belong to 1.1, 1.2 and the
-     releases). (a) Fill Section 10 of that plan, "The checks, file by file": one
-     table per test file of its Section 6.3 (the fence; the helpers' own checks; T6; the 19 marked
-     checks; T2 with the golden list of Section 9.3; T1; T3; T4; T5; T7 and the practice window;
-     the four corrected tests), each check with its name, what is done and what must be seen, the
-     rule, contract or gap it writes down, and the one small break that must turn it red. Draft
-     them with parallel sub-agents (Opus 5.6, stated each time), each reading its fact sheets in
-     full plus the plan's Sections 5 to 9; the coder assembles and checks them. (b) Done
-     already: the Build Plan's 0.1 step table was corrected for P11. (c) Have Codex check the plan
-     read-only (from a clean copy; never pass a model or an effort), verify each point, fix or
-     rebut it, and add the answers table. (d) Set the plan's status to "approved for tests",
-     update the status lines, commit, report in plain English, and STOP for the author's "next".
-   - No app file is changed in 0.1. Tests are run only in the second working copy, never in the
-     project folder.
+2. **Now: sub-phase 0.1 (the safety net). Step .1 is done (26-12-2026); wait for the author's
+   "next".** The plan, `.build-docs/Phase 0.1 Plan - Safety net.md`, is approved for tests; read its
+   Section 13 for the steps. The work is done in the second working copy,
+   `C:\Apps-dev\advanced_email_tool` (a git worktree of this repository, branch `record-of-a-run`:
+   P1). After every commit there, the project folder inside OneDrive is moved forward to the same
+   commit with `git merge --ff-only record-of-a-run` (P2). After "next", in this order:
+   - **Before .2 (the coder):** write `pytest.ini` and `requirements-dev.txt` at the top of the second
+     working copy, word for word from Section 6.2 of the plan. Run the 82 tests under them in a
+     throwaway copy with Outlook blocked (lesson 14), never in the second working copy. If only the
+     reconnect test is red, run once more (a known timing fault, corrected in part A). Commit.
+   - **Step .2, part A, the fence (the test writer):** a new sub-agent with a clean slate, on Opus 5.6
+     (state the model). The message that starts it names the step and the files to read (CLAUDE.md, the
+     plan, the Brief, the fact sheets the plan cites) and retells nothing, also not the trials of the
+     plan (P27). It works in a throwaway copy until the fence stands (P35), shows each check able to fail
+     (Section 11), makes spikes SP1 and SP2, and corrects the two timing tests of 10.13.
+   - Then: the suite run by the coder, commit, the project folder moved forward, the status lines, a
+     plain-English report, STOP. Parts B to E follow, each at its own "next".
+   - No app file is changed in 0.1. Tests are run only in the second working copy or in a throwaway
+     copy, never in the project folder.
 3. Then 1.1, 1.2 and 1.3 in that order, each through the nine steps. At each step .1: read the full
    entries of that sub-phase's defects in `BUG_HUNT_details_advanced_email_tool.md` (their line
    numbers are for v1.8.0), and ask that sub-phase's questions from the Build Plan one at a time.
@@ -183,6 +183,10 @@
 - 26-12-2026 | Fresh check of the whole app | done | 55 new points (G144 to G198) and 21 points for
   the plans, in `Phase 0.1 facts - Check of 26-12-2026.md`; none decided; no code changed; 82 tests
   passed in a throwaway copy. Next: the author's word to finish step .1 of 0.1.
+- 26-12-2026 | 0.1.1 Plan + plan check | done | The plan is complete and approved for tests: 260
+  checks, each tried on version 1.8.0; Codex's 68 points fixed or answered (its Section 16.3); six more
+  faults of the app numbered (G199 to G204). The one-page staff note is written. No code changed.
+  Waiting for the author's "next" (the two small files, then step .2, part A).
 
 ## Hard-won lessons
 
@@ -237,3 +241,12 @@ From the git history (each was a real failure in use) and from the adoption audi
     Start, Resume Previous and Retry Failed all use that stored list and the stored row numbers
     (G44-G48, G74, G78). Any repair there should build the list afresh at the click and keep one
     record of the run.
+18. **The PC's temporary folder can be emptied while you work.** On 26-12-2026, at about noon, a
+    clean-up from outside emptied it, with the scratch files of running helpers in it; the lost files
+    had to be rebuilt from the session's own records. Keep scratch work that must last some hours in
+    `C:\Apps-dev\_claude-scratch`, and delete it when the step is closed.
+19. **Try a plan's checks before anybody writes them.** Of the first 194 drafted checks of 0.1, 122
+    needed a correction once they were run on version 1.8.0, and several could not have failed at all.
+    A check counts only when it was seen green on today's app and red with its break.
+20. **Stop a Codex job from PowerShell, by its process number.** The companion's `cancel` fails from
+    Git Bash (it calls `taskkill` with a path that Bash rewrites). Stop only your own.
