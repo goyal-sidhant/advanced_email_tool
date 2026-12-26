@@ -663,6 +663,11 @@ for you to decide.*
   the other 86 to fix, and when, is not decided yet — the index, your questions and answers, and a
   suggested order of repair are in `BUG_HUNT_advanced_email_tool.md`, the full entries in
   `BUG_HUNT_details_advanced_email_tool.md`.
+- G144-G198 — found on 26-12-2026 by a fresh check of the whole app: 55 further points, 5 of them
+  HIGH (G144 a client code shown as 001 but kept as the number 1 brings other clients' files; G145
+  after a stopped run, sending anything else makes the app forget the clients still waiting; G146 a
+  Preview-mode run continued after a restart really sends; G147 `#N/A` goes out as text; G148 merged
+  cells). None is decided. Index and full entries: `Phase 0.1 facts - Check of 26-12-2026.md`.
 
 *Seen in use (Q16, 03-11-2026) — not one of the audit's gaps, and probably not the app:*
 - **Emails sent with client files show twice in Sent.** A "2" appears beside each one, and opening

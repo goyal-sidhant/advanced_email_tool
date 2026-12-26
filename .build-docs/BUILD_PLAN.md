@@ -252,7 +252,9 @@ tests; Assumption S):
   `ui/tab_attachments.py` joins the files touched (it answers "is the client folder still being
   read?"); if question 1 is answered yes, `ui/tab_excel.py` also holds back Browse, the Worksheet
   list, Refresh and Apply during a run. The plan says how the wait is shown while the emails are
-  put together at the click (G95, Section 8).
+  put together at the click (G95, Section 8). *Added 26-12-2026:* it also settles points 12 to 17
+  of Section 2.3 in `Phase 0.1 facts - Check of 26-12-2026.md`. Point 12 matters most: clearing the
+  Send tab's leftovers when another list is opened would lose failed clients sooner than today.
 
 #### 1.2 The record of a run: nobody falls out
 
@@ -356,7 +358,10 @@ tests; Assumption S):
   what becomes of today's progress file if it is still marked "in progress" on the day 1.2 arrives
   (a run cancelled and never continued leaves it so): 1.2 never rewrites that file, so an older
   version put back later would offer Resume Previous for that old run, by row number, on whatever
-  list is loaded (G1), and version 1.8.0 would send without asking first (G2).
+  list is loaded (G1), and version 1.8.0 would send without asking first (G2). *Added 26-12-2026:*
+  it also settles points 17 to 20 of Section 2.3 in `Phase 0.1 facts - Check of 26-12-2026.md`.
+  Point 18 needs one more question for you: after a stopped run, sending anything else makes the
+  app forget the clients still waiting (G145).
 
 #### 1.3 A failed save stops the run; a changed email is announced
 
@@ -458,7 +463,8 @@ and its live sitting is done. 0.1 is never released. You decide at each close wh
   exactly version 1.8.0. The second is what is left of office-PC check 7. The third cannot be seen
   by eye: copy the server's app folder, without `.app_data`, to a folder on your PC, and Claude
   compares it file by file with version 1.8.0. If any file there differs, someone changed it by
-  hand, and a release would overwrite that change.
+  hand, and a release would overwrite that change. *(26-12-2026: the third is better settled
+  early, because 0.1 writes down version 1.8.0 as what the office has.)*
 - **How:** Claude prepares the release folder when you ask: a clean copy of the closed version
   exactly as it is saved in git (so never `.app_data`), in an empty folder outside OneDrive,
   without `.build-docs`, `tests`, `CLAUDE.md`, `pytest.ini` and `requirements-dev.txt`. You then do
