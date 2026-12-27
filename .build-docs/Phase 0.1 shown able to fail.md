@@ -494,3 +494,300 @@ the app, because only the app can make that mistake (row 6: a whole number read 
 | own 37 | `test_finish_may_come_early_and_twice` | — | `finish()` ends only its own window | `tests/support/app_harness.py:2206` | The second window is still shown |
 | own 37 | `test_finish_may_come_early_and_twice` | — | The small timers of a window not stopped | `tests/support/app_harness.py:2247` | The timer of the Compose tab still runs |
 | own 37 | `test_finish_may_come_early_and_twice` | — | `start()` does not put the pretend Outlook it is given into the gate | `tests/support/app_harness.py:589` | The emails of the last window went to the pretend Outlook of the others |
+
+---
+
+## Part B: the send flow (28-12-2026)
+
+The checks of `tests/test_safety_net_send_flow.py` write down what the app does, so every change below is made in the app.
+
+- **Green:** 80 passed on version 1.8.0: the 35 checks of the plan's Section 10.4 with their 66 variants, and 12 more with
+  14. The corrected test of `tests/test_send_batch.py` passes as well.
+- **Red:** 127 changes, looked at through 172 results: 161 red, each for the reason its line gives, and 11 green
+  because they had to be (such as `no` when the run is cancelled only after a Yes). The green ones have no line of their own.
+- Every one of the 80 variants has been red at least once. All changes were planted in the finished checks.
+- Where the break that a row of the plan names turns only some of its variants red, other lines show the rest.
+- Where a line names several places, all of them were changed at the same time.
+- What no check would notice stands in the plan, Section 16, with the records of this part.
+
+### The checks of the plan's Section 10.4
+
+| Row | Check | Variants | The change | Where | What the check then said |
+|---|---|---|---|---|---|
+| 1 | `test_full_run_from_start_to_complete` | — | The last email left out | `core/outlook_sender.py:478` | Seven clients were handed theirs: `harsha@example.com` is missing |
+| 1 | `test_full_run_from_start_to_complete` | — | The files put into the email in the other order | `core/email_builder.py:289` | The own file comes first and the notice behind it |
+| 1 | `test_full_run_from_start_to_complete` | — | The mailbox not handed to the record at Start | `ui/tab_send.py:611` | The progress file names no mailbox |
+| 1 | `test_full_run_from_start_to_complete` | — | A finished run stays open in the record | `data/checkpoint.py:197` | The progress file says `in_progress` |
+| 2 | `test_standard_start_cancelled` | — | Resume not shown after a Cancel | `ui/tab_send.py:748` | `'resume': 'hidden'` instead of `Resume Previous` |
+| 2 | `test_standard_start_cancelled` | — | `Completed` written only when the run has reached its end (the pin, G116) | `ui/tab_send.py:743` | The line `✓ Completed: …` is missing |
+| 3 | `test_standard_start_stopped` | — | `Completed` written only when the run has reached its end (the pin, G116) | `ui/tab_send.py:743` | The line `⚠ Completed: …` is missing |
+| 3 | `test_standard_start_stopped` | — | The run stops after four failures, not three | `core/outlook_sender.py:438` | `Sending Stopped` should have come at the end of the run; what came was `Complete with Errors` |
+| 4 | `test_standard_start_with_errors` | — | Retry not shown | `ui/tab_send.py:773` | `'retry': 'hidden'` instead of `↻ Retry 2 Failed` |
+| 4 | `test_standard_start_with_errors` | — | A run with failures not saved as `completed` (the pin, G75) | `ui/tab_send.py:733` | The progress file says `interrupted` |
+| 4 | `test_standard_start_with_errors` | — | No pause after a refused email | `core/outlook_sender.py:522` | Five pauses instead of seven |
+| 5 | `test_buttons_in_every_state` | running | Cancel left off during a run | `ui/tab_send.py:624` | `'cancel': 'greyed out: ⬛ Cancel'` |
+| 5 | `test_buttons_in_every_state` | cancelling | Cancel left off during a run | `ui/tab_send.py:624` | ``Nobody could click `Cancel` now: it is greyed out`` |
+| 5 | `test_buttons_in_every_state` | built, connecting, refused, ready | Resume shown from the beginning | `ui/tab_send.py:360` | `'resume': 'Resume Previous'` instead of `hidden` |
+| 5 | `test_buttons_in_every_state` | stopped, complete, with errors, after preview mode | Cancel left on at the end of a run | `ui/tab_send.py:737` | `'cancel': '⬛ Cancel'`, which can be clicked |
+| 5 | `test_buttons_in_every_state` | worker error | Cancel left on after an error outside an email | `ui/tab_send.py:808` | `'cancel': '⬛ Cancel'`, which can be clicked |
+| 5 | `test_buttons_in_every_state` | cancelled, cancelled with a failure, stopped, complete, with errors, after preview mode | The mailbox, the delay and Preview mode stay greyed out after a run | `ui/tab_send.py:738` | The three boxes are greyed out |
+| 5 | `test_buttons_in_every_state` | built, connecting, refused | The line beside the mailbox never changed until Outlook is connected | `ui/tab_send.py:188, 377, 396` | The line is empty |
+| 5 | `test_buttons_in_every_state` | after preview mode | The tick at Preview mode taken away at the end of a run | `ui/tab_send.py:741` | `'preview': 'unticked'` |
+| 5 | `test_buttons_in_every_state` | cancelled with a failure, stopped, with errors | Retry does not say how many | `ui/tab_send.py:772` | `'retry': '↻ Retry Failed'` |
+| 5 | `test_buttons_in_every_state` | running, cancelling | The test button switched off during a run (the pin, G40) | `ui/tab_send.py:624` | `'test': 'greyed out: 📧 Send Test Email First'` |
+| 5 | `test_buttons_in_every_state` | worker error | Start left off after an error outside an email | `ui/tab_send.py:807` | `'start': 'greyed out: ▶ Start Sending'` |
+| 6 | `test_run_continued_after_a_restart` | — | No look for an unfinished run when the tab is opened | `ui/tab_send.py:464` | Resume is hidden |
+| 7 | `test_pre_send_summary` | some without | Every email counted as one with files | `ui/tab_send.py:482` | `With attachments: 8` instead of `6` |
+| 7 | `test_pre_send_summary` | all | The red line also when nobody goes without | `ui/tab_send.py:491` | `⚠ 0 without attachments` |
+| 7 | `test_pre_send_summary` | some without | View List names every client | `ui/tab_send.py:489` | The box begins with `1. asha@example.com` |
+| 8 | `test_notice_for_everyone_hides_missing_client_files` | — | Only emails with a file of the client counted | `ui/tab_send.py:482` | `With attachments: 6` instead of `8` |
+| 9 | `test_chosen_mailbox_is_used` | — | The mailbox not selected at Start | `ui/tab_send.py:604` | All eight go from `office@example.com` |
+| 10 | `test_refused_mailbox_sends_from_the_default_one` | — | A refused mailbox is a failed email | `core/outlook_sender.py:318` | `Complete` should have come at the end of the run; what came was `Complete with Errors` |
+| 11 | `test_no_mailbox_found` | from the start | Start left off when there is no mailbox | `ui/tab_send.py:391` | `After the attempt to connect Start Sending is greyed out: ✓ Online` |
+| 11 | `test_no_mailbox_found` | after a Refresh that failed | The chosen mailbox forgotten together with the old list | `core/outlook_sender.py:162` | No test email went: the app has no mailbox to send it from |
+| 11 | `test_no_mailbox_found` | from the start, after a Refresh that failed | The empty list of mailboxes not told in the box | `ui/tab_send.py:433` | The box is empty |
+| 12 | `test_mailbox_is_taken_by_its_place_in_outlooks_list` | — | The mailbox looked up in Outlook by its address | `core/outlook_sender.py:315` | All eight go from `second@example.com` |
+| 13 | `test_resume_after_a_restart_goes_from_the_first_mailbox` | — | Resume takes the mailbox that the record names | `ui/tab_send.py:691` | All eight go from `second@example.com` (the first marker: Change 8) |
+| 13 | `test_resume_after_a_restart_goes_from_the_first_mailbox` | — | Resume writes a line when the two mailboxes differ | `ui/tab_send.py:695` | `⚠ The first emails went from second@example.com` (the second marker: 1.2) |
+| 14 | `test_three_blank_addresses_stop_the_run` | — | A blank address not counted in the streak of failures | `core/outlook_sender.py:505` | `Sending Stopped` should have come at the end of the run; what came was `Complete with Errors` |
+| 15 | `test_nobody_ticked_starts_nothing` | — | Start does not look whether there is an email | `ui/tab_send.py:584` | The question `Are you sure you want to send 0 emails?` |
+| 15 | `test_nobody_ticked_starts_nothing` | — | The test button says nothing when there is no email | `ui/tab_send.py:522` | The box `No emails to test.` is missing |
+| 15 | `test_nobody_ticked_starts_nothing` | — | Start begins a new record before it looks whether there is an email | `ui/tab_send.py:585` | The record of the stopped run is gone |
+| 15 | `test_nobody_ticked_starts_nothing` | — | The Pre-Send Summary not emptied when nobody is ticked | `ui/tab_send.py:476` | `With attachments: 8` and `✓ All have attachments` still stand there |
+| 16 | `test_preview_mode_only_displays` | — | Preview mode sends as well | `core/outlook_sender.py:359` | None is displayed, all eight are handed |
+| 17 | `test_delay_box_reaches_the_run` | — | Always one second handed to the run | `ui/tab_send.py:644` | `[1, 1, …] == [5, 5, …]` |
+| 17 | `test_delay_box_reaches_the_run` | — | The box begins at 0 and goes to 60 | `ui/tab_send.py:225` | `(1, 0, 60, ' seconds') == (1, 1, 30, ' seconds')` |
+| 18 | `test_pause_lasts_as_long_as_the_delay_says` | — | A tenth of the time | `core/outlook_sender.py:536` | Half a second instead of 5 |
+| 18 | `test_pause_lasts_as_long_as_the_delay_says` | — | The whole pause in one piece | `core/outlook_sender.py:540` | `5.0 <= 0.1` |
+| 19 | `test_cancel_during_the_last_email_counts_as_complete` | — | A look at Cancel once more after the last email | `core/outlook_sender.py:525` | `Complete` should have come at the end of the run; what came was no box at all |
+| 20 | `test_cancel_while_an_email_is_going_out` | — | Nothing noted once Cancel has been clicked | `ui/tab_send.py:70` | The record does not know the third email: `[0, 1] == [0, 1, 2]` |
+| 20 | `test_cancel_while_an_email_is_going_out` | — | Not said whose email is going out | `ui/tab_send.py:701` | The line still says `Sending: 2/8 — …` |
+| 21 | `test_email_in_hand_when_the_app_dies_goes_out_twice` | — | The client noted before the email goes out | `ui/tab_send.py:70, 78` | `[0, 1, 2] == [0, 1]`: the record knows the email in hand |
+| 21 | `test_email_in_hand_when_the_app_dies_goes_out_twice` | — | Resume names the client in doubt | `ui/tab_send.py:695` | `⚠ chandra@example.com may have the email already` |
+| 22 | `test_letter_changed_after_start` | during the run | The new emails written into the list that the run is using | `ui/tab_send.py:457` | From the third client on `GST papers for …` instead of `GST return for …` |
+| 22 | `test_letter_changed_after_start` | before resume | Resume takes the emails of the stopped run | `ui/tab_send.py:678` | Rows 2 to 7 get the old letter: `GST return for …` |
+| 22 | `test_letter_changed_after_start` | before retry | Retry takes the emails of the run before | `ui/tab_send.py:780` | Rows 1 and 4 get the old letter: `GST return for …` |
+| 22 | `test_letter_changed_after_start` | before resume | Resume writes a line when the subject is no longer that of Start | `ui/tab_send.py:695` | `⚠ This is another email than the first clients have` (the pin, G201) |
+| 22 | `test_letter_changed_after_start` | before retry | Retry writes a line when the subject is no longer that of Start | `ui/tab_send.py:797` | `⚠ This is another email than the first clients have` (the pin, G201) |
+| 22 | `test_letter_changed_after_start` | before resume, before retry | The question of 1.1 before Resume and Retry, which also says that the email has changed | `ui/tab_send.py:695, 797` | The box says `They have changed …` |
+| 23 | `test_setup_replaced_during_a_run` | new session | New Session does nothing while a run is going | `ui/main_window.py:619` | No box `New Session?` |
+| 23 | `test_setup_replaced_during_a_run` | load profile | Load Profile does nothing while a run is going | `ui/main_window.py:774` | No box `Load Profile?` |
+| 23 | `test_setup_replaced_during_a_run` | another workbook | Browse… does nothing while a run is going | `ui/tab_excel.py:369` | The flow list is still there |
+| 23 | `test_setup_replaced_during_a_run` | all 3 | The run cancelled when its set-up is replaced | `ui/main_window.py:334, 627` | `Complete` should have come at the end of the run; what came was no box at all |
+| 24 | `test_connection_states` | refused then connected | Start not switched on when Outlook is connected | `ui/tab_send.py:391` | `('✓ Online', False) == ('✓ Online', True)` |
+| 24 | `test_connection_states` | offline | Start not switched on when Outlook is connected | `ui/tab_send.py:391` | `After the attempt to connect Start Sending is greyed out: ⚠ Outlook is in offline mode` |
+| 24 | `test_connection_states` | start was on | Start not switched off when the app connects | `ui/tab_send.py:379` | Start can be clicked while the app connects again |
+| 24 | `test_connection_states` | refused then connected, start was on | Start switched on when the connection is refused | `ui/tab_send.py:395` | Start can be clicked after the refusal |
+| 24 | `test_connection_states` | offline | Offline mode not looked at | `core/outlook_sender.py:272` | `✓ Online` instead of `⚠ Outlook is in offline mode` |
+| 25 | `test_online_line_is_never_brought_up_to_date` | — | The online line looked up again at a Refresh | `ui/tab_send.py:420` | `⚠ Outlook is in offline mode` instead of `✓ Online` |
+| 26 | `test_new_outlook_is_explained` | — | No box about New Outlook | `ui/tab_send.py:399` | No box at all |
+| 27 | `test_each_outlook_error_leads_to_its_advice` | security prompt | `-2147467260` not looked for | `core/outlook_sender.py:27` | `Error: made-up error: -2147467260`, the raw text |
+| 27 | `test_each_outlook_error_leads_to_its_advice` | security prompt | `operation aborted` not looked for | `core/outlook_sender.py:27` | `Error: made-up error: operation aborted`, the raw text |
+| 27 | `test_each_outlook_error_leads_to_its_advice` | restart Outlook | `rpc server` not looked for | `core/outlook_sender.py:30` | `Error: made-up error: rpc server`, the raw text |
+| 27 | `test_each_outlook_error_leads_to_its_advice` | restart Outlook | `server unavailable` not looked for | `core/outlook_sender.py:30` | `Error: made-up error: server unavailable`, the raw text |
+| 27 | `test_each_outlook_error_leads_to_its_advice` | restart Outlook | `-2147023174` not looked for | `core/outlook_sender.py:30` | `Error: made-up error: -2147023174`, the raw text |
+| 27 | `test_each_outlook_error_leads_to_its_advice` | not installed | `not registered` not looked for | `core/outlook_sender.py:33` | `Error: made-up error: not registered`, the raw text |
+| 27 | `test_each_outlook_error_leads_to_its_advice` | not installed | `invalid class string` not looked for | `core/outlook_sender.py:33` | `Error: made-up error: invalid class string`, the raw text |
+| 27 | `test_each_outlook_error_leads_to_its_advice` | address was rejected | `unknown recipient` not looked for | `core/outlook_sender.py:35` | `Error: made-up error: unknown recipient`, the raw text |
+| 27 | `test_each_outlook_error_leads_to_its_advice` | address was rejected | `address is not valid` not looked for | `core/outlook_sender.py:35` | `Error: made-up error: address is not valid`, the raw text |
+| 27 | `test_each_outlook_error_leads_to_its_advice` | no Outlook | `not registered` not looked for when the app connects | `core/outlook_sender.py:135` | `Failed to connect to Outlook: made-up error: not registered` |
+| 27 | `test_each_outlook_error_leads_to_its_advice` | Outlook does not start | `cannot start` not looked for when the app connects | `core/outlook_sender.py:137` | `Failed to connect to Outlook: made-up error: cannot start` |
+| 28 | `test_new_outlook_is_found_out` | runs | Another program looked for in the list, `outlook.exe` | `core/outlook_sender.py:55` | `False is True` |
+| 28 | `test_new_outlook_is_found_out` | switched on, list of programs fails | The entry read, but the answer always no | `core/outlook_sender.py:68` | `False is True` |
+| 28 | `test_new_outlook_is_found_out` | switched off | The entry read, but the answer always yes | `core/outlook_sender.py:68` | `True is False` |
+| 28 | `test_new_outlook_is_found_out` | no entry | Yes when there is no entry | `core/outlook_sender.py:70` | `True is False` |
+| 28 | `test_new_outlook_is_found_out` | list of programs fails | No as soon as the list of programs fails | `core/outlook_sender.py:58` | `False is True` |
+| 28 | `test_new_outlook_is_found_out` | all 5 | A time limit of 60 seconds for the list of programs, not of 5 | `core/outlook_sender.py:53` | `60` instead of `5` |
+| 29 | `test_error_outside_an_email_frees_the_buttons` | — | Start left off after an error outside an email | `ui/tab_send.py:807` | `'start': 'greyed out: ▶ Start Sending'` |
+| 29 | `test_error_outside_an_email_frees_the_buttons` | — | Such an error closes the run, and tells the window that it is complete | `ui/tab_send.py:817` | The record is closed |
+| 30 | `test_test_email_during_a_run` | — | The test button switched off during a run | `ui/tab_send.py:624` | ``Nobody could click `Send Test Email First` now: it is greyed out`` |
+| 30 | `test_test_email_during_a_run` | — | The status line left alone when a test email ends during a run | `ui/tab_send.py:573` | The line still says `Sending test email...` |
+| 31 | `test_test_email_that_does_not_go_out` | no | The test email goes whatever the answer | `ui/tab_send.py:550` | The button is greyed out: the test email is on its way |
+| 31 | `test_test_email_that_does_not_go_out` | refused | What follows a refused test email left out | `ui/tab_send.py:579` | `Test Failed` should have come at the end of the test email; what came was no box at all |
+| 31 | `test_test_email_that_does_not_go_out` | refused | The line about a refused test email left out | `ui/tab_send.py:579` | The line `✗ Test email failed: …` is missing |
+| 32 | `test_refresh_during_a_run_moves_the_rest_to_the_first_mailbox` | — | Refresh does nothing during a run | `ui/tab_send.py:414` | All eight go from `second@example.com` |
+| 33 | `test_refresh_between_runs_goes_back_to_the_first_mailbox` | — | The same mailbox chosen again after a Refresh | `ui/tab_send.py:418` | The box still shows `second@example.com (Second)` |
+| 34 | `test_closing_during_a_run` | no, yes | The window closes without a question | `ui/main_window.py:664` | The question `Sending in Progress` is missing |
+| 34 | `test_closing_during_a_run` | yes | The run cancelled after Yes | `ui/main_window.py:677` | `Complete` should have come at the end of the run; what came was no box at all |
+| 34 | `test_closing_during_a_run` | yes | The session not saved at the close | `ui/main_window.py:678` | `no session was saved at the close` |
+| 34 | `test_closing_during_a_run` | no | The session saved, and the timer stopped, before the question | `ui/main_window.py:663` | The timer stands still, although the window has stayed |
+| 35 | `test_log_lines_of_a_run` | — | The reason of a failure not written into the log | `data/checkpoint.py:137` | No line ends in `Checkpoint: failed #2 (bharat@example.com): Error: made-up refusal` |
+| 35 | `test_log_lines_of_a_run` | — | The subject written into the log (the pin, G112) | `core/outlook_sender.py:364` | Six lines hold a subject, such as `Sent: GST return for Asha Traders` |
+
+### Checks the plan does not name
+
+| Row | Check | Variants | The change | Where | What the check then said |
+|---|---|---|---|---|---|
+| own 1 | `test_only_ticked_clients_get_an_email` | in one go, cancelled and resumed | An email made for every client of the list, ticked or not | `ui/main_window.py:482` | `Ready: 8 emails to send` instead of `3` |
+| own 1 | `test_only_ticked_clients_get_an_email` | in one go, cancelled and resumed | The emails put together from the last ticked client to the first | `ui/main_window.py:482` | Row 6 is handed first, then 4 and 1 |
+| own 1 | `test_only_ticked_clients_get_an_email` | cancelled and resumed | Resume counts from the first row on, and not by the rows that were planned | `data/checkpoint.py:285` | `Resume Failed`: rows 0 and 2 are not in the list of emails |
+| own 2 | `test_summary_follows_the_ticks` | — | No red line when only one client goes without a file | `ui/tab_send.py:491` | `✓ All have attachments`, although the client of row 6 has none |
+| own 2 | `test_summary_follows_the_ticks` | — | The red line stays when nobody goes without a file any more | `ui/tab_send.py:498` | The red line of before is still shown |
+| own 2 | `test_summary_follows_the_ticks` | — | The red line stays when nobody is ticked any more | `ui/tab_send.py:478` | The red line of before is still shown |
+| own 3 | `test_view_list_names_fifty_and_counts_the_rest` | — | View List does not say how many more there are | `ui/tab_send.py:510` | The box ends with the fiftieth client, as if there were no other |
+| own 3 | `test_view_list_names_fifty_and_counts_the_rest` | — | It says so already at fifty | `ui/tab_send.py:510` | `... and 0 more` |
+| own 4 | `test_run_hides_resume_and_retry` | — | Resume not hidden when a run begins | `ui/tab_send.py:629` | `('Resume Previous', 'hidden') == ('hidden', 'hidden')` |
+| own 4 | `test_run_hides_resume_and_retry` | — | Retry not hidden when a run begins | `ui/tab_send.py:628` | `('hidden', '↻ Retry 3 Failed') == ('hidden', 'hidden')` |
+| own 5 | `test_progress_is_shown_while_a_run_is_going` | — | The progress not shown after each email | `ui/tab_send.py:706` | `Progress: 0/8 (0%)` instead of `3/8 (38%)` |
+| own 5 | `test_progress_is_shown_while_a_run_is_going` | — | No estimate of the time that is left | `ui/tab_send.py:715` | `Sending: 3/8` without the time that is left |
+| own 5 | `test_progress_is_shown_while_a_run_is_going` | — | Not said whose email is going out | `ui/tab_send.py:701` | The line still says `Ready: 8 emails to send` |
+| own 5 | `test_progress_is_shown_while_a_run_is_going` | — | The bar stays when the run is over | `ui/components/progress_log.py:279` | The bar is still shown |
+| own 5 | `test_progress_is_shown_while_a_run_is_going` | — | The bar comes only when the first email has gone | `ui/components/progress_log.py:248` | `Ready` and no bar while the first email is going out |
+| own 6 | `test_copy_log_takes_the_whole_list` | — | Copy Log takes only the small text above the list | `ui/components/progress_log.py:107` | `Done: 2/5` instead of the list |
+| own 6 | `test_copy_log_takes_the_whole_list` | — | Copy Log leaves out the last line | `ui/components/progress_log.py:107` | The line that says why the run stopped is missing |
+| own 6 | `test_copy_log_takes_the_whole_list` | — | Clear leaves the list as it is | `ui/components/progress_log.py:215` | The lines are still there |
+| own 6 | `test_copy_log_takes_the_whole_list` | — | Clear forgets the stopped run as well | `ui/tab_send.py:334` | There is no record any more |
+| own 7 | `test_mailbox_chosen_after_a_run_is_used` | resume | The mailbox not selected at Resume | `ui/tab_send.py:692` | The six go from `office@example.com` |
+| own 7 | `test_mailbox_chosen_after_a_run_is_used` | retry | The mailbox not selected at Retry | `ui/tab_send.py:788` | The two go from `office@example.com` |
+| own 8 | `test_refresh_offers_a_new_mailbox` | — | Refresh does not ask Outlook for the mailboxes | `core/outlook_sender.py:206` | Only `office@example.com (Office)` is offered |
+| own 9 | `test_every_thread_prepares_itself_for_outlook` | — | `CoInitialize()` left out before an email is sent | `core/outlook_sender.py:151` | Nine connections of a thread that has not called it: those of the test email and of the run |
+| own 9 | `test_every_thread_prepares_itself_for_outlook` | — | `CoInitialize()` left out when the app connects, in both its places | `ui/tab_send.py:112`; `core/outlook_sender.py:110` | The first connection of the start-up thread |
+| own 10 | `test_finished_run_is_not_offered_again` | — | A finished run stays open in the record | `data/checkpoint.py:197` | `'resume': 'Resume Previous'` instead of `hidden` |
+| own 10 | `test_finished_run_is_not_offered_again` | — | Resume not taken away at the end of a run | `ui/tab_send.py:741` | `'resume': 'Resume Previous'` instead of `hidden` |
+| own 11 | `test_mailbox_without_an_address_is_passed_over` | — | The mailbox chosen by its place in the box, not by its address | `ui/tab_send.py:604` | All eight go from the mailbox `Local` |
+| own 11 | `test_mailbox_without_an_address_is_passed_over` | — | A line in the log when the mailbox has no address | `ui/tab_send.py:606` | `No address:  (Local)` stands in the log |
+| own 12 | `test_run_begun_during_a_test_email` | — | Start switched off while a test email is going out | `ui/tab_send.py:563` | `'start': 'greyed out: ▶ Start Sending'`: nobody can click it meanwhile |
+| own 12 | `test_run_begun_during_a_test_email` | — | The test button left on while its email is going out | `ui/tab_send.py:562` | `'test': '📧 Send Test Email First'`, which can be clicked once more |
+| own 12 | `test_run_begun_during_a_test_email` | — | The status line left alone when a test email ends during a run | `ui/tab_send.py:573` | The line still says `Sending: 2/8 — …` |
+
+### The corrected test (plan, Section 10.13)
+
+| Test | The change | Where | The corrected test | What it says |
+|---|---|---|---|---|
+| `test_cancel_lands_within_a_sleep_slice_not_the_full_interval` | Cancel looked at only once, before the pause | `core/outlook_sender.py:537` | red | `the pause went on after the cancel`: some 300 slices instead of 3 |
+| `test_cancel_lands_within_a_sleep_slice_not_the_full_interval` | Cancel looked at only once, before the pause; with the test as it was before | `core/outlook_sender.py:537`; `tests/test_send_batch.py:31, 43, 47` | green | The old test does not notice: this is what the correction adds |
+| `test_cancel_lands_within_a_sleep_slice_not_the_full_interval` | The whole pause in one piece | `core/outlook_sender.py:540` | red | `30.0 <= 0.1`: `one slice of the pause is longer than a cancel may take` |
+| `test_cancel_lands_within_a_sleep_slice_not_the_full_interval` | The whole pause in one piece; with the test as it was before | `core/outlook_sender.py:540`; `tests/test_send_batch.py:31, 43, 47` | green | The old test does not notice: this is what the correction adds |
+
+---
+
+## Part B: the first repair's own faults (28-12-2026)
+
+The checks of `tests/test_safety_net_record_of_a_run.py` prove the app itself, so every change is made in the app. The one
+the plan names for a row stands first. Many of them are the later repair in a few lines: a check that turns red with it is
+one that this repair will have to replace. The others show that a check notices more than that one change.
+
+- **Green:** 82 passed on version 1.8.0: the 48 checks of the plan's Section 10.5 with their 77 variants, and 4 more
+  with 5.
+- **Red:** 92 changes, looked at through 151 results: 135 red, each for the reason its line gives, and 16 green
+  because they had to be. Those 16 show what is not enough to repair a fault, or that a change reaches only the variant
+  it is meant for:
+  - G1: the name of the workbook alone, noted at Start, leaves the rows that have moved and the clients who have changed
+    places as they are (4 results), and the address alone the clients who share one (2);
+  - G48: emails put together afresh by Start alone leave Resume, Retry and the test email with the old letter (3);
+  - G71: the error let out at `data/checkpoint.py:167` alone is caught again at `:157`, so a run that is cancelled still
+    says nothing (1); a line about the end of a run says nothing of a save in the middle (1);
+  - G145: a Preview run that opens no record leaves the two real starts as they are (2);
+  - G45, G48 and G78, one variant each that the change must not reach: `emails refused` when Retry waits for the
+    connection, `Start after it` when Start waits for the reading, `ticks unchanged` when Retry goes by the emails of the
+    run (3).
+- Every one of the 82 variants has been red at least once. Each change was planted once more after the last word of its
+  check had been changed.
+- Where a line names several places, all of them were changed at the same time.
+- What no check would notice stands in the plan, Section 16, under this part's limits.
+
+### The checks of the plan's Section 10.5
+
+| Row | Check | Variants | The change | Where | What the check then said |
+|---|---|---|---|---|---|
+| 1 | `test_today_g1_resume_sends_to_same_row_numbers_of_another_list` | — | The address of each planned client noted at Start; Resume and Retry refuse when another one stands in such a row | `ui/tab_send.py:609, 678, 780` | `The click has started no run`: the app says `Other Clients` |
+| 1 | `test_today_g1_resume_sends_to_same_row_numbers_of_another_list` | — | The place of the workbook noted at Start; Resume and Retry refuse when another one is loaded | `ui/tab_send.py:609, 678, 780` | `The click has started no run`: the app says `Other File` |
+| 2 | `test_today_g1_rows_moved_in_the_same_list` | resume, retry | The address of each planned client noted at Start; Resume and Retry refuse when another one stands in such a row | `ui/tab_send.py:609, 678, 780` | `The click has started no run`: the app says `Other Clients` |
+| 3 | `test_today_g1_clients_with_one_address_change_places` | resume, retry | The address and the client code of each planned client noted at Start; Resume and Retry refuse when another one stands in such a row | `ui/tab_send.py:609, 678, 780` | `The click has started no run`: the app says `Other Clients` |
+| 4 | `test_today_g1_progress_file_of_version_1_8_0_is_continued_by_row_number` | — | Resume refuses a file that does not name its clients | `ui/tab_send.py:674` | `The click has started no run`: the app says `Older Version` |
+| 5 | `test_today_g2_resume_sends_without_asking` | — | Resume asks first | `ui/tab_send.py:695` | A box has come at the click: `Confirm Resume` |
+| 6 | `test_today_g2_retry_sends_without_asking` | — | Retry asks first | `ui/tab_send.py:791` | A box has come at the click: `Confirm Retry` |
+| 7 | `test_today_g3_preview_run_counts_as_sent_and_resume_skips_them` | — | Nothing noted of an email in Preview mode | `ui/tab_send.py:70` | The record says that nobody was sent, not rows 0 and 1 |
+| 8 | `test_today_g3_preview_mode_ticked_while_continuing_a_real_run` | resume | Nothing noted of an email in Preview mode | `ui/tab_send.py:70` | The record holds only rows 0 and 1 as sent |
+| 8 | `test_today_g3_preview_mode_ticked_while_continuing_a_real_run` | retry | Nothing noted of an email in Preview mode | `ui/tab_send.py:70` | The record holds nobody as sent |
+| 9 | `test_today_g5_start_after_cancel_sends_everyone_again` | — | Start stops, with a box, when a run is unfinished | `ui/tab_send.py:588` | `The click has started no run`: the app says `Unfinished Run` |
+| 10 | `test_today_g43_resume_during_a_run_sends_waiting_clients_twice` | — | Resume does nothing during a run | `ui/tab_send.py:669` | `The click has started no run`, and no box came |
+| 11 | `test_today_g43_cancel_reaches_only_the_newer_of_two_runs` | — | Cancel reaches every run that is still going | `ui/tab_send.py:652, 661` | `Complete` should have come at the end of the first run; it was cancelled as well |
+| 11 | `test_today_g43_cancel_reaches_only_the_newer_of_two_runs` | — | Cancel cancels nothing | `ui/tab_send.py:661` | `Complete: 6 sent, 0 failed` in the place of `Cancelled: 1 sent, 0 failed` |
+| 12 | `test_today_g44_resume_skips_failed_clients_and_says_successfully_sent` | same sitting, after a restart | Retry offered for every failed client of the record, not only for those of this run | `ui/tab_send.py:768` | `↻ Retry 3 Failed` is on offer |
+| 12 | `test_today_g44_resume_skips_failed_clients_and_says_successfully_sent` | after Cancel | Retry offered for every failed client of the record, not only for those of this run | `ui/tab_send.py:768` | `↻ Retry 1 Failed` is on offer |
+| 12 | `test_today_g44_resume_skips_failed_clients_and_says_successfully_sent` | all 3 | Resume tries the failed clients again as well | `data/checkpoint.py:290` | The clients who had failed were sent as well |
+| 13 | `test_today_g45_retry_drops_clients_not_yet_tried` | stopped, cancelled | Retry goes on with the record of the run, and a run is closed only when nobody waits | `ui/tab_send.py:730, 792` | The record is open and still holds all eight as planned |
+| 14 | `test_today_g45_retry_that_fails_again_leaves_nobody_to_resume` | emails refused, Outlook not connected | Retry goes on with the record of the run, and a run is closed only when nobody waits | `ui/tab_send.py:730, 792` | `The click has started a run`: Resume has found rows 5 to 7 |
+| 14 | `test_today_g45_retry_that_fails_again_leaves_nobody_to_resume` | Outlook not connected | Retry does nothing while Outlook is not connected | `ui/tab_send.py:779` | `The click has started no run`, and no box came |
+| 15 | `test_today_g46_resume_before_outlook_connects_marks_clients_failed` | — | Resume does nothing while Outlook is not connected | `ui/tab_send.py:669` | `The click has started no run`, and no box came |
+| 15 | `test_today_g46_resume_before_outlook_connects_marks_clients_failed` | — | Without a connection no client is noted as failed | `ui/tab_send.py:72` | Retry is not on offer, only Resume |
+| 16 | `test_today_g46_clients_marked_early_are_never_sent` | — | Resume does nothing while Outlook is not connected | `ui/tab_send.py:669` | `The click has started no run`, and no box came |
+| 16 | `test_today_g46_clients_marked_early_are_never_sent` | — | Without a connection no client is noted as failed | `ui/tab_send.py:72` | Rows 2 to 4 got their email as well |
+| 17 | `test_today_g46_start_becomes_clickable_during_a_run` | — | Start not switched on during a run | `ui/tab_send.py:391` | Start cannot be clicked once the connection has come |
+| 18 | `test_today_g47_leftover_retry_button_sends_new_lists_rows` | all 4 | Retry hidden and the progress list emptied when another list arrives | `ui/main_window.py:334` | No button is on offer |
+| 18 | `test_today_g47_leftover_retry_button_sends_new_lists_rows` | all 4 | Only the progress list emptied when another list arrives | `ui/main_window.py:334` | The old lines are gone |
+| 19 | `test_today_g47_leftover_retry_button_without_such_rows` | — | `Nothing to Retry` leaves the button where it is | `ui/tab_send.py:784` | `↻ Retry 2 Failed` is still on offer |
+| 20 | `test_today_g48_start_after_load_profile_sends_previous_campaign` | — | Start puts the emails together afresh at the click | `ui/tab_send.py:584` | The question asks for 5 emails, not for 8 |
+| 20 | `test_today_g48_start_after_load_profile_sends_previous_campaign` | — | The Send tab in front is made anew when a list arrives | `ui/main_window.py:349` | `Recipients: 5`, not 8 |
+| 21 | `test_today_g48_send_tab_opened_while_a_list_is_loading` | Start during the load | Start does nothing while a workbook is loading | `ui/tab_send.py:584` | `The click has started no run`, and no box came |
+| 21 | `test_today_g48_send_tab_opened_while_a_list_is_loading` | Resume during the load | Resume does nothing while a workbook is loading | `ui/tab_send.py:669` | `The click has started no run`, and no box came |
+| 21 | `test_today_g48_send_tab_opened_while_a_list_is_loading` | Retry during the load | Retry does nothing while a workbook is loading | `ui/tab_send.py:779` | `The click has started no run`, and no box came |
+| 21 | `test_today_g48_send_tab_opened_while_a_list_is_loading` | test email during the load | The test email does nothing while a workbook is loading | `ui/tab_send.py:521` | `No test email was sent from this window` |
+| 21 | `test_today_g48_send_tab_opened_while_a_list_is_loading` | Start after it | Start puts the emails together afresh at the click | `ui/tab_send.py:584` | The five clients of the other list got an email |
+| 21 | `test_today_g48_send_tab_opened_while_a_list_is_loading` | Start during the load, Resume during the load, Retry during the load, test email during the load | The Send tab in front is made anew when a list arrives | `ui/main_window.py:349` | The tab holds the emails of the other list |
+| 22 | `test_today_g48_corrected_letter_of_a_profile_is_not_used` | all 3 | Resume, Retry and the test email put the emails together afresh at the click | `ui/tab_send.py:521, 669, 779` | The emails bear the corrected subject |
+| 23 | `test_today_g70_session_not_saved_when_a_run_starts_or_ends` | — | The session saved when a run starts | `ui/main_window.py:323` | There is a session file straight after the click |
+| 23 | `test_today_g70_session_not_saved_when_a_run_starts_or_ends` | — | The session saved when a run ends | `ui/main_window.py:323` | There is a session file after `Complete` |
+| 23 | `test_today_g70_session_not_saved_when_a_run_starts_or_ends` | — | The automatic save does not rest during a run | `data/session_manager.py:336` | There is a session file at the pause |
+| 24 | `test_today_g70_after_a_crash_an_older_campaign_continues` | — | The session saved when a run starts | `ui/main_window.py:323` | Rows 2 to 7 got the new letter |
+| 25 | `test_today_g71_failed_save_then_cancel_sends_two_clients_twice` | — | A failed save stops the run, and a box says so | `data/checkpoint.py:159, 168` | The run never came to its fourth pause: it has stopped, with the box `Send Error` |
+| 25 | `test_today_g71_failed_save_then_cancel_sends_two_clients_twice` | — | A line in the progress list says that a save has failed | `data/checkpoint.py:168`; `ui/tab_send.py:706` | `The progress could not be saved` stands in the list |
+| 25 | `test_today_g71_failed_save_then_cancel_sends_two_clients_twice` | — | Resume goes by what the app itself knows, not by the file | `data/checkpoint.py:280, 301` | Resume has sent to rows 4 to 7 alone |
+| 25 | `test_today_g71_failed_save_then_cancel_sends_two_clients_twice` | — | The status line says that a save has failed | `data/checkpoint.py:168`; `ui/tab_send.py:746, 755` | `…, progress not saved` stands in the status line |
+| 26 | `test_today_g71_failed_saves_to_the_end_offer_the_run_again` | — | A failed save stops the run, and a box says so | `data/checkpoint.py:159, 168` | `Complete` should have come; what came was `Send Error` |
+| 26 | `test_today_g71_failed_saves_to_the_end_offer_the_run_again` | — | Resume goes by what the app itself knows, not by the file | `data/checkpoint.py:280, 301` | `The click has started no run`: nobody is left |
+| 26 | `test_today_g71_failed_saves_to_the_end_offer_the_run_again` | — | The status line says that a save has failed | `data/checkpoint.py:168`; `ui/tab_send.py:746, 755` | `…, progress not saved` stands in the status line |
+| 27 | `test_today_g71_one_failed_save_passes_without_a_word` | third client | A failed save stops the run, and a box says so | `data/checkpoint.py:159, 168` | The run never came to its third pause: it has stopped, with the box `Send Error` |
+| 27 | `test_today_g71_one_failed_save_passes_without_a_word` | end of the run | The end of the run writes a line when it cannot be saved | `data/checkpoint.py:168`; `ui/tab_send.py:733` | `The end of this run could not be saved` stands in the list |
+| 27 | `test_today_g71_one_failed_save_passes_without_a_word` | third client, end of the run | The status line says that a save has failed | `data/checkpoint.py:168`; `ui/tab_send.py:746, 755` | `…, progress not saved` stands in the status line |
+| 28 | `test_today_g71_first_save_fails` | all 3 | A run does not start when its first save fails, and a box says so | `data/checkpoint.py:168`; `ui/tab_send.py:609` | No run has started; the app says `Not Started` |
+| 28 | `test_today_g71_first_save_fails` | no earlier run | The record written whole at each save, as 1.2 plans it | `data/checkpoint.py:144` | The next save has brought the whole record |
+| 28 | `test_today_g71_first_save_fails` | an earlier finished run | The record written whole at each save, as 1.2 plans it | `data/checkpoint.py:144` | `KeyError: 'completed_at'`: the file is that of the new run |
+| 28 | `test_today_g71_first_save_fails` | an earlier unfinished run | The record written whole at each save, as 1.2 plans it | `data/checkpoint.py:144` | The record holds all eight as planned |
+| 29 | `test_today_g143_unreadable_progress_file_is_passed_over` | — | A box says that the progress file cannot be read | `ui/tab_send.py:463` | A box has come when the Send tab was opened: `Unreadable` |
+| 29 | `test_today_g143_unreadable_progress_file_is_passed_over` | — | A line in the progress list says that the progress file cannot be read | `ui/tab_send.py:463` | `The record of the last run cannot be read` stands in the list |
+| 30 | `test_today_g73_preview_run_is_reported_as_sent` | — | In Preview mode the progress list says `Displayed` | `ui/tab_send.py:709` | `✓ Displayed: asha@example.com` stands in the list |
+| 30 | `test_today_g73_preview_run_is_reported_as_sent` | — | In Preview mode the app's log says `displayed` | `core/outlook_sender.py:526` | The line `Batch complete: 8 sent, …` is not in the log |
+| 30 | `test_today_g73_preview_run_is_reported_as_sent` | — | In Preview mode the box at the end says that nothing was sent | `ui/tab_send.py:757` | `Displayed, nothing was sent` in the box |
+| 31 | `test_today_g74_resume_sends_only_ticked_waiting_clients_then_closes_run` | no longer ticked, gone from the list | A run closed only when everyone planned is done | `ui/tab_send.py:730` | The record is still open |
+| 31 | `test_today_g74_resume_sends_only_ticked_waiting_clients_then_closes_run` | no longer ticked, gone from the list | Resume names in the progress list whom it leaves out | `ui/tab_send.py:609, 697` | `⚠ Left out: gopal@example.com` stands in the list |
+| 31 | `test_today_g74_resume_sends_only_ticked_waiting_clients_then_closes_run` | no longer ticked, gone from the list | The status line says how many are left | `ui/tab_send.py:755` | `Complete: 4 sent, 0 failed, 2 left` in the status line |
+| 32 | `test_today_g74_resume_with_nobody_waiting_ticked_refuses` | — | Resume does not refuse when it finds nobody | `ui/tab_send.py:680` | `The click has started a run`, one without any email |
+| 33 | `test_today_g75_failed_clients_forgotten_after_a_restart` | — | Retry offered from the saved file when the Send tab is opened | `ui/tab_send.py:463` | `↻ Retry 2 Failed` is on offer |
+| 33 | `test_today_g75_failed_clients_forgotten_after_a_restart` | — | A line in the progress list says how many clients failed in the saved run | `ui/tab_send.py:463` | `2 emails of the last run have failed` stands in the list |
+| 34 | `test_today_g75_failed_clients_forgotten_when_another_run_starts` | — | A new record keeps the failed rows | `data/checkpoint.py:85` | Rows 1 and 4 stand in the new record as failed |
+| 35 | `test_today_g75_retry_of_some_failed_clients_forgets_the_others` | — | A new record keeps the failed rows that are not planned now | `data/checkpoint.py:85` | Row 4 stands in the new record as failed |
+| 36 | `test_today_g76_resume_with_only_failed_left_gives_untrue_reason` | all 3 | No stop at the last email of a run | `core/outlook_sender.py:511` | `Sending Stopped` should have come; what came was `Complete with Errors` |
+| 36 | `test_today_g76_resume_with_only_failed_left_gives_untrue_reason` | all 3 | Resume says the truth when nobody is left waiting | `ui/tab_send.py:685` | `Nobody is left waiting.` in the box |
+| 37 | `test_today_g78_reopening_send_tab_during_a_run_replaces_its_list` | all 3 | The Send tab not made anew during a run | `ui/main_window.py:444` | The status line still says `Sending: 1/8` |
+| 37 | `test_today_g78_reopening_send_tab_during_a_run_replaces_its_list` | failed client unticked, nobody ticked | Retry offered from the emails of the run itself | `ui/tab_send.py:770` | `↻ Retry 1 Failed` is on offer |
+| 38 | `test_today_g116_stopped_run_is_logged_as_completed` | cancelled, stopped | `Completed` written only when the run has reached its end | `ui/tab_send.py:743` | The line `Completed: …` is missing |
+| 38 | `test_today_g116_stopped_run_is_logged_as_completed` | cancelled, stopped | The summary counts against the emails planned | `ui/components/progress_log.py:278` | `Done: 2/8` |
+| 39 | `test_today_g116_resume_and_retry_lines_are_wiped` | resume, retry | The progress list not emptied when a run begins | `ui/tab_send.py:631` | The earlier lines still stand there |
+| 40 | `test_today_g129_end_message_and_retry_button_disagree` | — | The box names the number on the button | `ui/tab_send.py:763` | The box says `Use 'Retry 4 Failed'` |
+| 41 | `test_today_g145_any_other_start_forgets_the_waiting_clients` | all 3 | An unfinished record is not replaced | `data/checkpoint.py:81` | The record is still that of the stopped run |
+| 41 | `test_today_g145_any_other_start_forgets_the_waiting_clients` | preview mode | A Preview run opens no record | `ui/tab_send.py:609` | The record is still that of the stopped run |
+| 42 | `test_today_g145_preview_look_after_a_stop_makes_resume_send_twice` | — | A Preview run opens no record | `ui/tab_send.py:609` | The record is still that of the stopped run, with rows 0 to 3 as sent |
+| 43 | `test_today_g146_preview_run_continued_after_a_restart_really_sends` | — | A Preview run opens no record | `ui/tab_send.py:609` | `Nobody could click Resume Previous now: it is not shown` |
+| 43 | `test_today_g146_preview_run_continued_after_a_restart_really_sends` | — | Resume asks first | `ui/tab_send.py:695` | A box has come at the click: `Confirm Resume` |
+| 44 | `test_preview_run_continued_in_the_same_sitting_only_displays` | — | Preview mode not looked at when a run begins | `ui/tab_send.py:618` | Nothing was displayed: all of it was sent |
+| 45 | `test_two_clients_with_one_address_each_get_their_own_email` | resume, retry | Resume and Retry find their clients by the address alone | `ui/tab_send.py:678, 780` | Nine emails: Bharat got his twice |
+| 45 | `test_two_clients_with_one_address_each_get_their_own_email` | resume | Resume and Retry leave out an address that has had an email | `ui/tab_send.py:678, 780` | Seven emails: Eshan got none |
+| 45 | `test_two_clients_with_one_address_each_get_their_own_email` | retry | Resume and Retry leave out an address that has had an email | `ui/tab_send.py:678, 780` | `The click has started no run`: the app says `Nothing to Retry` |
+| 46 | `test_clients_ticked_after_the_stop_are_no_part_of_the_run` | — | Resume takes every ticked client who was not sent yet | `ui/tab_send.py:678` | Rows 6 and 7 got an email as well |
+| 47 | `test_failed_clients_can_be_retried_after_a_look_at_another_list` | — | Retry hidden when another list arrives | `ui/main_window.py:334` | No button is on offer |
+| 48 | `test_corrected_address_is_used_by_retry` | — | Retry looks for the address that failed | `ui/tab_send.py:771, 780` | `The click has started no run`: the app says `Nothing to Retry` |
+
+### Checks the plan does not name
+
+| Row | Check | Variants | The change | Where | What the check then said |
+|---|---|---|---|---|---|
+| own 1 | `test_waiting_clients_can_be_resumed_after_a_look_at_another_list` | another list, new session | The saved run and its button thrown away when a list arrives | `ui/main_window.py:334` | No button is on offer |
+| own 1 | `test_waiting_clients_can_be_resumed_after_a_look_at_another_list` | another list, new session | Resume goes by the rows ticked now, not by those that wait | `ui/tab_send.py:678` | All eight got an email, two of them for the second time |
+| own 2 | `test_client_left_by_a_cancelled_retry_stays_on_offer` | — | A cancelled run closed like one that has reached its end | `ui/tab_send.py:730` | `The click has started no run`: the app says `Resume Failed` |
+| own 2 | `test_client_left_by_a_cancelled_retry_stays_on_offer` | — | Resume not shown after a Cancel | `ui/tab_send.py:748` | Neither button is on offer |
+| own 3 | `test_today_g75_look_in_preview_mode_forgets_the_failed_clients` | — | A Preview run opens no record | `ui/tab_send.py:609` | The record still names rows 1 and 4 as failed |
+| own 3 | `test_today_g75_look_in_preview_mode_forgets_the_failed_clients` | — | Retry stays on offer after every later run | `ui/tab_send.py:768` | `↻ Retry 2 Failed` is on offer |
+| own 4 | `test_test_email_leaves_a_stopped_run_alone` | — | The test email opens a record of its own | `ui/tab_send.py:567` | The record holds row 0 alone |
+| own 4 | `test_test_email_leaves_a_stopped_run_alone` | — | The test email takes Resume away | `ui/tab_send.py:567` | No button is on offer |

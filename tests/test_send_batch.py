@@ -28,19 +28,25 @@ def test_cancel_lands_within_a_sleep_slice_not_the_full_interval(sender, monkeyp
     monkeypatch.setattr(sender, "send_email", lambda e, d=False: (True, "sent"))
 
     cancelled = {"flag": False}
+    slices = []
 
-    def progress(current, total, email, success, message):
-        cancelled["flag"] = True  # cancel right after the first email
+    def sleep(seconds):
+        slices.append(seconds)
+        if len(slices) == 3:
+            cancelled["flag"] = True  # cancel once the pause after the first email has begun
 
+    monkeypatch.setattr(time, "sleep", sleep)
     started = time.monotonic()
     results = sender.send_emails_batch(
         _emails(5),
         interval=30,  # the old code slept this long in one chunk
-        progress_callback=progress,
         cancel_check=lambda: cancelled["flag"],
     )
     elapsed = time.monotonic() - started
 
+    assert max(slices) <= 0.1, "one slice of the pause is longer than a cancel may take"
+    assert len(slices) == 3, "the pause went on after the cancel"
+    assert sum(slices) == pytest.approx(0.3)  # and not the 30 seconds of the whole pause
     assert results["sent"] == 1
     assert results["cancelled"] is True
     assert elapsed < 2, f"cancel took {elapsed:.1f}s — sleep is not sliced"

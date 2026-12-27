@@ -2455,3 +2455,166 @@ light in this part; whatever the trials met has its number already. **Disputes:*
 **Size:** 54 checks, 140 with their variants (17 with 47 from the plan); with part A and the 82 existing tests 323
 passed, in about 75 seconds. On one slow, busy processor the checks of the helpers need about three times as long and
 are green.
+
+### 16.9 Part B: the send flow (28-12-2026, throwaway copies, this PC)
+
+This is Section 10.4, `tests/test_safety_net_send_flow.py` (T6), and of Section 10.13 "Cancel during the pause", in
+`tests/test_send_batch.py`. No helper and no other shared file was changed.
+
+**Rulings:** where the checks depart from this plan, correct it or decide what it left open
+
+| Place | Ruling | Why |
+|---|---|---|
+| 10.4, `test_buttons_in_every_state` ("every cell of that row of the table") | A button that is not shown is compared as `hidden` and nothing more: neither its caption nor whether it could be clicked | Nobody sees either. 1.1 lets Resume and Retry be clicked only when Start can: a hidden button that is greyed out as well would turn the row red, although nothing on the screen has changed |
+| 10.4, the full run and the three standard starts ("the progress file") | Compared key by key, as [Data] 5.5 says; a key more or less turns them red. Of a time it is looked at whether it lies between the click and now, and in the order in which the app writes them: number of the session (whole seconds only), beginning, last change, end | The times differ in every run |
+| 10.4, `test_letter_changed_after_start[before resume, before retry]` ("no box and no new progress line says that the email has changed") | Every line that comes after the change must begin like one of the six kinds the app writes there today, so any other line turns the check red, whatever its words. The boxes are searched for words of a change (`changed`, `differs`, `another`, `no longer` and the like) | After Resume and Retry the boxes cannot be compared one by one: 1.1 brings a question there (10.1, "No question") |
+| 10.4, `test_refused_mailbox_…`, `test_no_mailbox_found` ("the only trace is one line in the log") | All warnings and errors in the app's log are compared, not only the line that is looked for | Otherwise a second trace would go unnoticed |
+| 10.4, `test_new_outlook_is_found_out[no entry]` ("is not there") | The place in the registry is there, only the entry `UseNewOutlook` is not | So the check also sees that the app has asked for it. A missing place ends in the same line of the app |
+| 10.4, `test_cancel_during_the_last_email_counts_as_complete` ("two clients") | Office ready, with only rows 0 and 1 ticked | No list of its own is needed for it |
+| 10.13, `test_cancel_lands_within_a_sleep_slice_not_the_full_interval` | The function for the progress goes away altogether, because it did nothing but set the flag. The three new assertions stand in front of the three old ones | With the pause in one piece the run also sends three emails; the reader should hear about the pause first |
+| P13, for a check of which only some variants are a pin | Its description begins with the names of these variants, and then with the approved words | So that nobody takes the other variants for faults |
+
+**Technical choices made while the checks were written**
+
+- Twelve checks stand there beside the 35 of 10.4. Ten hold sound behaviour that no row of 10.4 and 10.5 holds, and that
+  every later version must keep:
+  - only ticked clients get an email, in the order of the list, also when the run is cancelled and resumed;
+  - the Pre-Send Summary and its red line follow the ticks, and View List names 50 clients and counts the rest;
+  - Resume and Retry are hidden while a run goes on, and a finished run is not offered again: not at its end, not at the
+    next visit, not after a restart;
+  - what the tab shows while a run is going: whose email goes out now, how many have gone, the time that is left, the bar;
+  - Copy Log, which the staff note leans on, takes the whole list, and Clear leaves the run alone;
+  - Resume and Retry send from the mailbox that stands in the box at their click, and Refresh offers a mailbox that
+    Outlook has got since;
+  - every thread that talks to Outlook has called `CoInitialize()` itself. The real Outlook answers no other, and the app
+    once failed like that (its commit a56ea66); the pretend one does not mind.
+
+  Two pin faults that came to light on the way (G205, G206: see the disputes).
+- A few rows look at a little more than they name: that a pause also follows a refused email (`…_with_errors`), all three
+  lines of the summary when nobody is ticked, and every line of the list after an error that belongs to no email.
+- What a person sees of a button is written as one text: its caption, with `greyed out: ` in front when nobody can click
+  it, or only `hidden`. So one table holds the 13 moments of [Send] 3, and a red check shows the difference in plain words.
+- `core/outlook_sender.py` is loaded once more under another name for `test_new_outlook_is_found_out`, without entering it
+  in `sys.modules`: nothing of it is left for the next test, and the stand-in of F5 stays in its place.
+- Where a row speaks of a box, its kind (information, warning, critical, question) is compared as well as its title and text.
+
+**Assumptions** (each stands in the code as well)
+
+- Nobody sets the PC's clock back while one of the four checks runs that look at the times in the progress file.
+- The clock of Python 3.13 and later counts parts of a millisecond. `test_progress_is_shown_while_a_run_is_going` wants
+  the time that is left behind `Sending: 3/8`; the app leaves it out when no time at all has passed.
+- The checks run on Windows. Elsewhere `detect_new_outlook()` answers no before it asks anybody.
+
+**Limits**
+
+- The pretend Outlook answers every thread, also one that has not called `CoInitialize()`. Only
+  `test_every_thread_prepares_itself_for_outlook` looks at that, for the start of the app, Refresh, the test email and a
+  run. If 1.1 to 1.3 bring a further worker that talks to Outlook, it needs a step of its own there.
+- `test_closing_during_a_run[yes]` shows that nobody stops the run and nobody waits for it. In the real app the program ends
+  at that moment, with the run still going; what becomes of the email in hand no check can show.
+- Whether the real Outlook of an office PC ever has a mailbox without an address (G205) is not known. Microsoft's description
+  allows for it; here only the pretend Outlook has one.
+- A box that says in quite other words that the email has changed would go unnoticed in
+  `test_letter_changed_after_start` (ruling above).
+
+**What no check of these two files would notice.** A small program made 476 changes, one after the other, in the four files
+of the app that send, note and show a run (one step left out, a condition turned round, a number one higher), and ran for
+each the forty quickest checks that pass through the line. 379 were noticed, and 5 cannot be made that way. The other 92
+were looked at one by one. For 20 of them there is a check now, or one of the slower checks notices them. These are left:
+
+- Held by other files of the safety net: which email goes to the own mailbox as a test, from where, with which subject, and
+  the text of its question (10.7, `test_c14_…`); the new record that a Retry begins, the lines of Resume and Retry that are
+  wiped at once, and that no Retry comes back after a Resume (10.5); CC, BCC and pictures in the letter (10.6); the mailbox
+  that is saved with the session (10.10).
+- Seen on the screen, but held nowhere: the colour of a line in the progress list; that the newest line is scrolled into
+  view; that a new line comes at the end when a person has clicked further up; that Clear also takes the bar away, until the
+  next email; the bar of a run with a single client before its email has gone; a percentage that is wrong by less than one.
+- Without effect in version 1.8.0, because a second layer does the same: the start-up worker calls `CoInitialize()`, and
+  `initialize()` does so again; Start is switched off once more after a refusal; the progress file is read again when the
+  copy in memory is missing; the folder it lies in is made in several places; View List, which can only be clicked when
+  somebody goes without a file, looks once more whether there is anybody to name.
+- Without effect, because nobody asks for the value: the signals `send_started` and `send_completed`; the answers of
+  `select_account()`, `refresh_accounts()`, `start_session()` and `complete_session()`; the default values for keys that
+  are always there; whether a run still counts as active once it has ended; how far the lines of the progress file are
+  indented.
+
+The program left alone what only lays out the window, `detect_new_outlook()`, and the loop of the app's own pause, which a
+change could make endless; for the last two the checks of 10.4 have breaks of their own.
+
+**Shown able to fail:** `Phase 0.1 shown able to fail.md`, part B, the send flow: 127 breaks with 172 results. **New
+faults of the app:** two, G205 (MEDIUM) and G206 (LOW), each with its pin. **Disputes:** none. **Size:** 47 checks, 80 with
+their variants (35 with 66 from the plan), 27 of them marked as today's behaviour; with everything that stood there before
+406 passed. Both files together take about 21 seconds, and on one processor beside two computing programs 60 to 100.
+
+### 16.10 Part B: the first repair's own faults (28-12-2026, throwaway copies, this PC)
+
+This is Section 10.5: `tests/test_safety_net_record_of_a_run.py`. All 48 rows are written, 77 variants, and each was green
+on version 1.8.0 at the first run, exactly as its row says. Four checks more (5 variants) stand beside them. No helper had
+to be changed, and no spike belongs to this step.
+
+**Rulings:** where these checks depart from the plan, correct it or decide what it left open
+
+| Place | Ruling | Why |
+|---|---|---|
+| 10.5, `test_today_g76_…[blank addresses]` | It carries a second marker: G6, Change 7 | That run stops only because blank addresses count as failures, which is G6 (`test_three_blank_addresses_stop_the_run` in 10.4 has the same marker). By P13 a check that meets a known fault in passing carries its marker: a repair of G6 that came before 1.2 would turn this variant red, and its work list would not name it |
+| 10.5, the rows with a Refresh (G1 rows moved, G1 places changed, G74 gone from the list, the corrected address) | After each Refresh the check clicks Select All itself, as `test_c9_…` in 10.7 does | Today Refresh ticks everyone (G19). Once Change 2 keeps the ticks by address, the new client, the two who come back and the one with a corrected address would come unticked, and checks that are about something else would turn red |
+| 10.5, G143 and G75 after a restart: "no progress line speaks of the lost run", "nothing on the screen says that two clients failed" | Nothing but the line `✓ Outlook connected` may stand in the progress list, and whether that one does is not compared | From 1.1 on a list that arrives empties the progress list; at a restart it would be chance whether that comes before the connection or after it. Both checks close only in 1.2 |
+| 10.5, G71: "no box and no progress line speaks of the save" | Every line the list ever held, also a wiped one, the status line at the end of the run and every box are looked at for the letters `sav`, whatever the words | Nobody knows yet how 1.3 will say it. The lines themselves cannot be compared: after a Cancel one of them says `Completed` (G116), and that ends with 1.2 |
+| 10.5, G74: "nothing says that 6 and 7 are left" | Neither Gopal nor Harsha stands in the list as it is at the end, nor in a box, and the status line is `Complete: 4 sent, 0 failed`. The line `Resuming with 6 remaining` does not count | It is written and wiped in the same moment (G116), so nobody can see it |
+| 10.5, every click that has to start a run, and every one that has to be refused | The check looks straight after the click whether a run has begun. If not, it fails there and names the boxes that came; and the other way round | `wait_run_end()` would look at the run of before and only say that no box came. Most of the later repairs refuse or ask, so this is what a red check will mostly have to say |
+| 10.5, G2 and G146: "no question" | Asked straight after the click, before the window works again | So the box at the end of the run cannot be taken for a question, however fast the PC is |
+| 10.5, "with its letter, its notice and their own file" | Every email is compared as a whole, in every row: To, subject, letter (as a reader sees it) and the names of its files in their order; and the emails in the order in which the app made them | A name or a number alone can hide a wrong handover (point 2-14 of 16.3) |
+
+**Four checks the plan does not name.** Three of them hold what is right today and is easily lost in 1.1 or 1.2; they
+have no marker. The fourth writes down a fault.
+
+- `test_waiting_clients_can_be_resumed_after_a_look_at_another_list[another list, new session]` (C5): the counterpart for
+  Resume of the plan's own check of Retry. A run is cancelled, another campaign, or File › New Session, comes in between,
+  the list comes back: Resume is on offer and reaches the six who wait. 1.1 clears the leftovers of the Send tab.
+- `test_client_left_by_a_cancelled_retry_stays_on_offer` (C3, C5): Retry is cancelled after the first of two clients; the
+  other one is still on offer and gets the email once. The check clicks whichever of the two buttons is there: today it
+  is Resume, and from 1.2 on, when Retry goes on with the record of the run, it will be Retry (BH2).
+- `test_test_email_leaves_a_stopped_run_alone` (C14): stop, a test email, Resume. The test email is no part of the run and
+  opens no record; from 1.1 on it puts the emails together afresh, in the same place in the code.
+- `test_today_g75_look_in_preview_mode_forgets_the_failed_clients`: after a run with two failures somebody looks at the
+  emails in Preview mode. From then on the record says that all eight were sent, and Retry is gone. **Two pins:** G3, 1.1 (the
+  record) and G75, 1.2 (the button). It is the counterpart for the failed clients of what `test_today_g145_…[preview
+  mode]` says of those who wait. For the plan of 1.1: once a Preview run opens no record, the two clients are still
+  noted, but the button does not come back by itself (seen in the rough 1.1 below).
+
+**Tried against rough versions of the later repairs.** A rough 1.1 and, on top of it, a rough 1.2 were written for this
+alone, each in a throwaway copy, with the driver changed as 8.6 foresees (Resume and Retry ask; a run is saved in another
+file). They are not kept.
+
+| Version | Turned red | Stayed green |
+|---|---|---|
+| rough 1.1 | the 36 variants whose marker names 1.1, and `test_failed_clients_can_be_retried_after_a_look_at_another_list`, as its row says | the other 45 |
+| rough 1.2 on top of it | of the 46 whose marker does not name 1.1, 33: the 30 that name 1.2 but for one, and the four of G71 with the note `1.2 may cure it first` | 13: the three of G71 that only 1.3 closes, the nine without a marker, and `test_today_g75_failed_clients_forgotten_when_another_run_starts`, which Section 15 foresees |
+
+**Technical choices**
+
+- The clients of 9.1 and 9.2 are typed once more at the top of the file, as named rows (`BHARAT`, `ESHAN`), because in many
+  rows the clients move while the row numbers stay.
+- Texts of the app that several checks compare stand once, at the top of the file. None was added to `constants.py`: no
+  helper needs them.
+- The approved words of P13 stand on a line of their own in every description, so that a search for them finds the gap.
+
+**Assumption** (it stands in the code as well)
+
+- Whatever the app will say about a save that fails holds "save", "saved" or "saving" (`said_about_saving()`).
+
+**Limits**
+
+- A word about the save that uses other letters ("Your progress was not noted") would go unseen by the three checks of G71
+  that look for one; in 1.3 they turn red all the same, because the run stops.
+- Where a row says that nothing on the screen speaks of something (G71, G74, G75, G143), the check looks at the progress
+  list, the status line as it stands once the run has ended or the tab is open again, the two buttons and the boxes. A
+  word that stands in the status line only during the run would go unseen, and so would one in a new place of the window
+  or in the line at its bottom (from 1.1 on that line may well say `Session saved`, so it is left out).
+- The progress file of G143 is cut after 40 characters, as its row says. An empty one was not tried: the app treats every
+  file it cannot read alike (`data/checkpoint.py:177`).
+
+**Shown able to fail:** `Phase 0.1 shown able to fail.md`: 92 changes, looked at through 151 results: 135 red, and 16 green
+because they had to be. **New faults of the app:** none came to light. **Disputes:** none.
+**Size:** 52 checks, 82 with their variants (48 with 77 from the plan), in about 35 seconds; on one processor beside two
+programs that only compute, a minute and a half.

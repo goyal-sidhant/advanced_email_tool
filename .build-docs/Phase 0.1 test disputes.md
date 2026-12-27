@@ -32,3 +32,69 @@ as the plan's Section 10.3 says, and carry the marker `pins_today`:
 `test_restart_and_kill_differ` (G10, 1.1, question 4).
 
 **Where the sheets differ from what happens:** nothing came up beyond the table of part A.
+
+---
+
+## Part B: the send flow (28-12-2026)
+
+**Disputes: none.** Every check of `tests/test_safety_net_send_flow.py`, and the corrected "Cancel during the pause", was
+green on version 1.8.0 as the plan's rows describe it. The rows that write down a known fault carry the marker
+`pins_today` with the gap and the word of the plan's table; what was decided on the way stands in the plan, Section 16.
+
+**Two faults that nobody had written down** came to light while the checks were written (the third kind of the plan's
+Section 13). Each has a check with a marker.
+
+#### G205 — A mailbox for which Outlook gives no address can be chosen in "Send from", but is passed over without a word
+
+- **What happens:** The app takes a chosen mailbox over by its address only. For a mailbox without one, "Send from" shows an
+  entry such as ` (Local)` that can be chosen like any other; but every email goes from the mailbox used before, or from the
+  first one if none was used yet. So does the test email, whose question names that other address. No box, no line of the
+  progress list and no line of the log says so, and the record of the run names no mailbox.
+- **When:** 1. Outlook has two mailboxes, and gives no address for the second. 2. Choose it in "Send from". 3. Start Sending.
+- **How serious, how often:** MEDIUM · rarely · a defect. (The harm is that of G7, G104 and G200: emails leave from another
+  mailbox, and nobody notices.)
+- **How it was confirmed:** With the pretend Outlook, by the check `test_mailbox_without_an_address_is_passed_over`. That
+  Outlook can give no address stands in Microsoft's own description: "If the account does not have an SMTP address,
+  SmtpAddress returns an empty string" (`Account.SmtpAddress`). Whether an office PC has such a mailbox is not known.
+- **Nearest known:** G7, G104 and G200 (the wrong mailbox by another way). Contract C24 forbids the result, but Change 8 does
+  not name this way into it. The marker therefore says Change 8, as with G104 and G200.
+- **The repair (an idea):** Take the mailbox over by its place in the box, look afterwards whether it is the chosen one, and
+  do not start when it is not; or leave such a mailbox out of the box.
+- **Where in the code:** ui/tab_send.py:425-430 (the entry), 603-605 (Start), 527-529, 691-693 and 787-789 (test email, Resume,
+  Retry); core/outlook_sender.py:170-175
+
+#### G206 — A run can be started while a test email is still going out; when that one ends, the status line says "Ready" in the middle of the run
+
+- **What happens:** While a test email is on its way only its own button is switched off. Start Sending can be clicked, and so
+  can Resume Previous and Retry Failed: two workers then hand emails to Outlook at the same time. When the test email has
+  gone, the status line says `Ready: 8 emails to send`, although the run is going, until the next email goes out. The run
+  itself is not disturbed: each client gets one email.
+- **When:** 1. Send Test Email First, Yes, while Outlook is slow. 2. Start Sending, Yes, at once.
+- **How serious, how often:** LOW · rarely (Outlook must need longer for the test email than the next click takes) · a defect.
+- **How it was confirmed:** With the pretend Outlook, by the check `test_run_begun_during_a_test_email`.
+- **Nearest known:** G40, which is the same the other way round: a test email sent during a run. The repair that is proposed for
+  it (1.1, question 2: switch the test button off during a run) does not cure this half. The marker says `not decided`; if
+  question 2 is asked about both halves, it becomes `1.1`.
+- **The repair (an idea):** One thing at a time: no run begins while a test email is going out, and the end of a test email
+  leaves the status line of a run alone.
+- **Where in the code:** ui/tab_send.py:562 (only the test button is switched off), 573 (the status line), 582-651 (Start asks
+  nobody whether a test email is going out)
+
+**Where the sheets differ from what happens:** nothing came up beyond the table of part A.
+
+---
+
+## Part B: the first repair's own faults (28-12-2026)
+
+**Disputes: none.** Every check of `tests/test_safety_net_record_of_a_run.py` is green on version 1.8.0, and the 48 of the
+plan's Section 10.5 were so at their first run, as their rows say. So nothing was red that had to be ruled.
+
+**New faults of the app:** none. Every behaviour these checks met has its number already.
+
+**Where the plan differs from what happens** (a fault of the plan, not a dispute):
+
+| Place | It says | What happens |
+|---|---|---|
+| 10.5, `test_today_g71_failed_saves_to_the_end_offer_the_run_again`, its break | "`:167` alone leaves this check green: `:157` catches the error again" | That holds for the row above it, not for this one. The last of its seven saves is that of the end of the run, which the window makes itself (`ui/tab_send.py:733`, `data/checkpoint.py:201`), and nobody catches its error: with `:167` alone the check is red, because the error reaches only the fence (F8). The break the row asks for, `:158` and `:167` together, is red for the right reason |
+
+**Where the sheets differ from what happens:** nothing came up.
