@@ -1040,4 +1040,6 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
 - **Decided/Built:** Part A finished as said under Message 6: its last repairs settled and looked at once
   more, the files brought into the second working copy, the whole suite run there (183 passed), the records
   brought up to date. Nothing new had to be decided.
+- **GitHub:** `adopt-toolkit` was pushed on 27-12-2026 at 17:36, up to commit 1e93f67 (not by Claude).
+- **Scratch work:** of `C:\Apps-dev\_claude-scratch` only what part B needs is kept (plan, 16.6).
 - **Open:** as under Message 6.

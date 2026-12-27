@@ -2213,6 +2213,14 @@ The cures named here are proposals. The checkers tried them in copies of their o
 fence passed, the rough later tests as without them). All eight together: not tried. The cure of 85 builds on that of 88.
 The coder has made points 85, 86 and 87 happen as well; those numbers stand in brackets.
 
+**What helps with it** lies in `C:\Apps-dev\_claude-scratch` on this PC, outside git, until part B is closed: the
+reports of the two checkers (`findings\H1.md`, `H2.md`), their cases and cures (`h1_work`, `h2_work`), the 49 rough
+later tests (`g2_work\cases\mylater`), the files of 16.5 as they would be taken over (`proposal`), and in `pa_work`
+the test writer's own tools: `run_breaks.py breaks_part_a.py` plants the breaks of part A once more, in copies of the
+folder `part_a` beside it, and `write_evidence.py` writes `Phase 0.1 shown able to fail.md` from the results. Every
+change in the files of part A moves the line numbers in that file. Test programs are started there through
+`gentle.py`, which lets no more than five work at the same time (RESUME_CONTEXT, lesson 21).
+
 | Point | Where | What was seen | The cure that was tried |
 |---|---|---|---|
 | 85 | `workers_left_at_work()` in `conftest.py`; ruling 16, "Now each of them is" | A test that does not wait for the end of its run is green when nothing comes of that end, and the fence waits for up to 5 seconds without a word: with the tab as a local variable, which goes with the body, 16 of 16 times (3 of 3); with the app's boxes replaced by nothing, as in the fixture `tab` of `tests/test_send_ux.py`, 8 of 8 (3 of 3). What the test itself claims is still true, and no other test is harmed; only the mistake is not told. The version before was mostly red there, nearly always at a harmless test. With the genuine boxes, with the fixture `outlook` or with the whole window it is always told | A worker that needs more than half a second longer than its test is a finding too, also when it has ended meanwhile. No false alarm in the 82, in 14 right tests (also on a busy processor), in the rough later ones, or in the fence's own |

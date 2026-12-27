@@ -133,7 +133,8 @@
      with a clean slate, on Opus 5.6 (state the model). The message that starts it names the step and
      the files to read (CLAUDE.md, the plan, the Brief, the fact sheets the plan cites, the files of
      part A) and retells nothing, also not the trials of the plan (P27). It works in a throwaway copy
-     with Outlook blocked (lesson 14) and shows each check able to fail (Section 11).
+     with Outlook blocked (lesson 14) and shows each check able to fail (Section 11). Reports, cases and
+     tools for it lie in `C:\Apps-dev\_claude-scratch` until part B is closed (plan, 16.6).
    - Then: independent checkers look at it (in part A they found what the writer could not see); the
      test writer settles their points; the suite run by the coder; commit; the project folder moved
      forward; the status lines; a plain-English report; STOP. Parts C to E follow, each at its own "next".
