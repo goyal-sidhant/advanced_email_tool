@@ -55,6 +55,7 @@ CHANGE LOG:
 |            |         | test red                                                 |
 | 27-12-2026 | Changed | What two more found (points 74, 77 and 83): the workers  |
 |            |         | are noted; two descriptions                              |
+| 27-12-2026 | Changed | Only a description, that of the noted workers (point 90) |
 """
 
 # Group 1: Python standard library
@@ -709,12 +710,14 @@ def note_every_worker() -> dict[int, weakref.ref]:
     EDGE CASES HANDLED:
         - start() is joined to a signal, which hands it a word of its own → whoever asks gets Qt's own method, so it
           does what it does in the app. With a function of Python in its place the worker never began (tried)
-        - Somebody lets go of a worker that is still at work → the note does not keep it alive: Qt ends the
-          program then, as it would end the app
+        - Somebody lets go of a worker that has not begun its work yet → the note does not keep it alive: Qt ends
+          the program then, as it would end the app. Once its work has begun, Python itself keeps it (both tried)
         - A test undoes its patches → the noting goes on: it is a plain assignment
 
     ASSUMPTIONS:
-        - A worker is started by its own start(), as everywhere in the app; `QThread.start(worker)` is not noted.
+        - A worker is started by its own start(), as everywhere in the app. Not noted: `QThread.start(worker)`, also
+          when a test calls it in a function of its own that counts the starts; and a worker that was joined to a
+          signal in one test and is started by that signal in a later one.
 
     RETURNS:
         dict[int, weakref.ref]: one weak reference for each, in order; tests/conftest.py empties it before each test.

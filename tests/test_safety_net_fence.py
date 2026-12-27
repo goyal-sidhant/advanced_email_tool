@@ -10,7 +10,7 @@ CONTAINS:
 - the checks, in the order of Section 10.2; those the plan does not name stand beside them or at the end
 
 DEPENDS ON:
-- tests/conftest.py, tests/support/ → what is proved here
+- tests/conftest.py, tests/support/ and the file conftest.py at the top → what is proved here
 - the app itself → each module is loaded inside a test, never at the top of this file
 
 USED BY:
@@ -33,6 +33,9 @@ CHANGE LOG:
 |            |         | checks see more                   |
 | 27-12-2026 | Changed | What two more found: two more     |
 |            |         | checks, and three that see more   |
+| 27-12-2026 | Changed | The beginning of part B (16.5 and |
+|            |         | 16.6): three more checks, and two |
+|            |         | that see more                     |
 """
 
 # Group 1: Python standard library
@@ -796,7 +799,7 @@ import threading
 import time
 
 import pytest
-from PyQt5.QtCore import QThread, pyqtSignal
+from PyQt5.QtCore import QThread, QTimer, pyqtSignal
 from PyQt5.QtWidgets import QMessageBox, QWidget
 
 from support import constants
@@ -837,35 +840,41 @@ def test_late_box(opens_a_box_when_it_ends):
     pass
 
 
+def open_a_box_and_raise():
+    QMessageBox.question(None, "Gone with its patch?", "Nobody is there")
+    raise KeyError("a part that has gone before it")
+
+
 def test_window_goes_with_a_patch(qapp, monkeypatch):
     window = QWidget()
-    window.destroyed.connect(lambda: {}["a part that has gone before it"])
+    window.destroyed.connect(open_a_box_and_raise)
     monkeypatch.setattr(constants, "MADE_UP", lambda: window, raising=False)  # nothing else holds it
 
 
 class Worker(QThread):
-    """At work until somebody lets it go, and then a moment longer."""
+    """At work until somebody lets it go, and then a while longer; its end may open a box."""
 
     is_wanted = pyqtSignal(str)
     has_ended = pyqtSignal()
 
-    def __init__(self):
+    def __init__(self, box=None):
         super().__init__()
         WORKERS.append(self)
         self.is_let_go = threading.Event()
+        if box:
+            self.has_ended.connect(lambda: QMessageBox.question(None, box, "Opened when the worker has ended"))
         self.is_wanted.connect(self.start)  # a signal hands on a word that start() does not know
         self.is_wanted.emit("now")
 
     def run(self):
         self.is_let_go.wait(constants.HOLD_SECONDS)
-        time.sleep(0.3)
+        time.sleep(0.1)
         self.has_ended.emit()
 
 
 @pytest.fixture
 def worker_that_is_let_go(qapp):
-    worker = Worker()
-    worker.has_ended.connect(lambda: QMessageBox.question(None, "Who waited?", "Opened when the worker has ended"))
+    worker = Worker("Who waited?")
     yield
     worker.is_let_go.set()
 
@@ -874,7 +883,63 @@ def test_does_not_wait_for_its_worker(worker_that_is_let_go):
     pass
 
 
-def test_leaves_a_worker_at_work(qapp, monkeypatch):
+@pytest.fixture
+def leaves_two_workers_and_fails(qapp):
+    older, newer = Worker("Who waited for the older?"), Worker("Who waited for the newer?")
+    newer.has_ended.connect(older.is_let_go.set)
+    newer.is_let_go.set()
+    raise RuntimeError("made-up error in the set-up")
+
+
+def test_set_up_leaves_two_workers_and_fails(leaves_two_workers_and_fails):
+    pass
+
+
+def test_end_of_a_worker_starts_the_next(qapp):
+    first = Worker()
+    first.has_ended.connect(lambda: Worker("Who waited for the next?").is_let_go.set())
+    first.is_let_go.set()
+
+
+def test_announced_box_comes_with_its_worker(qapp, dialogs):
+    dialogs.answer("Not yet?", "yes")
+    Worker("Not yet?").is_let_go.set()
+
+
+def test_worker_asks_for_the_pretend_outlook(qapp, gate):
+    from core.outlook_sender import OutlookSender
+
+    gate.use(object())
+    worker = Worker()
+    worker.has_ended.connect(lambda: OutlookSender().initialize())
+    worker.is_let_go.set()
+
+
+def test_says_itself_what_is_running(qapp, monkeypatch):
+    Worker().is_let_go.set()
+    monkeypatch.setattr(QThread, "isRunning", lambda _worker: True)
+    assert WORKERS[-1].wait(constants.WAIT_SECONDS * 1000)
+
+
+@pytest.fixture
+def without_a_moment(monkeypatch):
+    monkeypatch.setattr(constants, "MOMENT_SECONDS", 0)  # no worker may need longer than its test, not even a little
+
+
+def let_go_by_the_window(worker):
+    QTimer.singleShot(200, worker.is_let_go.set)  # so only while the window works, when the fence waits already
+
+
+def test_worker_works_on(qapp, without_a_moment):
+    let_go_by_the_window(Worker())
+
+
+def test_worker_works_on_after_a_failure(qapp, without_a_moment):
+    let_go_by_the_window(Worker("Who waited after the failure?"))
+    assert False, "the failure of the body itself"
+
+
+def test_leaves_a_worker_at_work(qapp, without_a_moment, monkeypatch):
     monkeypatch.setattr(constants, "WAIT_SECONDS", 0.2)  # so long the fence waits for it
     Worker()
 
@@ -886,6 +951,47 @@ def test_beside_that_worker(monkeypatch):
 def test_lets_that_worker_go():
     WORKERS[-1].is_let_go.set()
     assert WORKERS[-1].wait(constants.WAIT_SECONDS * 1000)
+'''
+
+# The person stops this run in its second test, while a worker of that test is at work. The worker needs less time than
+# the fence would give it, and far more than the run needs to end
+STOPPED = '''
+import time
+from pathlib import Path
+
+import pytest
+from PyQt5.QtCore import QThread
+from PyQt5.QtWidgets import QMessageBox
+
+from support.fence import at_end_of_test
+
+WORKERS = []
+
+
+def leave_a_trace(name):
+    Path(__file__).with_suffix(f".{name}").write_text(name)
+
+
+class Worker(QThread):
+    def run(self):
+        time.sleep(4)
+        leave_a_trace("waited_for")
+
+
+def test_red_before():
+    assert False, "what is told of the test before"
+
+
+def test_stopped(qapp):
+    at_end_of_test(lambda: leave_a_trace("ended"))
+    WORKERS.append(Worker())
+    WORKERS[0].start()
+    QMessageBox.question(None, "Left open?", "A finding of the fence")
+    pytest.exit("this goes the same way as a Ctrl+C")
+
+
+def test_never_runs():
+    pass
 '''
 
 # All three tests are harmless; the fixture they share is not: it does the same three things wrong before the first and
@@ -1019,6 +1125,25 @@ def test_run_refuses_to_start_beside_a_data_folder(tmp_path):
         assert lines_of(run) == [f"ERROR: {refusal}"]
         assert fingerprint(data_folder) == before
         assert list(copy.temp_folder.iterdir()) == []
+
+
+def test_run_outside_the_folder_tests_is_refused(tmp_path):
+    """The file conftest.py at the top: a quick try beside the code never runs, because it would have no fence."""
+    copy = SmallCopy.make(tmp_path, {"test_inner.py": LEAVES_A_TRACE_WHEN_LOADED})
+    quick_try = copy.folder / "test_try.py"
+    quick_try.write_text(LEAVES_A_TRACE_WHEN_LOADED, encoding="utf-8")
+
+    for asked_for, outside in (
+        (["test_try.py"], quick_try),
+        (["tests/test_inner.py", "test_try.py::test_inner"], quick_try),
+        (["."], copy.folder),
+    ):
+        run = copy.run(*asked_for)
+
+        assert run.exit_code == constants.EXIT_REFUSED
+        assert run.new_files == [], "a test file was loaded"
+        [line] = lines_of(run)
+        assert line.startswith(f"ERROR: Not started: {outside} does not lie in {copy.folder / 'tests'}.")
 
 
 # =============================================================================
@@ -1580,6 +1705,15 @@ def test_run_that_dies_is_red_and_says_where(way, reason, where, deadly_copy):
     assert happened_in in run.output.partition(reason)[2]
 
 
+def test_run_that_the_person_stops_still_tells_its_reports(tmp_path):
+    """F9: nobody waits then, and no finding stands in the way of the reports; what was handed in is still done."""
+    run = SmallCopy.make(tmp_path, {"test_inner.py": STOPPED}).run()
+
+    assert run.exit_code == constants.EXIT_STOPPED
+    assert "what is told of the test before" in shown_about(run, "test_red_before")
+    assert run.new_files == ["tests/test_inner.ended"]
+
+
 def test_file_that_makes_an_application_or_a_window_is_named(tmp_path):
     """F8, F11: a second application would end the run in a harmless test; a window would save where no test looks."""
     run = SmallCopy.make(tmp_path, FILES_THAT_MAKE_SOMETHING).run()
@@ -1926,6 +2060,7 @@ def test_the_very_end_of_a_test_is_watched_too(misbehaving_fixtures):
     assert outcomes["test_was_done_all_the_same"].message == ""
     assert "Too late?" in outcomes["test_late_box"].message
     # Set off only when the patches of the test are undone, after the last look of its own fence
+    assert "Gone with its patch?" in outcomes["test_window_goes_with_a_patch"].message
     assert "An error nobody caught: KeyError" in outcomes["test_window_goes_with_a_patch"].message
 
 
@@ -1937,8 +2072,31 @@ def test_worker_nobody_waited_for_counts_for_its_own_test(misbehaving_fixtures):
     # Straight after the body its fixture still held it; to wait for it there would have been in vain
     still_at_work = "it is still at work: Worker"
     assert still_at_work not in let_go
+    # Every one of them, also after a set-up that failed, and one that comes only with the end of another
+    left_by_a_set_up = outcomes["test_set_up_leaves_two_workers_and_fails"].message
+    assert "Nobody answered this box: question `Who waited for the older?`" in left_by_a_set_up
+    assert "Nobody answered this box: question `Who waited for the newer?`" in left_by_a_set_up
+    assert "Who waited for the next?" in outcomes["test_end_of_a_worker_starts_the_next"].message
+    # What a worker brings only now is as good as before: a box that was announced, the pretend Outlook it asks for
+    for name in ("test_announced_box_comes_with_its_worker", "test_worker_asks_for_the_pretend_outlook"):
+        assert outcomes[name].word == "passed", outcomes[name].message
+    # The wait is not endless
     assert still_at_work in outcomes["test_leaves_a_worker_at_work"].message
-    assert outcomes["test_beside_that_worker"].word == outcomes["test_lets_that_worker_go"].word == "passed"
+    # Neither another test's worker counts, nor a clock or an isRunning() that the test has put in place
+    for name in ("test_beside_that_worker", "test_says_itself_what_is_running", "test_lets_that_worker_go"):
+        assert outcomes[name].word == "passed", outcomes[name].message
+
+
+def test_worker_that_works_on_after_its_test_is_told(misbehaving_fixtures):
+    """F9: what the test has looked at was not the end of that work. Not told: a moment, and what follows a failure."""
+    outcomes = misbehaving_fixtures.outcomes
+    assert "it has worked on after its test: Worker" in outcomes["test_worker_works_on"].message
+    assert "Nobody has waited" not in outcomes["test_does_not_wait_for_its_worker"].message
+    # It is waited for after a failure as well, and what comes of it is told
+    after_a_failure = outcomes["test_worker_works_on_after_a_failure"].message
+    assert "the failure of the body itself" in after_a_failure
+    assert "Nobody answered this box: question `Who waited after the failure?`" in after_a_failure
+    assert "Nobody has waited" not in after_a_failure
 
 
 @pytest.mark.parametrize(

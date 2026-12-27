@@ -15,8 +15,8 @@
   03-11-2026. Also 82 passed on the author's own PC on 13-11-2026 (Windows 11, Python 3.14.10,
   PyQt5 5.15.11 off-screen), in a throwaway copy with Outlook blocked, and again on 26-12-2026. Not
   yet run on an office PC. They do not notice even grave faults
-  (`Phase 0.1 facts - Check of 26-12-2026.md`, Section 2.1). **Since 27-12-2026: 183 passed**, the 82
-  and 101 of the fence (sub-phase 0.1, part A), in about a minute. With the fence the suite may run in
+  (`Phase 0.1 facts - Check of 26-12-2026.md`, Section 2.1). **Since 28-12-2026: 186 passed**, the 82
+  and 104 of the fence (sub-phase 0.1, part A and the beginning of part B), in about a minute. With the fence the suite may run in
   the second working copy itself: `py -3.14 -B -m pytest` from its top.
 - **The Build Plan is approved** (`.build-docs/BUILD_PLAN.md`; the author's "Go ahead" on
   21-11-2026, Decided 43) **and sub-phase 0.1 is at step .2**: its plan,
@@ -124,10 +124,10 @@
    `C:\Apps-dev\advanced_email_tool` (a git worktree of this repository, branch `record-of-a-run`:
    P1). After every commit there, the project folder inside OneDrive is moved forward to the same
    commit with `git merge --ff-only record-of-a-run` (P2). In this order:
-   - **The file of 16.5** (the author's yes: 27-12-2026, Decided 51): the test writer adds it at the start
-     of part B, as Section 16.5 of the plan says; the coder has named it in the plan and in the Build Plan.
-   - **Step .2, part B (the test writer):** first the 13 small points that the last look at part A has
-     left (plan, 16.6). Then the pretend Outlook, the made-up office, the driver of the window, T6, the
+   - **Done in the night of 27 to 28-12-2026:** the file of 16.5 (the author's yes: Decided 51), and the 13 small
+     points that the last look at part A had left (plan, 16.6). Nobody has looked at these changes yet: a fresh
+     checker does, together with the helpers of part B.
+   - **Step .2, part B (the test writer):** the pretend Outlook, the made-up office, the driver of the window, T6, the
      marked checks of the first repair (the 19, G145, G146), spike SP5, and "Cancel during the pause"
      corrected (plan, Sections 6.3, 8.4 to 8.7, 10.3 to 10.5, 10.13). A new sub-agent
      with a clean slate, on Opus 5.6 (state the model). The message that starts it names the step and
@@ -208,6 +208,8 @@
 - 27-12-2026 | 0.1.2 Tests first, part B | in progress | The author said yes to both, and asked Claude to go on
   without a stop between the steps for now (Decided 51 and 52). Two test writers are at work in throwaway copies
   in `C:\Apps-dev\_claude-scratch`; what runs and what comes next stands there in `night_log.md`.
+- 28-12-2026 | 0.1.2 Tests first, part B, its beginning | done | The file `conftest.py` at the top of the project
+  (16.5) and the 13 small points of 16.6, with three new checks; 186 tests pass; no app file changed.
 
 ## Hard-won lessons
 
@@ -281,10 +283,10 @@ From the git history (each was a real failure in use) and from the adoption audi
     `OPENBLAS_NUM_THREADS=1` (which `tests/conftest.py` sets). On 26-12-2026 a helper started sixty at
     once to imitate a busy PC: the memory ran out, two of the author's other programs closed, and the
     helper's run was lost. At most about six at a time, all helpers together.
-22. **Every quick try is written into `tests/`.** A test file beside the code, named on the command
-    line, runs without the fence: it uses the `.app_data` beside the code, and the real Outlook is within
-    its reach (plan of 0.1, 16.4, point 1, and 16.5). A plain script has no fence at all: run it only in a
-    copy with the two files of lesson 14.
+22. **Every quick try is written into `tests/`.** A test file beside the code has no fence: it would use the
+    `.app_data` beside the code, with the real Outlook within its reach. Since 28-12-2026 the file `conftest.py`
+    at the top refuses such a run (plan of 0.1, 16.4, point 1, and 16.5). A plain script has no fence at all:
+    run it only in a copy with the two files of lesson 14.
 23. **Let somebody else try to get past a protection, and look again after every repair.** The test writer
     had found and closed two holes in its own fence; five fresh checkers, each from another side, still
     found 45 points, three of them serious. After each round of repairs fresh eyes found something again (14

@@ -10,6 +10,7 @@ CONTAINS:
 - hooks of pytest:
     pytest_configure                  — F1 and F13: runs that are refused; F11: the time limit holds while the
                                         test files are loaded
+    pytest_keyboard_interrupt         — F9: the person has stopped the run, so nobody waits any more
     pytest_unconfigure                — F11: the time limit holds after the last test too
     pytest_exception_interact         — F11: ... and after a failure
     pytest_make_collect_report        — no test file makes a Qt application or a window while it is loaded
@@ -51,6 +52,10 @@ CHANGE LOG:
 |            | work counts for that test; a test file that  | found (16.4, points 74 to 84)           |
 |            | makes an application or a window is named;   |                                         |
 |            | Qt is heard until PyQt has cleared up        |                                         |
+| 27-12-2026 | A worker that works on after its test is     | Sub-phase 0.1, part B, its beginning:   |
+|            | told; a box that comes with its end is no    | the last small points (16.6, points 85  |
+|            | chance; a run that is stopped keeps its      | to 95)                                  |
+|            | reports; a box at the undoing is told        |                                         |
 """
 
 # Group 1: Python standard library
@@ -66,7 +71,7 @@ import unittest
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from time import monotonic, sleep  # the genuine ones: a test may put a clock of its own in place
+from time import sleep  # the genuine one: a test may put a pause of its own in place
 from typing import Any, NoReturn
 
 # Make the app importable from the tests directory
@@ -84,8 +89,9 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 # What is registered first is done last. Registered here, before PyQt is loaded, this comes after PyQt's own clean-up,
 # which throws the application away with all that hangs on it: somebody must still hear what goes wrong there, or a
-# green run ends without a word (tried). Then nobody may listen: Python takes itself apart
-atexit.register(lambda: qInstallMessageHandler(None))
+# green run ends without a word (tried). Then nobody may listen: Python takes itself apart. Without PyQt5 the name is
+# not there: an error of this line then stood behind the one that says what is missing (tried)
+atexit.register(lambda: "qInstallMessageHandler" in globals() and qInstallMessageHandler(None))
 
 # Group 2: Third-party libraries
 import pytest
@@ -119,6 +125,7 @@ class RunState:
     """What the fence must know about the run in the moments in which pytest itself does not speak."""
 
     is_going: bool = False  # from pytest_configure() to pytest_unconfigure()
+    is_stopped: bool = False  # by a Ctrl+C or pytest.exit(): only what has begun still comes to its end
     error_output: int = -1  # a copy of the error output, out of reach of pytest's own catching
 
 
@@ -158,6 +165,7 @@ fence.point_data_folder_at(BETWEEN_TESTS)  # F2
 GATE = fence.install_outlook_stand_ins()  # F4
 PROGRAMS = fence.install_program_guard()  # F6
 WORKERS = fence.note_every_worker()  # F9: the worker threads of Qt that were started since the test began
+IS_RUNNING = QThread.isRunning  # the genuine one: a test may put one of its own in its place
 RUN_GUARD = DialogGuard()  # F7: answers the boxes of a test that has undone its patches
 RUN_GUARD.install(PlainAssignment())
 # The one Qt application of the run, made before the app is loaded, as main.py does: what a module of the app makes
@@ -206,6 +214,27 @@ def pytest_configure(config: pytest.Config) -> None:
     RUN.is_going = True
     set_time_limit(config)
     qInstallMessageHandler(pass_on_what_qt_says)
+
+
+def pytest_keyboard_interrupt() -> None:
+    """
+    WHAT:
+        Notes that the person has stopped the run by a Ctrl+C, or a test by pytest.exit().
+
+    WHY ADDED:
+        The fixtures of the interrupted test end only when pytest is about to print its reports. The fence waited
+        there for a worker, and its finding took the reports of all red tests before it away (tried).
+
+    CALLED BY:
+        → pytest, before these fixtures end
+
+    EDGE CASES HANDLED:
+        - A test file could not be loaded → pytest calls this as well. No test has run then, so nothing hangs on it
+
+    RETURNS:
+        None
+    """
+    RUN.is_stopped = True
 
 
 def pytest_unconfigure(config: pytest.Config) -> None:
@@ -378,7 +407,7 @@ def pytest_make_collect_report(collector: pytest.Collector) -> Iterator[None]:
         tests, and a check of what it has saved was green for nothing (both tried).
 
     CALLED BY:
-        → pytest, around the loading of each test file, and of each folder and class
+        → pytest, around the loading of the folder tests, of each test file and of each class in one
 
     EDGE CASES HANDLED:
         - The file asks QApplication.instance() first, as most do → it finds the application of the run
@@ -386,6 +415,8 @@ def pytest_make_collect_report(collector: pytest.Collector) -> Iterator[None]:
           the application with it: that took the program down before anything was told (tried) → it is kept. The
           program may then still die at its very end, when everything has been said
         - Several files do it → each is named, and none for what an earlier one has made
+        - Not covered: the conftest.py of a subfolder does it → pytest loads that one without asking this hook. The
+          run then ends in its first, harmless test, and nobody hears of a window (tried). tests has no such file
 
     RETURNS:
         Iterator[None]: one turn, for the loading.
@@ -542,6 +573,7 @@ class OwnFence:
     noted_before: list[str]  # what was found before this test began
     errors: list[str]  # filled by fence.uncaught_errors_noted()
     is_judged: bool = False  # whether the records have been looked at after the body
+    has_failed: bool = False  # whether its body, or the set-up before it, has failed
 
 
 @pytest.fixture(autouse=True)
@@ -574,12 +606,14 @@ def fence_of_this_test(
           the run; and with `config` patched away the fence could not put the names back (both tried) → it is
           undone here, before these are put back
         - A window goes with the patch that held it → what its code does then is still heard and told: the
-          listener to Qt's words is back before the undoing, and the errors are looked at after it
+          listener to Qt's words is back before the undoing, and the records are looked at after it
         - A test has loaded `config` anew by a patch, and something of it lives on → the names of that module are
           moved as well, before the undoing takes it out of reach. It would save beside the code (tried)
         - pytest must have chosen its own temporary folder before Python's is moved (P25); otherwise every
           tmp_path would lie in the folder of the first test
         - The set-up of another fixture failed, so the body never ran → what was handed in is done here
+        - The person has stopped the run → what was handed in is done, but nobody waits, and nothing is told of
+          this test: a failure here took the reports of all red tests away (tried), and the run is not green anyway
         - Something was noted before this test began (in a fixture of a whole file, while a test file was
           loaded, or by a thread that has outlived its test) → it is not wiped but counts for this test,
           with words that say so: otherwise nobody would hear of it
@@ -625,7 +659,7 @@ def fence_of_this_test(
         own_fence = OwnFence(data_folder, guard, noted_before, errors)
         try:
             yield own_fence
-            findings = end_of_test(own_fence, has_failed=not own_fence.is_judged, is_over=True)
+            findings = end_of_test(own_fence, has_failed=not own_fence.is_judged, is_over=not RUN.is_stopped)
         finally:
             GATE.clear()
             qInstallMessageHandler(listener_to_qt)
@@ -638,8 +672,8 @@ def fence_of_this_test(
             fence.reset_app_logger()
             fence.point_data_folder_at(BETWEEN_TESTS)
             shutil.rmtree(own_folder, ignore_errors=True)
-    findings = "\n".join(filter(None, [findings, in_one_text(what_nobody_caught(errors))]))
-    if findings:
+    findings = "\n".join(filter(None, [findings, in_one_text(what_was_noted(guard) + what_nobody_caught(errors))]))
+    if findings and not RUN.is_stopped:
         pytest.fail(findings, pytrace=False)
 
 
@@ -753,36 +787,53 @@ def end_of_test(own_fence: OwnFence, has_failed: bool, is_over: bool = False) ->
 
     CALLS:
         → tests/support/fence.py → do_what_was_handed_in()
-        → self → workers_left_at_work(), let_the_window_work(), what_was_noted(), what_nobody_caught(),
-          last_line(), in_one_text(), end_this_run()
+        → self → workers_at_work(), workers_left_at_work(), let_the_window_work(), what_was_noted(),
+          what_nobody_caught(), last_line(), in_one_text(), end_this_run()
 
     EDGE CASES HANDLED:
         - A test that has undone its patches → its boxes went to the guard of the whole run, whose notes
           count for it
         - A call of detect_new_outlook() is noted only; it never fails a test (F5)
+        - A worker is still at work straight after the body → a box that was announced may come with its end. It is
+          judged at the very end alone: before, chance decided whether the test was red (tried)
+        - A worker needs more than a moment longer than its test → told, also when nothing comes of it: what the
+          test has looked at was not the end of that work. After a failure it only follows from that: left out
         - The test has made a second Qt application, as main.main() does → the run ends here and names it. Qt
           would crash in the next test, and the list of threads would name that one (tried)
+
+    ASSUMPTIONS:
+        - A worker whose work is done comes to its end within the looks of MOMENT_SECONDS, also on a busy PC: no right
+          test has needed more (tried on one processor, beside three programs that compute).
 
     PARAMETERS:
         own_fence (OwnFence): the fence of the test.
         has_failed (bool): whether the test has failed already, or its body never ran.
         is_over (bool): whether its own fixtures have ended too. Only then are its workers waited for: straight
-            after the body one may still stand where a fixture holds it, and lets it go at its end.
+            after the body one may still stand where a fixture holds it, and lets it go at its end. False as well
+            when the person has stopped the run.
 
     RETURNS:
         str: everything the fence has found, or "" when there is nothing.
     """
     failed_ends = fence.do_what_was_handed_in()
-    still_at_work = workers_left_at_work() if is_over else []
+    late = workers_left_at_work(constants.MOMENT_SECONDS) if is_over else []
+    still_at_work = workers_left_at_work(constants.WAIT_SECONDS) if late else []
+    # Asked before the window works: what a worker has said that has ended by now is handled there
+    may_come_yet = not is_over and not has_failed and workers_at_work() != []
     let_the_window_work()
     own_fence.is_judged = True
+    own_fence.has_failed |= has_failed
 
     findings = [constants.BEFORE_THIS_TEST + finding for finding in own_fence.noted_before]
     own_fence.noted_before.clear()
     findings += what_was_noted(own_fence.dialogs, RUN_GUARD)
     findings += what_nobody_caught(own_fence.errors)
     findings += [f"Nobody has waited for this worker thread, and it is still at work: {name}" for name in still_at_work]
-    unused_answers = own_fence.dialogs.take_unused_answers()
+    if late and not still_at_work and not own_fence.has_failed:
+        findings += [
+            f"Nobody has waited for this worker thread, and it has worked on after its test: {name}" for name in late
+        ]
+    unused_answers = [] if may_come_yet else own_fence.dialogs.take_unused_answers()
     if not has_failed:
         findings += [f"This box was announced and never came: `{title}`" for title in unused_answers]
         findings += [f"At the end of the test failed: {last_line(report)}\n{report}" for report in failed_ends]
@@ -793,10 +844,20 @@ def end_of_test(own_fence: OwnFence, has_failed: bool, is_over: bool = False) ->
     return report
 
 
-def workers_left_at_work() -> list[str]:
+def workers_at_work() -> list[str]:
+    """
+    WHAT: The kind of each worker thread that this test has started and that is at work now, such as SendWorker.
+    CALLED BY: end_of_test(), workers_left_at_work()
+    RETURNS: Mostly nothing.
+    """
+    workers = [worker for worker in (reference() for reference in list(WORKERS.values())) if worker is not None]
+    return [type(own).__name__ for own in workers if not sip.isdeleted(own) and IS_RUNNING(own)]
+
+
+def workers_left_at_work(seconds: float) -> list[str]:
     """
     WHAT:
-        Gives the worker threads that this test has left at work up to 5 seconds to come to their end, and lets the
+        Gives the worker threads that this test has left at work so many seconds to come to their end, and lets the
         window work meanwhile. Names those that have not.
 
     WHY ADDED:
@@ -805,29 +866,38 @@ def workers_left_at_work() -> list[str]:
         of it counts for that one (plan of 0.1, P36).
 
     CALLED BY:
-        → self → end_of_test(), when the test's own fixtures have ended
+        → self → end_of_test(), when the test's own fixtures have ended: for a moment, and when one needs more
+          for longer
 
     CALLS:
-        → self → let_the_window_work()
+        → self → let_the_window_work(), workers_at_work()
 
     EDGE CASES HANDLED:
-        - The window answers the end of one worker by starting the next → that one is waited for as well
+        - The window answers the end of one worker by starting the next → that one is waited for as well. The first
+          may end just between the window's work and the look: so nobody at work must be seen several times in a row.
+          With one look 8 of 48 chains of twelve quick workers were let go in their middle, with two 1 of 96
+        - The PC stands still for a while → the looks are counted, not the time: however long it lasts, it is one
         - A worker that an earlier test, or a fixture of a whole file, has started → not looked at
         - A plain Python thread → not looked at: the app has none
         - The test has put a clock, a pause or an isRunning() of its own in place → none of them is used here. With a
           clock that gave two times and no more, a harmless test was red at its end (tried)
 
+    PARAMETERS:
+        seconds (float): how long, one look for every LOOK_AGAIN_SECONDS.
+
     RETURNS:
         list[str]: the kind of each, such as SendWorker; mostly nothing.
     """
-    ends_at = monotonic() + constants.WAIT_SECONDS
+    looks_left, looks_in_vain = seconds / constants.LOOK_AGAIN_SECONDS, 0
     while True:
         let_the_window_work()
-        workers = [worker for worker in (reference() for reference in list(WORKERS.values())) if worker is not None]
-        at_work = [type(own).__name__ for own in workers if not sip.isdeleted(own) and QThread.isRunning(own)]
-        if not at_work or monotonic() > ends_at:
+        at_work = workers_at_work()
+        looks_in_vain = 0 if at_work else looks_in_vain + 1
+        if looks_in_vain == constants.LOOKS_IN_VAIN or (at_work and looks_left <= 0):
             return at_work
-        sleep(constants.LOOK_AGAIN_SECONDS)
+        if at_work:
+            looks_left -= 1
+            sleep(constants.LOOK_AGAIN_SECONDS)
 
 
 def what_was_noted(*guards: DialogGuard) -> list[str]:
@@ -841,7 +911,8 @@ def what_was_noted(*guards: DialogGuard) -> list[str]:
         get lost between two tests.
 
     CALLED BY:
-        → self → fence_of_this_test() before the test, end_of_test(), pytest_runtest_teardown()
+        → self → fence_of_this_test() before the test and once its patches are undone, end_of_test(),
+          pytest_runtest_teardown()
 
     CALLS:
         → tests/support/fence.py → data_folder_has_appeared()

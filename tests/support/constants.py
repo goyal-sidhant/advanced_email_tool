@@ -4,7 +4,7 @@ FILE: tests/support/constants.py
 PURPOSE: Every fixed value that the test helpers and the tests share (Standard 6).
 
 CONTAINS:
-- time limits            — WAIT_SECONDS, HOLD_SECONDS and those of a small copy
+- time limits            — WAIT_SECONDS, HOLD_SECONDS, and those of the fence and of a small copy
 - exit codes             — what a run says when it ends
 - T7                     — its switch, its file and the sentence it is skipped with
 - markers                — their names, and what `closes_in` may say (plan of 0.1, P22)
@@ -35,12 +35,16 @@ CHANGE LOG:
 | 27-12-2026 | Changed | What five checkers found (16.4)      |
 | 27-12-2026 | Changed | What three more found (16.4)         |
 | 27-12-2026 | Changed | What the last two found (16.4)       |
+| 27-12-2026 | Changed | The file conftest.py at the top goes |
+|            |         | along into a small copy (16.5);      |
+|            |         | three values more (16.6)             |
 """
 
 # =============================================================================
 # TIME LIMITS, IN SECONDS
 # =============================================================================
 WAIT_SECONDS = 5  # a test waits this long for something, and the fence for a worker left at work; then it is red
+MOMENT_SECONDS = 0.5  # a worker may need this much longer than its test; for more, the test should have waited
 HOLD_SECONDS = 30  # a worker thread stands this long at a hold; then it goes on by itself (part B)
 SMALL_COPY_SECONDS = 60  # a program in a small copy of the project may run this long; then it is ended
 LOOK_AGAIN_SECONDS = 0.05  # so often is looked whether it, or a worker, has ended; Ctrl+C is heard between two looks
@@ -49,11 +53,16 @@ LOOK_AGAIN_SECONDS = 0.05  # so often is looked whether it, or a worker, has end
 # a result that is already there; the others are for what the handling of it sets off.
 SETTLE_ROUNDS = 3
 
+# So many looks in a row must find no worker at work before the fence believes it. The end of one worker may start the
+# next, and one that needs less than a millisecond can come and go between two looks
+LOOKS_IN_VAIN = 3
+
 # =============================================================================
 # EXIT CODES OF A RUN, AND OF THE PRACTICE WINDOW (part E)
 # =============================================================================
 EXIT_GREEN = 0
 EXIT_FAILED = 1  # a check is red, or a test ran into the time limit of pytest.ini
+EXIT_STOPPED = 2  # the person has stopped the run by a Ctrl+C, or a test by pytest.exit()
 EXIT_REFUSED = 4  # the run did not start: F1, F13 or a wrong marker
 
 # =============================================================================
@@ -156,7 +165,7 @@ EVENTS_THAT_START_A_PROGRAM = {
 # =============================================================================
 # What it holds of the project. Named one by one, so that a data folder can never come along.
 SMALL_COPY_APP_PARTS = ("config.py", "main.py", "requirements.txt", "core", "data", "resources", "ui", "utils")
-SMALL_COPY_TEST_PARTS = ("pytest.ini", "tests/conftest.py", "tests/support", "tests/manual")
+SMALL_COPY_TEST_PARTS = ("pytest.ini", "conftest.py", "tests/conftest.py", "tests/support", "tests/manual")
 COMPILED_FOLDER_NAME = "__pycache__"
 
 # The second lock on Outlook (plan of 0.1, P35): two files that Python finds before the PC's own pywin32. They lie

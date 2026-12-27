@@ -831,6 +831,8 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
   variants), 183 tests pass, no app file changed. Next, at the author's word: part B.
 - 27-12-2026 | 0.1.2 Tests first, part B | in progress | The author's word is there (Message 9), also to go
   on from step to step without a stop for now.
+- 28-12-2026 | 0.1.2 Tests first, part B, its beginning | done | The file `conftest.py` at the top of the project and
+  the 13 small points of 16.6; 186 tests pass, no app file changed.
 
 ### Exchanges
 
@@ -1064,3 +1066,19 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
 - **Open:** two looks into Excel before the staff note is handed out (a code shown as 001; a code inside
   another code, a year or a date); whether "the office in-charge" is right (Assumption AB); BH9, BH22; which
   repair comes second; the office-PC checks.
+
+#### 28-12-2026 | Session 2 | After Message 9: the beginning of part B
+- **Discussed:** nothing; the author sleeps, and Claude goes on as Decided 52 says.
+- **Built (the test writer):** the file `conftest.py` at the top of the project, word for word as the author allowed
+  it (plan of 0.1, 16.5), and the 13 small points that the last look at part A had left (16.6). Each point was made to
+  happen first. Eleven are repaired; one was a sentence of the plan and stood right already; one is left as it is, with
+  its reason and a limit written down. One more was found on the way (point 98) and repaired. Three new checks, 104 with
+  their variants for the whole fence; with the 82 existing tests 186 pass. All 202 planted faults were seen again in
+  the finished code. No dispute, no new fault of the app, no app file changed.
+- **P-flags** (plan, Section 5): P39 and P44 changed (the records are looked at five times for each test; a sending run
+  that a test has left at work gets half a second, then up to 5 seconds more, and one that needs more than the half
+  second is told). **P45**, new: when a person stops a run, the fence waits for nobody and tells nothing of the test
+  that was interrupted.
+- **Assumption AG** (technical; it stands unless the author objects): a worker thread whose work is done comes to its
+  end within half a second, also on a busy PC. No right test has needed more when it was tried on one busy processor.
+- **Open:** a fresh look at these changes, together with the helpers of part B.

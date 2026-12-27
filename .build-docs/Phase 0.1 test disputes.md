@@ -9,10 +9,10 @@
 ## Part A: the fence (26 and 27-12-2026)
 
 **Disputes: none.** Every check of part A is green on version 1.8.0. None of them writes down a fault of the app, so
-none carries a marker. The holes in the fence itself, two found by the test writer and the others by thirteen independent
-checkers in four rounds, are no disputes. They are repaired, as Section 13 of the plan asks, but for one that needs the
-author's word (a test file outside `tests/`), and for a few that stand among the limits of the fence, each with its reason;
-all of them stand in the plan, Section 16.4.
+none carries a marker. The holes in the fence itself, two found by the test writer and the others by fifteen independent
+checkers in five rounds, are no disputes. They are repaired, as Section 13 of the plan asks, one of them with the author's yes
+(a test file outside `tests/`), but for a few that stand among the limits of the fence, each with its reason; all of them stand
+in the plan, Sections 16.4 and 16.6.
 
 **Where the sheets differ from what happens** (tried on this PC, off-screen, without any guard):
 
