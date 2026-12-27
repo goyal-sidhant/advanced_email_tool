@@ -80,8 +80,7 @@
 - **Open:** no business question asked so far is waiting; the questions listed in the Build Plan,
   Section 3, are asked at each sub-phase's step .1. The office-PC checks (Decisions Log, Session 0, *Open*:
   checks 1-13; check 8 answered, check 7 answered by Q1 except OneDrive); the "to confirm when
-  planned" points in the Brief, asked when their change is planned; the author's word for part B of
-  step .2 of 0.1, and a yes or no to one small file at the top of the project (plan of 0.1, 16.5);
+  planned" points in the Brief, asked when their change is planned;
   which of the bug hunt's other 86 defects and of the 61 new points to fix after the first
   repair, and in what order (its 29 questions were
   answered on 21-11-2026: see below); two facts the author still has to give for those answers
@@ -117,15 +116,16 @@
 1. **The Build Plan is approved** (21-11-2026, Decided 43). If the author later asks for a change
    to it, change the plan, its change log and the Decisions Log, and commit.
 2. **Now: sub-phase 0.1 (the safety net), step .2 (tests first). Part A, the fence, is done
-   (27-12-2026); wait for the author's word for part B.** The plan, `.build-docs/Phase 0.1 Plan -
+   (27-12-2026); part B is in progress, at the author's word of 27-12-2026. The author has also asked Claude to go
+   on from part to part and step to step without a stop for now (Decided 52: what that does not cover stands
+   there).** The plan, `.build-docs/Phase 0.1 Plan -
    Safety net.md`, is approved for tests; read its Section 13 for the steps and its 16.4 for what
    part A has decided. The work is done in the second working copy,
    `C:\Apps-dev\advanced_email_tool` (a git worktree of this repository, branch `record-of-a-run`:
    P1). After every commit there, the project folder inside OneDrive is moved forward to the same
-   commit with `git merge --ff-only record-of-a-run` (P2). After the author's word, in this order:
-   - **The file of 16.5, only after the author's yes:** the test writer adds it at the start of part B,
-     as Section 16.5 of the plan says; the coder adds it to the plan's Sections 6.1, 6.3, 7 and 8.8 and
-     to the Build Plan's list of files (Section 4). After a no, 16.5 says so, and nothing else changes.
+   commit with `git merge --ff-only record-of-a-run` (P2). In this order:
+   - **The file of 16.5** (the author's yes: 27-12-2026, Decided 51): the test writer adds it at the start
+     of part B, as Section 16.5 of the plan says; the coder has named it in the plan and in the Build Plan.
    - **Step .2, part B (the test writer):** first the 13 small points that the last look at part A has
      left (plan, 16.6). Then the pretend Outlook, the made-up office, the driver of the window, T6, the
      marked checks of the first repair (the 19, G145, G146), spike SP5, and "Cancel during the pause"
@@ -205,6 +205,9 @@
   rounds by thirteen independent checkers (plan of 0.1, 16.4), and the last changes by two more, who left
   13 small points for the start of part B (16.6). Waiting for the author's word for part B, and for a yes
   or no to the one small file of 16.5.
+- 27-12-2026 | 0.1.2 Tests first, part B | in progress | The author said yes to both, and asked Claude to go on
+  without a stop between the steps for now (Decided 51 and 52). Two test writers are at work in throwaway copies
+  in `C:\Apps-dev\_claude-scratch`; what runs and what comes next stands there in `night_log.md`.
 
 ## Hard-won lessons
 

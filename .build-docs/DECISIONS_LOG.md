@@ -829,6 +829,8 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
 - 26-12-2026 | 0.1.2 Tests first, part A | in progress | The test writer is writing the fence.
 - 27-12-2026 | 0.1.2 Tests first, part A | done | The fence stands: 55 new checks (101 with their
   variants), 183 tests pass, no app file changed. Next, at the author's word: part B.
+- 27-12-2026 | 0.1.2 Tests first, part B | in progress | The author's word is there (Message 9), also to go
+  on from step to step without a stop for now.
 
 ### Exchanges
 
@@ -1043,3 +1045,22 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
 - **GitHub:** `adopt-toolkit` was pushed on 27-12-2026 at 17:36, up to commit 1e93f67 (not by Claude).
 - **Scratch work:** of `C:\Apps-dev\_claude-scratch` only what part B needs is kept (plan, 16.6).
 - **Open:** as under Message 6.
+
+#### 27-12-2026 | Session 2 | Message 9
+- **Discussed:** The author's answer to the two questions at the end of part A (may part B begin; may the
+  small file `conftest.py` be added at the top of the project): "go ahead / I am keeping the laptop on and
+  going to sleep". A few minutes later: "keep running the phases... / If anything needs my attention, i will
+  ask in the morning... / good night".
+- **Decided/Built:** (numbers continue)
+  51. **The file `conftest.py` at the top of the project is allowed (author, 27-12-2026)** (plan of 0.1,
+      16.5): it refuses a test run that asks for a file outside `tests/`.
+  52. **No stop between the steps for now (author, 27-12-2026).** Claude goes on from part to part and from
+      step to step of 0.1 without waiting for a "next". Each still ends with a commit, its status lines and
+      its entry here. Claude's reading of it, told to the author: what only the author can decide or do
+      waits for the morning, that is, a question about what the app does with client work, T7 and the sitting
+      of .9, the second review (.7b), a push and a release; and no file of the app is changed in 0.1 anyway.
+- **GitHub:** the author pushed the branch on 27-12-2026 at 22:22; `origin/adopt-toolkit` then stood at
+  commit c069714, the last of part A.
+- **Open:** two looks into Excel before the staff note is handed out (a code shown as 001; a code inside
+  another code, a year or a date); whether "the office in-charge" is right (Assumption AB); BH9, BH22; which
+  repair comes second; the office-PC checks.

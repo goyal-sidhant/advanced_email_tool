@@ -97,7 +97,7 @@ pytest 9.1.1, PyQt5 5.15.11, openpyxl 3.1.5, pywin32 312, and the add-on pytest-
 | Decided 47 | The practice window? | Yes |
 
 **No business question is open for 0.1.** Nothing in this plan changes what the app does with
-client work. One yes or no waits for you since part A, about one small new file: Section 15, "For you, a yes or no".
+client work. The one yes or no that part A had left, about one small new file, you answered with yes on 27-12-2026 (16.5).
 
 **Two more faults join the 19** (your "go ahead" of 26-12-2026, to finishing this plan with the new
 findings in it), because they sit in the same code as the first repair:
@@ -222,7 +222,8 @@ Log (Session 2); the numbers go on from there.
 - **The coder** writes only `pytest.ini`, `requirements-dev.txt` and the other documents in `.build-docs/`.
 - **The test writer** (always a separate sub-agent that starts with a clean slate; Opus 5.6)
   writes everything under `tests/`: the fence, the helpers, the tests, the practice window, and the
-  four corrections of P17; and in `.build-docs/` `Phase 0.1 shown able to fail.md`, `Phase 0.1 test
+  four corrections of P17; the small file `conftest.py` at the top of the project (your yes of
+  27-12-2026: 16.5); and in `.build-docs/` `Phase 0.1 shown able to fail.md`, `Phase 0.1 test
   disputes.md` and its own entries in Section 16 of this plan.
 - **The second working-out** (step .3; another sub-agent with a clean slate; Opus 5.6) writes only `Phase
   0.1 golden re-count script.py` and its answer file, in `.build-docs/`.
@@ -271,7 +272,7 @@ file; later parts do not use them.
 | Part | Files written (in this order) | Their checks |
 |---|---|---|
 | **A. The fence** | `tests/support/__init__.py`, `tests/support/constants.py`, `tests/support/fence.py`, `tests/support/dialog_guard.py`, `tests/support/small_copy.py`, `tests/conftest.py` (changed) | `tests/test_safety_net_fence.py`; the reconnect test and the test-email test corrected (P17) |
-| **B. The pretend Outlook, the made-up office, the driver, and the send flow** | First the small points of 16.6, in the files of part A. Then `tests/support/hold.py`, `tests/support/fake_outlook.py`, `tests/support/dummy_office.py`, `tests/support/app_harness.py`, the fixtures `outlook`, `office` and `app` and the look at holds that ran out (F9) in `tests/conftest.py` | `tests/test_safety_net_support.py`, `tests/test_safety_net_send_flow.py` (T6), `tests/test_safety_net_record_of_a_run.py` (the first repair's own faults: the 19, G145 and G146); "Cancel during the pause" corrected (P17) |
+| **B. The pretend Outlook, the made-up office, the driver, and the send flow** | First the file `conftest.py` at the top of the project (16.5) and the small points of 16.6, in the files of part A. Then `tests/support/hold.py`, `tests/support/fake_outlook.py`, `tests/support/dummy_office.py`, `tests/support/app_harness.py`, the fixtures `outlook`, `office` and `app` and the look at holds that ran out (F9) in `tests/conftest.py` | `tests/test_safety_net_support.py`, `tests/test_safety_net_send_flow.py` (T6), `tests/test_safety_net_record_of_a_run.py` (the first repair's own faults: the 19, G145 and G146); "Cancel during the pause" corrected (P17) |
 | **C. The emails themselves** | `tests/golden/emails_v1_8_0.json` | `tests/test_safety_net_golden_emails.py` (T2), `tests/test_safety_net_contracts.py` (T1); "a save cut off half-way" corrected (P17) |
 | **D. Excel, matching, saved state** | — | `tests/test_safety_net_excel_reading.py` (T3), `tests/test_safety_net_matching.py` (T4), `tests/test_safety_net_state.py` (T5) |
 | **E. Your two tools** | `tests/manual/practice_window.py`, `tests/manual/Practice Window.bat`, `tests/manual/Run T7.bat` | `tests/test_office_pc_smoke.py` (T7); `tests/test_safety_net_tools.py` |
@@ -284,7 +285,10 @@ it is ([Data] re-check, E). A made-up data file with such a name would silently 
 
 ## 7. The fence
 
-"The fence" is everything that keeps a test run away from real data, the real Outlook and a frozen screen. Each
+"The fence" is everything that keeps a test run away from real data, the real Outlook and a frozen screen. It stands
+only for files in `tests/`, because pytest reads `tests/conftest.py` for these alone; so the small file `conftest.py` at
+the top of the project refuses a run that asks for anything outside that folder, with one plain line and exit code 4
+(16.5; its check is `test_run_outside_the_folder_tests_is_refused`). Each
 requirement below has a check in `tests/test_safety_net_fence.py` (10.2); F14 is shown by the suite itself. The
 recipe, with the names that must be set and the order, is in [Data] 8.1 and 8.2, as corrected by its re-check
 ("Wrong" 1 and 2; "Missing" A), except where a requirement below says otherwise: its step 1 (F15: plain assignment,
@@ -579,7 +583,7 @@ needs of it in `tests/support/`, such as waiting or letting the window work, it 
 
 | Name | What it does |
 |---|---|
-| `SmallCopy.make(folder: Path, inner_tests: dict[str, str], with_data_folder: bool = False) -> SmallCopy` | A copy of the app's own files, `pytest.ini`, `tests/conftest.py`, `tests/support/` and, once it exists, `tests/manual/` in a temporary folder, with only these files added to its `tests/` (the name and the text). At its top, and in a folder beside it that is the `PYTHONPATH` of every program started there, it also writes the two small files of P35, so that nothing started there reaches the real Outlook, whatever a switch or a break does (16.4, ruling 13) |
+| `SmallCopy.make(folder: Path, inner_tests: dict[str, str], with_data_folder: bool = False) -> SmallCopy` | A copy of the app's own files, `pytest.ini`, both files `conftest.py` (at the top and in `tests/`), `tests/support/` and, once it exists, `tests/manual/` in a temporary folder, with only these files added to its `tests/` (the name and the text). At its top, and in a folder beside it that is the `PYTHONPATH` of every program started there, it also writes the two small files of P35, so that nothing started there reaches the real Outlook, whatever a switch or a break does (16.4, ruling 13) |
 | `SmallCopy.folder`, `SmallCopy.temp_folder` | Where the copy is; and a folder beside it that is `TEMP` and `TMP` for every program started in the copy |
 | `SmallCopy.run(*options: str, switches: dict[str, str] \| None = None, time_limit: float = 60) -> CopyRun` | A whole test run in it, as a program of its own, without T7's switch, the PC's own `PYTEST_…` settings, `TMPDIR`, `PYTHONSAFEPATH`, `PY_COLORS` and `FORCE_COLOR`, unless `switches` gives them; `PYTHONPATH` cannot be given (16.4, ruling 13). A program still running after `time_limit` is ended, and its `exit_code` is `None`, also when it has started another one that lives on. A Ctrl+C is heard while the program works, and ends it too |
 | `SmallCopy.run_program(*arguments: str, switches: dict[str, str] \| None = None, time_limit: float = 60) -> CopyRun` | The same for another program: Python with these arguments (`tests/manual/practice_window.py --check`); `outcomes` stays empty. A program started by its path does not find the project folder on its import path: it must put it there itself, as under your hand (10.11) |
@@ -1458,6 +1462,11 @@ so that the two workings-out stay independent.
 
 ("Commit": a saved version in the project's history. "Green": the check passes. "Red": it fails.)
 
+**"Stop" in the table below.** On 27-12-2026 you asked Claude to go on from part to part without waiting for your
+"next" (Decided 52). Each part still ends with its own commit, its lines in the records and a place in the report; what
+only you can decide or do still waits for you: T7 and the sitting of .9, the second review (.7b), a push, a release, and
+every question about what the app does with client work.
+
 **When a check is red on today's app**, the test writer first finds out what it is, at .2 as at every later
 step:
 
@@ -1475,7 +1484,7 @@ ends green.
 | **.1 Plan + plan check** | This plan. Codex checks it, read-only. The coder verifies each point, fixes or rebuts it, and adds the answers table at the end | Status "approved for tests"; commit; you say "next" |
 | **before .2** | The coder adds `pytest.ini` and `requirements-dev.txt` (Section 6.2) and runs the 82 tests under them **in a throwaway copy with Outlook blocked** (Build Plan, Section 6). Never in the second working copy: there is no fence yet, so the run would leave a data folder there, and from part A on the fence would refuse to start beside it (F1). If only the reconnect test is red, the run is made once more: on a busy PC that test fails now and then (note T3), until part A corrects it | 82 passed; the second working copy still holds no `.app_data`; commit |
 | **.2 Tests first, part A** | The test writer writes the fence and its checks, makes spikes SP1 and SP2, and corrects the two existing tests that depend on timing (weak-test note T3). Until the fence stands, nothing is run in the second working copy: the test writer works in a throwaway copy with Outlook blocked (P35), and the finished files are brought over when their checks are green there | Section 6.3, part A; each new check shown able to fail; commit; stop |
-| **.2 part B** | First the 13 small points of 16.6. Then the pretend Outlook, the made-up office, the driver; T6; the marked checks of the first repair (the 19, G145, G146); spike SP5; "Cancel during the pause" corrected | the same, for part B; stop |
+| **.2 part B** | First the file of 16.5 and the 13 small points of 16.6. Then the pretend Outlook, the made-up office, the driver; T6; the marked checks of the first repair (the 19, G145, G146); spike SP5; "Cancel during the pause" corrected | the same, for part B; stop |
 | **.2 part C** | The expected emails of the made-up list, worked out from the rules before the app is asked (the "golden" emails; first working-out); T1; spikes SP3 and SP4; "a save cut off half-way" corrected | the same, for part C; stop |
 | **.2 part D** | T3, T4, T5 | the same, for part D; stop |
 | **.2 part E** | T7, the practice window and its two small start files | the same, for part E; then a coverage pass over all parts: every row of Section 10 has its check, no check is doubled, the files agree with each other; stop |
@@ -1560,9 +1569,9 @@ Codex's checks (.5) and the repairs (.7, .8). `Phase 0.1 fence proof.md` names t
 - **For the change that brings the `main.py` of Standard 13** (none of 1.1 to 1.3; part A, point 27): its lines set
   Python's hook for uncaught errors, and from then on F8 hears nothing. The fence must then look at the end of each
   test whether the hook is still its own.
-- **For you, a yes or no** (since part A; 16.5): may one small file, `conftest.py`, be added at the top of the
-  project? It only stops a test run that asks for a test file outside the folder `tests`, where there is no fence.
-  The app never uses it, and it does not go to the office. Recommended: yes.
+- **Answered by you on 27-12-2026 with yes** (16.5; Decided 51): one small file, `conftest.py`, is added at the top of
+  the project. It only stops a test run that asks for a test file outside the folder `tests`, where there is no fence.
+  The app never uses it, and it does not go to the office.
 - **For you, at no cost to 0.1:** which repair comes second ([Check] 2.4); what the cells with the client codes hold
   (G144); and whether a client code also stands inside another code, a year or a date in the file names (202 in
   2026).

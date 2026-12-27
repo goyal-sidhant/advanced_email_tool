@@ -86,9 +86,11 @@ Log, Session 0) are still open.
 > **Sub-phase 0.1 The safety net · Step .2 Tests first, part A of five (the fence) ·
 > done (27-12-2026)**: a test run can no longer touch the office's data, the real
 > Outlook or another program. 183 tests pass: the 82 existing ones and 101 of the
-> fence. Waiting for my "go ahead" for part B (the pretend Outlook, the made-up
-> office, the driver of the window, the Send tab), and for my yes or no to one small
-> file at the top of the project (plan of 0.1, Section 16.5). A fresh check of the
+> fence. **Part B** (the pretend Outlook, the made-up office, the driver of the
+> window, the Send tab) **is in progress since 27-12-2026**. I said yes to one small
+> file at the top of the project, `conftest.py` (plan of 0.1, Section 16.5), and asked
+> Claude to go on from part to part without a stop for now (Decisions Log, Decided 51
+> and 52). A fresh check of the
 > whole app on 26-12-2026 listed 55 more points (G144-G198), and Codex's check of the
 > plan brought six more (G199-G204), all in
 > `.build-docs/Phase 0.1 facts - Check of 26-12-2026.md`; nothing in it is decided.

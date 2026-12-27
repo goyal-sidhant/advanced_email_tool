@@ -19,15 +19,16 @@
 
 | Sub-phase | .1 Plan | .2 Tests | .3 Code | .4 Disputes | .5 Break-it | .6 Review | .7 Answers | .7b | .8 Settle | .9 Close |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 0.1 The safety net | done 26-12-2026 | part A of five done 27-12-2026 | — | — | — | — | — | — | — | — |
+| 0.1 The safety net | done 26-12-2026 | part A of five done 27-12-2026; part B in progress | — | — | — | — | — | — | — | — |
 | 1.1 Safe buttons | — | — | — | — | — | — | — | — | — | — |
 | 1.2 The record of a run | — | — | — | — | — | — | — | — | — | — |
 | 1.3 A failed save, a changed email | — | — | — | — | — | — | — | — | — | — |
 
 "—" means not started. **Now:** sub-phase 0.1, step .2, which has five parts, A to E, each with a
 commit and a stop. Part A, the fence, is done: a test run can no longer touch the office's data or the
-real Outlook. **Next**, at your word: part B, the pretend Outlook, the made-up office, the helper that
-drives the real window, and the checks of the Send tab.
+real Outlook. **In progress since 27-12-2026, at your word:** part B, the pretend Outlook, the made-up
+office, the helper that drives the real window, and the checks of the Send tab. You also asked Claude to
+go on from part to part without a stop for now (Decisions Log, Decided 52).
 
 ---
 
@@ -401,6 +402,7 @@ renamed, moved or deleted. New files, for your approval with this plan (Standard
 |---|---|---|
 | `pytest.ini` | Tells the test tool where the tests are | 0.1 |
 | `requirements-dev.txt` | The test tool with its exact version. For the development PC, and for the one office PC where you run T7 and office-PC check 1: you install it there yourself (the plan of 0.1 gives the one command). The app itself never needs it | 0.1 |
+| `conftest.py` (at the top of the project) | Refuses a test run that asks for a file outside the folder `tests`, because only there does the fence keep it away from real data and the real Outlook. The app never uses it, and a release leaves it out. Your yes: 27-12-2026 (Decided 51) | 0.1 |
 | `tests/support/` (helpers) | The stand-in for Outlook, the made-up office, and the helper that drives the real window | 0.1 |
 | `tests/test_safety_net_*.py`, `tests/golden/` | The safety-net tests T1 to T6 and the expected emails of the made-up list | 0.1 |
 | `tests/test_office_pc_smoke.py` | T7: opens one made-up email in the real Outlook, never sends; only when you switch it on | 0.1 |
@@ -470,7 +472,7 @@ and its live sitting is done. 0.1 is never released. You decide at each close wh
   early, because 0.1 writes down version 1.8.0 as what the office has.)*
 - **How:** Claude prepares the release folder when you ask: a clean copy of the closed version
   exactly as it is saved in git (so never `.app_data`), in an empty folder outside OneDrive,
-  without `.build-docs`, `tests`, `CLAUDE.md`, `pytest.ini` and `requirements-dev.txt`. You then do
+  without `.build-docs`, `tests`, `CLAUDE.md`, `conftest.py`, `pytest.ini` and `requirements-dev.txt`. You then do
   three things, when nobody has the app open (for 1.2: also when no run is unfinished): keep a copy
   of the server's current app files, which is your way back; copy the release folder's files over
   them; and, in the server's app folder, run one line once, `py -3.14 -m compileall -q .`, which
@@ -551,3 +553,4 @@ app on one PC cannot see a run going on another PC, because all PCs share one da
 | 26-12-2026 | Only the note under the tracker brought up to date | You answered the three questions of 0.1 on 21-11-2026. The points a fresh check found for this plan stand in `Phase 0.1 facts - Check of 26-12-2026.md`, Section 2.3, and wait for you |
 | 26-12-2026 | Step .1 of 0.1 done. G145 and G146 join the 19 faults as marked checks; pointers to the fresh check added to the notes of 1.1 and 1.2; one more question named for 1.1 (G160); a way past the fence is never marked as today's behaviour | Your "go ahead, finish the plan and write the staff note" (Decisions Log, Decided 49 and 50), and Codex's check of the plan of 0.1 (its Section 16.3) |
 | 27-12-2026 | Only the tracker and the note under it brought up to date: step .2 of 0.1, part A (the fence) done | Your "go ahead with the next step" (Decisions Log, Session 2, Message 6) |
+| 27-12-2026 | One new file in Section 4, `conftest.py` at the top of the project, and Section 7 says that a release leaves it out; part B of step .2 begun; no stop between the parts for now | Your "go ahead" and "keep running the phases" (Decisions Log, Session 2, Message 9, Decided 51 and 52) |
