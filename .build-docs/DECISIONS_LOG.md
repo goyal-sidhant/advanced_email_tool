@@ -835,6 +835,8 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
   the 13 small points of 16.6; 186 tests pass, no app file changed.
 - 28-12-2026 | 0.1.2 Tests first, part B, the helpers | done | The pretend Outlook, the made-up office and the driver
   of the window; 326 tests pass, no app file changed.
+- 28-12-2026 | 0.1.2 Tests first, parts B to E, the checks | written | 794 tests pass, 1 is skipped (T7); fresh checkers
+  and the last settling still to come; no app file changed.
 
 ### Exchanges
 
@@ -1102,3 +1104,33 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
   texts stay, one after the other.
 - **Open:** a fresh look at the helpers and at the last repairs of the fence (four checkers); the checks of 10.4 to
   10.11 (seven test writers, side by side).
+
+#### 28-12-2026 | Session 2 | After Message 9: the checks of parts B to E
+- **Built (seven test writers, side by side, each with a clean slate and a copy of its own):** the checks of the plan's
+  Sections 10.4 to 10.11, "Cancel during the pause" and "a save cut off half-way" of 10.13, T7, and the practice window with
+  its two start files. All 213 rows of these sections stand, and 70 checks more where sound behaviour or a known fault stood
+  under no row: 468 with their variants. With what was there 794 tests pass and 1 is skipped: T7, which nobody but the author
+  runs. Each check was seen red with a planted fault (the evidence file). The two spikes that were left, SP3 and SP4: yes.
+- **The golden emails, first working-out:** 20 entries, worked out from the rules in words before the app was asked; the app
+  agreed in all 180 values. The second working-out was made in the evening of 27-12-2026 by another sub-agent, which had seen
+  only the four texts the plan names; its answer is sealed and compared at step .3.
+- **No dispute; no question for the author that is needed now.** Two questions for later stand where they will be asked: the
+  other half of G40 (1.1, question 2) and a number that is typed into "Data starts at" but never applied (Change 11).
+- **Five new faults of the app,** written down and not repaired: G205 (MEDIUM), G206 to G209 (LOW)
+  (`Phase 0.1 facts - Check of 26-12-2026.md`, Section 9).
+- **What it means for the plans of the repairs** stands in the plan of 0.1, Section 15, and in the Build Plan, 1.1, questions 2
+  and 3. The most important: Retry Failed and Send Test Email First do not wait for the reading of the client folder either.
+- **How the parts were joined:** the coder joined the files line by line, gave the new faults their final numbers (the writers
+  had worked with numbers for the time being) and put the writers' records behind each other (plan, 16.9 to 16.15). No other
+  word of a test was changed.
+- **Four fresh checkers looked at the helpers and at the last repairs of the fence:** 46 points (99 to 144), two of which must be
+  repaired: the pretend Outlook answers a worker that has forgotten a step the real one insists on, a fault the app has had
+  before; and a run whose test computes without end does not end at its time limit. Two test writers are settling them.
+- **Assumptions** (technical; they stand unless the author objects), one for each file that has some:
+  - **AI.** Nobody sets the PC's clock back during a run of the tests; the checks run on Windows, with Python 3.13 or later.
+  - **AJ.** Whatever the app will one day say about a save that fails holds "save", "saved" or "saving".
+  - **AK.** For Windows it is the same whether another program or this one holds a file open; the temporary folder lies on a
+    disk like that of every Windows PC (NTFS), and a test's folder there has a path of at most 238 characters.
+  - **AL.** The app makes an email by one single way (`CreateItem`), as today; whoever changes that changes T7's guard with it.
+- **Open:** seven fresh checkers go through the new checks row by row; their points and what is left of the 46 are settled; then
+  every planted fault is planted once more in the finished files.

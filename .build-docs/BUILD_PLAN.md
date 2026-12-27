@@ -19,16 +19,17 @@
 
 | Sub-phase | .1 Plan | .2 Tests | .3 Code | .4 Disputes | .5 Break-it | .6 Review | .7 Answers | .7b | .8 Settle | .9 Close |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 0.1 The safety net | done 26-12-2026 | part A of five done 27-12-2026; part B in progress | — | — | — | — | — | — | — | — |
+| 0.1 The safety net | done 26-12-2026 | part A of five done 27-12-2026; parts B to E written 28-12-2026, being checked | — | — | — | — | — | — | — | — |
 | 1.1 Safe buttons | — | — | — | — | — | — | — | — | — | — |
 | 1.2 The record of a run | — | — | — | — | — | — | — | — | — | — |
 | 1.3 A failed save, a changed email | — | — | — | — | — | — | — | — | — | — |
 
 "—" means not started. **Now:** sub-phase 0.1, step .2, which has five parts, A to E, each with a
 commit and a stop. Part A, the fence, is done: a test run can no longer touch the office's data or the
-real Outlook. **In progress since 27-12-2026, at your word:** part B, the pretend Outlook, the made-up
-office, the helper that drives the real window, and the checks of the Send tab. You also asked Claude to
-go on from part to part without a stop for now (Decisions Log, Decided 52).
+real Outlook. **Written in the night of 27 to 28-12-2026, at your word:** parts B to E, that is the pretend
+Outlook, the made-up office, the helper that drives the real window, all checks of the app, and your two
+tools. Fresh checkers are looking at them; then what they find is settled. You also asked Claude to go on
+from part to part without a stop for now (Decisions Log, Decided 52).
 
 ---
 
@@ -222,9 +223,12 @@ tests; Assumption S):
      be held back with a short message? (Recommended: yes.)
   2. Should "Send Test Email First" and the Refresh beside "Send from" also be switched off during a
      run? They are G40 and half of G103, outside the 19, in the same place in the code.
-     (Recommended: yes.)
+     (Recommended: yes.) *Added 28-12-2026:* and the other way round: may Start Sending, Resume Previous
+     and Retry Failed be clicked while a test email is still going out (G206)? (Recommended: no.)
   3. Should a run refuse to start while the client folder is still being read, as it will while a
-     workbook is still loading? That is G65 (HIGH), outside the 19. (Recommended: yes.)
+     workbook is still loading? That is G65 (HIGH), outside the 19. (Recommended: yes.) *Added
+     28-12-2026:* the same for Resume Previous, Retry Failed and Send Test Email First, which do not
+     wait for it either.
   4. Closing the window during a run (G10, outside the 19): should the app first finish and note
      the email in hand, then close? (Recommended: yes.)
   5. With the Preview-mode box ticked, should Resume Previous and Retry Failed also only display
@@ -554,3 +558,4 @@ app on one PC cannot see a run going on another PC, because all PCs share one da
 | 26-12-2026 | Step .1 of 0.1 done. G145 and G146 join the 19 faults as marked checks; pointers to the fresh check added to the notes of 1.1 and 1.2; one more question named for 1.1 (G160); a way past the fence is never marked as today's behaviour | Your "go ahead, finish the plan and write the staff note" (Decisions Log, Decided 49 and 50), and Codex's check of the plan of 0.1 (its Section 16.3) |
 | 27-12-2026 | Only the tracker and the note under it brought up to date: step .2 of 0.1, part A (the fence) done | Your "go ahead with the next step" (Decisions Log, Session 2, Message 6) |
 | 27-12-2026 | One new file in Section 4, `conftest.py` at the top of the project, and Section 7 says that a release leaves it out; part B of step .2 begun; no stop between the parts for now | Your "go ahead" and "keep running the phases" (Decisions Log, Session 2, Message 9, Decided 51 and 52) |
+| 28-12-2026 | The tracker and the note under it: parts B to E of step .2 written. Questions 2 and 3 of 1.1 made wider (a run during a test email, G206; Resume, Retry and the test email during a reading of the client folder) | Found while the checks were written (plan of 0.1, 16.9 and 16.13) |

@@ -8,7 +8,7 @@
 >
 > **Numbers.** The 55 new points are numbered G144 to G198, going on from the bug hunt (G44 to
 > G143). Six more, G199 to G204, came to light later the same day, while Codex's check of the plan was
-> worked through: Section 7. They all stand only in this file, not in the bug hunt's index; the Brief and
+> worked through: Section 7; and five, G205 to G209, while the checks were written (28-12-2026): Section 9. They all stand only in this file, not in the bug hunt's index; the Brief and
 > the bug hunt only point here.
 >
 > Line numbers are those of version 1.8.0 (commit `f5b9511`); the app's code has not changed since.
@@ -16,7 +16,7 @@
 **Contents:** 1 How the check was made · 2 What it means for the plan · 3 Index of the new points ·
 4 The ways something can reach the wrong person · 5 Habits that hold until the repairs are in ·
 6 The new points in full · 7 Found later the same day: G199 to G204 · 8 G71 can happen without another
-fault (27-12-2026)
+fault (27-12-2026) · 9 Found while the checks were written: G205 to G209 (28-12-2026)
 
 ---
 
@@ -1930,3 +1930,24 @@ all eight had gone, and the file still said `in_progress`.
 only the last two saves of a run follow each other without a pause. How often it happens in the shared
 folder on the office's server nobody has tried. The plan of 1.3 takes it into account (plan of 0.1, Section
 15): a second try after a moment would probably cure most of it.
+
+---
+
+## 9. Found while the checks were written: G205 to G209 (28-12-2026)
+
+While the test writers wrote the checks of 0.1, five more faults of version 1.8.0 came to light: 1 MEDIUM, 4 LOW. Their full
+entries, in the form of Section 6, stand in `Phase 0.1 test disputes.md`, under the part named here. They come on top of the
+counts in Sections 1 and 2.4. Nothing about them is decided, and none is repaired in 0.1.
+
+| No. | What goes wrong | How serious | How often | Where it could be repaired | Its check in 0.1 | Full entry |
+|---|---|---|---|---|---|---|
+| G205 | A mailbox for which Outlook gives no address can be chosen in "Send from", but every email goes from another one, and nothing says so | MEDIUM | rarely | Change 8 | `test_mailbox_without_an_address_is_passed_over` | Part B, the send flow |
+| G206 | A run can be started while a test email is still going out; when that one ends, the status line says "Ready" in the middle of the run | LOW | rarely | 1.1, question 2 (the other half of G40) | `test_run_begun_during_a_test_email` | Part B, the send flow |
+| G207 | After a client folder without files the next list is not counted: the red line that somebody has no file does not come, or that of the list before stays | LOW | rarely | Right files (suggested), with G16, G118 and G184 | `test_list_after_a_folder_without_files_is_not_counted` | Part D, matching |
+| G208 | With the client files switched off, Rescan and Generate Report can be clicked again after every reading of the folder | LOW | now and then | Right files (suggested), with G119 | none (plan, 10.14) | Part D, matching |
+| G209 | A save while Outlook is not connected empties the mailbox in the saved session; no harm today, because nobody reads it (G7) | LOW | now and then | Change 8 | `test_save_without_outlook_forgets_the_mailbox` | Part D, the saved state |
+
+**Known faults that were seen by running them for the first time, or by a way nobody had named:** G53 (a window closed before
+the restored list has been read), G59 with AND, G65 by Retry Failed and by Send Test Email First, G14 by one look in Preview
+or Test Matching, G63 with a folder from a profile, G97 with a folder closed to this person, and G69 when Windows does not
+tell a file's size. Each has a check, or is part of one; the words stand in the same disputes file.
