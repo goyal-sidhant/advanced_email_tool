@@ -19,8 +19,8 @@ technical jargon — explain it on first use.
   `pywin32` (`win32com.client` and `pythoncom`: drives classic Outlook through
   COM); `python-docx` (imported as `docx`, only by Compose › Import File; optional).
   Windows parts of the standard library: `winreg` (theme, New Outlook check) and
-  `subprocess` (`tasklist`, `explorer`). The tests use `pytest`, which is not in
-  `requirements.txt`. Excel through COM and Power Query are not used.
+  `subprocess` (`tasklist`, `explorer`). The tests use `pytest`, which stands in
+  `requirements-dev.txt`, not in `requirements.txt`. Excel through COM and Power Query are not used.
 - **Mail:** classic Outlook for Windows (desktop), driven through COM; emails go
   out from the user's own Outlook mailboxes. Every sending PC uses classic Outlook;
   the mailboxes are a mix of Microsoft 365 and other providers, Gmail among them
@@ -83,11 +83,14 @@ Change 1 widened, 19 defects (G1-G3, G5, G43 and 14 of the bug hunt's).
 **Build Plan approved by me on 21-11-2026** (`.build-docs/BUILD_PLAN.md`:
 sub-phases 0.1, 1.1, 1.2, 1.3). No code changed. The office-PC checks (Decisions
 Log, Session 0) are still open.
-> **Sub-phase 0.1 The safety net · Step .1 Plan + plan check · done (26-12-2026)**:
-> its plan is approved for tests, and Codex's 68 points are answered in it (its
-> Section 16.3). Waiting for my "next": then the two small files, and step .2, part A
-> (the fence). A fresh check of the whole app on 26-12-2026 listed 55 more points
-> (G144-G198), and Codex's check of the plan brought six more (G199-G204), all in
+> **Sub-phase 0.1 The safety net · Step .2 Tests first, part A of five (the fence) ·
+> done (27-12-2026)**: a test run can no longer touch the office's data, the real
+> Outlook or another program. 183 tests pass: the 82 existing ones and 101 of the
+> fence. Waiting for my "go ahead" for part B (the pretend Outlook, the made-up
+> office, the driver of the window, the Send tab), and for my yes or no to one small
+> file at the top of the project (plan of 0.1, Section 16.5). A fresh check of the
+> whole app on 26-12-2026 listed 55 more points (G144-G198), and Codex's check of the
+> plan brought six more (G199-G204), all in
 > `.build-docs/Phase 0.1 facts - Check of 26-12-2026.md`; nothing in it is decided.
 > Updated at the end of every step (Build Loop rule 1).
 

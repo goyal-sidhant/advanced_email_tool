@@ -827,6 +827,8 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
   the author's word: the two small files, then step .2, part A.
 - 26-12-2026 | 0.1, before .2 | done | The two small files added; 82 tests passed under them.
 - 26-12-2026 | 0.1.2 Tests first, part A | in progress | The test writer is writing the fence.
+- 27-12-2026 | 0.1.2 Tests first, part A | done | The fence stands: 55 new checks (101 with their
+  variants), 183 tests pass, no app file changed. Next, at the author's word: part B.
 
 ### Exchanges
 
@@ -974,3 +976,68 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
 - **Decided/Built:** `pytest.ini` and `requirements-dev.txt` added, taken word for word out of the plan
   (Section 6.2). The 82 existing tests passed under them in a throwaway copy with Outlook blocked, with no
   add-on of pytest loaded.
+- **Step .2, part A, the fence** (the test writer; done 27-12-2026): `tests/support/` with `constants.py`,
+  `fence.py`, `dialog_guard.py` and `small_copy.py`; `tests/conftest.py` changed;
+  `tests/test_safety_net_fence.py`; the two tests that hung on timing corrected (plan, 10.13). 183 tests
+  pass: the 82 existing ones and 101 new ones (55 checks with their variants). Each new check was
+  seen red with a planted fault, 182 faults in all (`Phase 0.1 shown able to fail.md`). Spikes SP1 and
+  SP2: yes to both. No dispute, no new fault of the app, no app file changed.
+- **What the fence does:** a test run cannot touch the office's data folder, the real Outlook, another
+  program or the screen. A test that tries it, or leaves a box unanswered, is red and says why; a run
+  that stands still or dies says where.
+- **An incident (26-12-2026, 15:03 to 15:06).** To imitate a busy PC a helper started sixty test programs
+  at once. The PC's memory ran out, two of the author's other programs closed, and the helper's run was
+  lost; the author was told. Its files were safe, and a new test writer finished from them. Since then at
+  most about six test programs run at the same time (RESUME_CONTEXT, lesson 21). A smaller one: on
+  27-12-2026, about 12:20, a trial very probably left a message box of Qt on the author's screen for some
+  minutes. It touched nothing; checkers now never take the off-screen setting away.
+- **How it was checked,** in four rounds, each by fresh checkers and each settled by the test writer (plan,
+  16.4). *Five*, each from another side, found 45 points. Three were serious: a test file outside `tests/`
+  runs without the fence; a test could take the stand-ins for Outlook away without notice; a program
+  started by its path in a small copy found the PC's own pywin32. Of the 39 points about the tests 33 were
+  repaired, 2 in part, and 4 left with a reason; for the others the coder corrected the plan's own
+  sentences (Sections 5, 7, 8, 10, 13 and 15). *Three more* looked at the repaired fence and found 16
+  smaller points, 14 of them about the tests: 11 repaired, 3 named among the limits. *Three others* rebuilt
+  50 of the points on the old and on the finished version: 45 held, five held but for one case each. These
+  five and seven minor ones (points 62 to 73) were settled too: 8 repaired, 2 in part, 2 named among the
+  limits. *Two more* looked at these repairs alone. Nothing was serious, but several had opened something
+  new (points 74 to 84): five were taken back wholly or in part, 9 of the 11 points repaired, 2 named among
+  the limits. *Two last ones* looked at what this had changed: 9 of the 11 hold, two but for single cases.
+  They left 13 small points (85 to 97). None lets a test reach anything real, so part A was not opened again:
+  the points stand in the plan (16.6), and part B begins with them. One, a sentence of the plan about part B,
+  is corrected already.
+- **P-flags** P38 to P44 (plan, Section 5): the guard for other programs lies beneath every way Python has
+  to start one; the records of the fence are emptied only by looking at them, and nothing that becomes of
+  a test hides a finding (no test may expect to fail); a run that is cut short is red and says why; nothing
+  is left between two tests, such as a copied text, a window or another current folder;
+  `OPENBLAS_NUM_THREADS=1`, and no more than about six test programs at once; the Qt application of the
+  run is made before the app is loaded, as in `main.py`; a sending run or other worker that a test has left at
+  work gets up to 5 seconds, and what comes of it counts for that test.
+- **Assumptions** (technical; they stand unless the author objects):
+  - **AC.** Neither pytest nor the app's libraries start another program during a test run, and nobody
+    starts one through Qt's `QProcess` or by a call straight into Windows. None did when a whole run was
+    watched, and the app's code holds no such call.
+  - **AD.** The fence is loaded before anything moves the app's setting for its data folder.
+  - **AE.** The practice window (part E) makes its Qt application before it asks for its fence, as `main.py`
+    makes one before it builds the window.
+  - **AF.** A sending run, or another worker thread, is started by its own `start()`, as everywhere in the
+    app; the fence does not see one that a test starts in another way.
+- **Found on the way:** Windows itself now and then refuses a save of the progress file, so G71 can happen
+  without another fault (`Phase 0.1 facts - Check of 26-12-2026.md`, Section 8). Carried into the plan of 1.3.
+- **Open:** the author's word for part B; and a yes or no to one small file, `conftest.py`, at the top of
+  the project: it refuses a test run that asks for a file outside `tests/`, where there is no fence
+  (plan, 16.5). It is a new file, so only the author can allow it (Standard 1).
+
+#### 26-12-2026 | Session 2 | Message 7
+- **Discussed:** The author, while part A was being made: "what is the next step? I am confused!"
+- **Decided/Built:** Nothing had to be decided. Claude said where the work stands, what comes next and
+  what is needed from the author: nothing for part A, and two looks into Excel before the staff note is
+  handed out. From now on every report begins with these three things, in short plain sentences; the
+  technical detail stays in the documents.
+
+#### 27-12-2026 | Session 2 | Message 8
+- **Discussed:** The author: "Continue from where you left off."
+- **Decided/Built:** Part A finished as said under Message 6: its last repairs settled and looked at once
+  more, the files brought into the second working copy, the whole suite run there (183 passed), the records
+  brought up to date. Nothing new had to be decided.
+- **Open:** as under Message 6.

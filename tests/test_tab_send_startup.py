@@ -84,6 +84,9 @@ def test_failed_init_keeps_start_disabled_and_refresh_reconnects(
     wait_until(
         lambda: "Refresh" in tab.online_label.text(), message="first init failed"
     )
+    # The label changes a moment before the thread has ended; a Refresh clicked
+    # in that moment is ignored without a word
+    wait_until(lambda: tab._init_worker.isFinished(), message="first attempt over")
     assert calls == ["initialize"]
     assert not tab.start_btn.isEnabled()
 
@@ -94,3 +97,5 @@ def test_failed_init_keeps_start_disabled_and_refresh_reconnects(
     wait_until(lambda: tab.start_btn.isEnabled(), message="reconnect")
     assert calls == ["initialize", "initialize"]
     assert tab.account_combo.count() == 1
+    # None of the second attempt is left for the next test
+    assert tab._init_worker.wait(5000)

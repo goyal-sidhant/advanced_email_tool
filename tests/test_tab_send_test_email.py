@@ -85,7 +85,7 @@ def test_test_send_uses_account_from_dropdown(tab, monkeypatch):
     assert selected == ["office@firm.com"]
 
 
-def test_test_send_runs_off_the_ui_thread(tab, monkeypatch):
+def test_test_send_runs_off_the_ui_thread(tab, monkeypatch, wait_until):
     _patch_confirm(monkeypatch, FakeMessageBox.Yes)
 
     monkeypatch.setattr(
@@ -109,6 +109,9 @@ def test_test_send_runs_off_the_ui_thread(tab, monkeypatch):
     worker = getattr(tab, "_test_worker", None)
     assert worker is not None, "test send should run through a worker thread"
     assert worker.wait(5000)
+    # Let the window handle the result while the stand-ins of this test are in
+    # place: its "Test Sent" must never reach the next test
+    wait_until(lambda: tab.test_btn.isEnabled(), message="result handled")
 
     assert len(calls) == 1
     send_thread, sent_email = calls[0]

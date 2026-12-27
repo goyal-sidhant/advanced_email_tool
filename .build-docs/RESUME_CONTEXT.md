@@ -15,10 +15,13 @@
   03-11-2026. Also 82 passed on the author's own PC on 13-11-2026 (Windows 11, Python 3.14.10,
   PyQt5 5.15.11 off-screen), in a throwaway copy with Outlook blocked, and again on 26-12-2026. Not
   yet run on an office PC. They do not notice even grave faults
-  (`Phase 0.1 facts - Check of 26-12-2026.md`, Section 2.1).
+  (`Phase 0.1 facts - Check of 26-12-2026.md`, Section 2.1). **Since 27-12-2026: 183 passed**, the 82
+  and 101 of the fence (sub-phase 0.1, part A), in about a minute. With the fence the suite may run in
+  the second working copy itself: `py -3.14 -B -m pytest` from its top.
 - **The Build Plan is approved** (`.build-docs/BUILD_PLAN.md`; the author's "Go ahead" on
-  21-11-2026, Decided 43) **and step .1 of sub-phase 0.1 is done (26-12-2026)**: its plan,
-  `.build-docs/Phase 0.1 Plan - Safety net.md`, is approved for tests. Next is the author's "next"
+  21-11-2026, Decided 43) **and sub-phase 0.1 is at step .2**: its plan,
+  `.build-docs/Phase 0.1 Plan - Safety net.md`, is approved for tests (26-12-2026), and part A of
+  five, the fence, is done (27-12-2026). Next is part B, at the author's word
   (Decisions Log, Session 2; *Exact next action*, step 2).
   The first repair is "the record of a run": Change 1 of the Brief, widened to points
   (a)-(l), 19 defects (G1-G3, G5, G43, G44-G48, G70, G71, G73-G76, G78, G116, G129), contracts
@@ -77,8 +80,9 @@
 - **Open:** no business question asked so far is waiting; the questions listed in the Build Plan,
   Section 3, are asked at each sub-phase's step .1. The office-PC checks (Decisions Log, Session 0, *Open*:
   checks 1-13; check 8 answered, check 7 answered by Q1 except OneDrive); the "to confirm when
-  planned" points in the Brief, asked when their change is planned; the author's "next" for step .2
-  of 0.1; which of the bug hunt's other 86 defects and of the 61 new points to fix after the first
+  planned" points in the Brief, asked when their change is planned; the author's word for part B of
+  step .2 of 0.1, and a yes or no to one small file at the top of the project (plan of 0.1, 16.5);
+  which of the bug hunt's other 86 defects and of the 61 new points to fix after the first
   repair, and in what order (its 29 questions were
   answered on 21-11-2026: see below); two facts the author still has to give for those answers
   (BH9: the length of the shortest client code; BH22: whether any email uses a picture from the
@@ -112,25 +116,29 @@
 
 1. **The Build Plan is approved** (21-11-2026, Decided 43). If the author later asks for a change
    to it, change the plan, its change log and the Decisions Log, and commit.
-2. **Now: sub-phase 0.1 (the safety net). Step .1 is done (26-12-2026); wait for the author's
-   "next".** The plan, `.build-docs/Phase 0.1 Plan - Safety net.md`, is approved for tests; read its
-   Section 13 for the steps. The work is done in the second working copy,
+2. **Now: sub-phase 0.1 (the safety net), step .2 (tests first). Part A, the fence, is done
+   (27-12-2026); wait for the author's word for part B.** The plan, `.build-docs/Phase 0.1 Plan -
+   Safety net.md`, is approved for tests; read its Section 13 for the steps and its 16.4 for what
+   part A has decided. The work is done in the second working copy,
    `C:\Apps-dev\advanced_email_tool` (a git worktree of this repository, branch `record-of-a-run`:
    P1). After every commit there, the project folder inside OneDrive is moved forward to the same
-   commit with `git merge --ff-only record-of-a-run` (P2). After "next", in this order:
-   - **Before .2 (the coder):** write `pytest.ini` and `requirements-dev.txt` at the top of the second
-     working copy, word for word from Section 6.2 of the plan. Run the 82 tests under them in a
-     throwaway copy with Outlook blocked (lesson 14), never in the second working copy. If only the
-     reconnect test is red, run once more (a known timing fault, corrected in part A). Commit.
-   - **Step .2, part A, the fence (the test writer):** a new sub-agent with a clean slate, on Opus 5.6
-     (state the model). The message that starts it names the step and the files to read (CLAUDE.md, the
-     plan, the Brief, the fact sheets the plan cites) and retells nothing, also not the trials of the
-     plan (P27). It works in a throwaway copy until the fence stands (P35), shows each check able to fail
-     (Section 11), makes spikes SP1 and SP2, and corrects the two timing tests of 10.13.
-   - Then: the suite run by the coder, commit, the project folder moved forward, the status lines, a
-     plain-English report, STOP. Parts B to E follow, each at its own "next".
+   commit with `git merge --ff-only record-of-a-run` (P2). After the author's word, in this order:
+   - **The file of 16.5, only after the author's yes:** the test writer adds it at the start of part B,
+     as Section 16.5 of the plan says; the coder adds it to the plan's Sections 6.1, 6.3, 7 and 8.8 and
+     to the Build Plan's list of files (Section 4). After a no, 16.5 says so, and nothing else changes.
+   - **Step .2, part B (the test writer):** first the 13 small points that the last look at part A has
+     left (plan, 16.6). Then the pretend Outlook, the made-up office, the driver of the window, T6, the
+     marked checks of the first repair (the 19, G145, G146), spike SP5, and "Cancel during the pause"
+     corrected (plan, Sections 6.3, 8.4 to 8.7, 10.3 to 10.5, 10.13). A new sub-agent
+     with a clean slate, on Opus 5.6 (state the model). The message that starts it names the step and
+     the files to read (CLAUDE.md, the plan, the Brief, the fact sheets the plan cites, the files of
+     part A) and retells nothing, also not the trials of the plan (P27). It works in a throwaway copy
+     with Outlook blocked (lesson 14) and shows each check able to fail (Section 11).
+   - Then: independent checkers look at it (in part A they found what the writer could not see); the
+     test writer settles their points; the suite run by the coder; commit; the project folder moved
+     forward; the status lines; a plain-English report; STOP. Parts C to E follow, each at its own "next".
    - No app file is changed in 0.1. Tests are run only in the second working copy or in a throwaway
-     copy, never in the project folder.
+     copy, never in the project folder, and never more than about six test programs at once (lesson 21).
 3. Then 1.1, 1.2 and 1.3 in that order, each through the nine steps. At each step .1: read the full
    entries of that sub-phase's defects in `BUG_HUNT_details_advanced_email_tool.md` (their line
    numbers are for v1.8.0), and ask that sub-phase's questions from the Build Plan one at a time.
@@ -191,6 +199,11 @@
   plan's Section 6.2; the 82 tests passed under them in a throwaway copy with Outlook blocked.
 - 26-12-2026 | 0.1.2 Tests first, part A (the fence) | in progress | The test writer (a new sub-agent with
   a clean slate) is writing it in a throwaway copy, `C:\Apps-dev\_claude-scratch\part_a`.
+- 27-12-2026 | 0.1.2 Tests first, part A (the fence) | done | 55 new checks (101 with their
+  variants), each seen red with a planted fault; 183 tests pass; no app file changed. Checked in four
+  rounds by thirteen independent checkers (plan of 0.1, 16.4), and the last changes by two more, who left
+  13 small points for the start of part B (16.6). Waiting for the author's word for part B, and for a yes
+  or no to the one small file of 16.5.
 
 ## Hard-won lessons
 
@@ -216,8 +229,10 @@ From the git history (each was a real failure in use) and from the adoption audi
    loaded data.
 9. **openpyxl's read-only mode trusts the file's own "used range" note**: a workbook exported by other
    software can load only its first rows (G25).
-10. **Running the tests creates `.app_data/` inside the project folder** (logs, templates). It is
-    ignored by git; run them in a copy when the working folder must stay untouched.
+10. **Without the fence of 0.1, running the tests creates `.app_data/` inside the project folder**
+    (logs, templates; git ignores it). That holds for version 1.8.0 on `main`: run its tests only in a
+    copy. Since part A of 0.1 (27-12-2026) a run writes nothing there and refuses to start beside such a
+    folder.
 11. **This cloud session cannot open the window, Outlook, Excel or the office share.** Anything that
     depends on them is an office-PC check; dummy data only, never real client files.
 12. **One `Send()` per email.** `core/outlook_sender.py` hands each email to Outlook once; it goes
@@ -234,7 +249,10 @@ From the git history (each was a real failure in use) and from the adoption audi
     an experiment in the project folder: copy the tracked files elsewhere (`git archive`), and put
     two small stand-in files at the root of the copy, `win32com/__init__.py` and `pythoncom.py`, each
     raising ImportError. Run from that root and they take the place of the real ones, so nothing can
-    reach Outlook; the 82 tests pass that way. The bug hunt of 13-11-2026 worked like this.
+    reach Outlook; the 82 tests pass that way. The bug hunt of 13-11-2026 worked like this. A script in a
+    subfolder, started by its path, does not find them: set `PYTHONPATH` to that root as well (found on
+    26-12-2026). Since part A of 0.1 the test suite itself may run in the second working copy; the app
+    and every experiment still need such a copy.
 15. **Give Codex a clean copy, not the project folder.** A copy made with `git archive` holds the
     tracked files only, so `.app_data` (real client addresses) is never within its reach. One copy
     per job lets several Codex jobs run at once.
@@ -254,3 +272,19 @@ From the git history (each was a real failure in use) and from the adoption audi
     A check counts only when it was seen green on today's app and red with its break.
 20. **Stop a Codex job from PowerShell, by its process number.** The companion's `cancel` fails from
     Git Bash (it calls `taskkill` with a path that Bash rewrites). Stop only your own.
+21. **Never many test programs at once.** openpyxl loads numpy where that is installed, and numpy
+    reserves memory for each of the PC's 22 processors: 702 MB in every test program, 27 MB with
+    `OPENBLAS_NUM_THREADS=1` (which `tests/conftest.py` sets). On 26-12-2026 a helper started sixty at
+    once to imitate a busy PC: the memory ran out, two of the author's other programs closed, and the
+    helper's run was lost. At most about six at a time, all helpers together.
+22. **Every quick try is written into `tests/`.** A test file beside the code, named on the command
+    line, runs without the fence: it uses the `.app_data` beside the code, and the real Outlook is within
+    its reach (plan of 0.1, 16.4, point 1, and 16.5). A plain script has no fence at all: run it only in a
+    copy with the two files of lesson 14.
+23. **Let somebody else try to get past a protection, and look again after every repair.** The test writer
+    had found and closed two holes in its own fence; five fresh checkers, each from another side, still
+    found 45 points, three of them serious. After each round of repairs fresh eyes found something again (14
+    points, then 12, 11 and 13, none serious): a small repair can open more than it closes. Give each checker
+    one question and a copy of their own, let the writer settle the joined list and take a repair back where
+    it opens more than it closes, and let somebody new look at the repairs alone. Stop when a round finds
+    nothing that lets a test reach something real or be green for nothing; write the rest down for the next part.

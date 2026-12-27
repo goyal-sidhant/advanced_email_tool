@@ -15,7 +15,8 @@
 
 **Contents:** 1 How the check was made · 2 What it means for the plan · 3 Index of the new points ·
 4 The ways something can reach the wrong person · 5 Habits that hold until the repairs are in ·
-6 The new points in full · 7 Found later the same day: G199 to G204
+6 The new points in full · 7 Found later the same day: G199 to G204 · 8 G71 can happen without another
+fault (27-12-2026)
 
 ---
 
@@ -1906,3 +1907,26 @@ already. None is repaired in 0.1.
 - **The repair (an idea):** Empty the list together with the title.
 - **Where in the code:** ui/tab_attachments.py:377-380
 - **Found as:** on the way, while point 3-22 was tried
+
+---
+
+## 8. G71 can happen without another fault (27-12-2026)
+
+G71 of the bug hunt: a save of the progress that fails is only written into the app's log; sending goes on,
+and Resume later sends the same emails again. Its line there says "only when something else fails". A
+checker of the safety net's part A has seen it with nothing else wrong. The app's own code saved the
+progress file again and again, in a made-up data folder on the author's PC:
+
+| Between two saves | Saves | Refused by Windows |
+|---|---|---|
+| no pause (three trials) | 26,606 · 37,380 · 35,870 | 3 · 5 · none |
+| 2 or 10 milliseconds | 37,640 | none |
+
+Windows said "access denied" (`WinError 5`) at the moment in which the finished new file was to take the
+place of the old one (`utils/file_utils.py:29`). In one of 11,089 runs of eight emails it was the last save:
+all eight had gone, and the file still said `in_progress`.
+
+**What it means.** On this PC it is very rare: in a real run at least a second lies between two emails, and
+only the last two saves of a run follow each other without a pause. How often it happens in the shared
+folder on the office's server nobody has tried. The plan of 1.3 takes it into account (plan of 0.1, Section
+15): a second try after a moment would probably cure most of it.

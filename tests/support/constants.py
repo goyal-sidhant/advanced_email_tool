@@ -1,0 +1,266 @@
+"""
+FILE: tests/support/constants.py
+
+PURPOSE: Every fixed value that the test helpers and the tests share (Standard 6).
+
+CONTAINS:
+- time limits            — WAIT_SECONDS, HOLD_SECONDS and those of a small copy
+- exit codes             — what a run says when it ends
+- T7                     — its switch, its file and the sentence it is skipped with
+- markers                — their names, and what `closes_in` may say (plan of 0.1, P22)
+- the fence              — the app's seven data names, its logger, the ways to reach Outlook and to start
+                           a program, the refusals, and what a report or a dying run says
+- the small copy         — which parts of the project it holds, what is written into it, and which settings
+                           of the PC are kept from it
+- TITLE_...              — the title of every box and file window of the app, as version 1.8.0 shows it
+
+DEPENDS ON:
+- nothing
+
+USED BY:
+- tests/conftest.py, the other files of tests/support/ and the test files
+
+RULES FOR THIS FILE:
+- Locked, because later parts import them (plan of 0.1, 8.1): WAIT_SECONDS, HOLD_SECONDS, T7_SWITCH,
+  T7_FILE_NAME, T7_SKIP_REASON and every TITLE_... None of these is renamed; a later part adds its own at
+  the end. All other names here are the fence's own and may change with it.
+- When a later version of the app rewords a title, the value changes here and the name stays.
+- The name of a title follows one rule: TITLE_, the title in capitals, "_" for whatever stands
+  between two words, and _QUESTION for a question mark.
+
+CHANGE LOG:
+| Date       | Change  | Why                                  |
+|------------|---------|--------------------------------------|
+| 26-12-2026 | Created | Sub-phase 0.1, part A (the fence)    |
+| 27-12-2026 | Changed | What five checkers found (16.4)      |
+| 27-12-2026 | Changed | What three more found (16.4)         |
+| 27-12-2026 | Changed | What the last two found (16.4)       |
+"""
+
+# =============================================================================
+# TIME LIMITS, IN SECONDS
+# =============================================================================
+WAIT_SECONDS = 5  # a test waits this long for something, and the fence for a worker left at work; then it is red
+HOLD_SECONDS = 30  # a worker thread stands this long at a hold; then it goes on by itself (part B)
+SMALL_COPY_SECONDS = 60  # a program in a small copy of the project may run this long; then it is ended
+LOOK_AGAIN_SECONDS = 0.05  # so often is looked whether it, or a worker, has ended; Ctrl+C is heard between two looks
+
+# How often the window is asked to handle what is waiting, at the end of a test. One round is enough for
+# a result that is already there; the others are for what the handling of it sets off.
+SETTLE_ROUNDS = 3
+
+# =============================================================================
+# EXIT CODES OF A RUN, AND OF THE PRACTICE WINDOW (part E)
+# =============================================================================
+EXIT_GREEN = 0
+EXIT_FAILED = 1  # a check is red, or a test ran into the time limit of pytest.ini
+EXIT_REFUSED = 4  # the run did not start: F1, F13 or a wrong marker
+
+# =============================================================================
+# T7, THE ONE CHECK THAT OPENS AN EMAIL IN THE REAL OUTLOOK
+# =============================================================================
+T7_SWITCH = "AET_REAL_OUTLOOK_SMOKE"  # the environment variable that `Run T7.bat` sets
+T7_SWITCHED_ON = "1"  # any other value counts as off, which is the safe side
+T7_FILE_NAME = "test_office_pc_smoke.py"
+T7_SKIP_REASON = (
+    "T7 opens one email in the real Outlook. Start it with tests\\manual\\Run T7.bat"
+)
+
+# =============================================================================
+# MARKERS (their descriptions stand in pytest.ini)
+# =============================================================================
+MARKER_PINS_TODAY = "pins_today"
+MARKER_OFFICE_PC = "office_pc"
+
+PIN_NAMES = ("gap", "closes_in", "note")  # what a pins_today marker may hold; the first two are a must
+PIN_GAP_PATTERN = r"G\d+"  # one gap for each marker, such as G2
+# What closes a fault (P22): a sub-phase such as 1.1, a change of the Brief such as Change 7, or a word
+PIN_CLOSES_IN_PATTERN = r"\d+\.\d+|Change \d+|decided|not decided|accepted"
+
+# =============================================================================
+# THE FENCE
+# =============================================================================
+# The names in config.py that say where the app keeps its data, and where each one lies inside the
+# data folder ("" is the folder itself)
+DATA_NAMES = {
+    "USER_DATA_DIR": "",
+    "TEMPLATES_DIR": "templates",
+    "SESSIONS_DIR": "sessions",
+    "LOGS_DIR": "logs",
+    "RECIPIENT_LISTS_DIR": "recipient_lists",
+    "CHECKPOINTS_DIR": "checkpoints",
+    "PREFERENCES_FILE": "preferences.json",
+}
+SHIPPED_DATA_FOLDER_NAME = ".app_data"  # beside config.py; tests never use this name for a folder of theirs
+APP_LOGGER_NAME = "AdvancedEmailTool"
+
+SECOND_WORKING_COPY = "C:\\Apps-dev\\advanced_email_tool"
+# For a test run and for the practice window; true in the author's project folder, and in the second working copy
+# itself when a run, or the app, has left a data folder there
+DATA_FOLDER_REFUSAL = (
+    "Not started: the data folder {folder} lies beside the code and may hold the office's real data. "
+    f"Use the second working copy, {SECOND_WORKING_COPY}; there too such a folder must be gone first."
+)
+DATA_FOLDER_HAS_APPEARED = (
+    "The app's own data folder has appeared, so something has got past the data fence: {folder}. "
+    "Look what is in it and delete it: the next run would be refused beside it"
+)
+
+OUTLOOK_PROGRAM = "Outlook.Application"
+WAY_ENSURE_DISPATCH = "EnsureDispatch"  # the app's first way to connect to Outlook
+WAY_DISPATCH = "Dispatch"  # its second way, tried when the first one fails
+OUTLOOK_MODULES = ("pythoncom", "win32com", "win32com.client")
+
+# The app gives another message when Outlook's error holds certain words, such as "not registered" or "server
+# unavailable" (core/outlook_sender.py:27-36 and :135-138). No refusal of the fence may hold one, or a check
+# would see that other message; tests/test_safety_net_fence.py asks the app itself.
+OUTLOOK_REFUSAL = "Outlook is shut out of this run, and the test has put no pretend one in its place"
+REAL_OUTLOOK_REFUSAL = f"The real Outlook is for T7 alone, and its switch {T7_SWITCH} is off"
+T7_SWITCH_REFUSAL = (
+    f"Not started: the switch {T7_SWITCH} is on, and with it only tests/{T7_FILE_NAME} may run. "
+    "Name that file and nothing else, or take the switch away."
+)
+PROGRAM_REFUSAL = "No test starts another program: {command}"
+
+BEFORE_THIS_TEST = "Before this test began: "  # stands in front of what no test, or an earlier one, has caused
+BODY_NEVER_RAN = "Not by this test, whose body never ran: "  # in front of what is found around such a test
+
+# The report of a test file that does so (tests/conftest.py, pytest_make_collect_report)
+MADE_WHILE_LOADED = (
+    "This file makes a Qt application or a window while it is loaded. The run has its application already: a test asks "
+    "for the fixture `qapp`. A window belongs into a test: made here, it saves into a folder that no test looks at"
+)
+
+# What a run says when it ends in its middle, where pytest itself does not get to speak any more
+RUN_ENDED_BY_SYS_EXIT = "This run was ended by sys.exit(), in the window's own code or in a worker thread"
+RUN_ENDED_BY_QT = "This run was ended by Qt: {message}"
+RUN_ENDED_BY_A_SECOND_APPLICATION = "This run cannot go on: a second Qt application was made, as main.main() does"
+RUN_ENDED_WHERE = "It happened in: {test}"
+
+# What Python reports when it is about to start a program (its "audit events"), each with the place of the
+# command among the details that come with it. All other ways go through one of these: os.popen and asyncio
+# through subprocess, os.spawnl and os.execl through their kin. multiprocessing is reported as
+# _winapi.CreateProcess alone; of its details only the name of the program can be used, because the command
+# line arrives garbled there (tried with Python 3.14.10).
+EVENTS_THAT_START_A_PROGRAM = {
+    "subprocess.Popen": 1,
+    "_winapi.CreateProcess": 0,
+    "os.system": 0,
+    "os.startfile": 0,
+    "os.spawn": 2,
+    "os.exec": 1,
+}
+
+# =============================================================================
+# THE SMALL COPY OF THE PROJECT (tests/support/small_copy.py)
+# =============================================================================
+# What it holds of the project. Named one by one, so that a data folder can never come along.
+SMALL_COPY_APP_PARTS = ("config.py", "main.py", "requirements.txt", "core", "data", "resources", "ui", "utils")
+SMALL_COPY_TEST_PARTS = ("pytest.ini", "tests/conftest.py", "tests/support", "tests/manual")
+COMPILED_FOLDER_NAME = "__pycache__"
+
+# The second lock on Outlook (plan of 0.1, P35): two files that Python finds before the PC's own pywin32. They lie
+# at the top of the copy, and once more in a folder that every program of the copy has on its import path: for a
+# program started by its path, such as tests/manual/practice_window.py, the top of the copy is not there
+BLOCKED_MODULE_FILES = ("pythoncom.py", "win32com/__init__.py")
+BLOCKED_MODULE_MESSAGE = "Outlook is blocked in this copy of the project"
+BLOCKED_MODULE_TEXT = f'raise ImportError("{BLOCKED_MODULE_MESSAGE}")\n'
+
+# Settings of the PC that no program in a copy may see, beside all that begin with PYTEST_: another temporary
+# folder; no look into the program's own folder; colours in what is printed, which the checks compare
+KEPT_FROM_A_SMALL_COPY = (T7_SWITCH, "TMPDIR", "PYTHONSAFEPATH", "PY_COLORS", "FORCE_COLOR")
+
+# The one file of a made-up data folder beside the code
+MADE_UP_DATA_FILE = f"{SHIPPED_DATA_FOLDER_NAME}/preferences.json"
+MADE_UP_DATA_TEXT = '{"theme": "dark"}'
+
+# =============================================================================
+# THE TITLES OF THE APP'S BOXES AND FILE WINDOWS
+# =============================================================================
+# --- Start of the program (main.py) ---
+TITLE_MISSING_DEPENDENCIES = "Missing Dependencies"
+TITLE_STARTUP_ERROR = "Startup Error"
+
+# --- Main window: the menus File, Profile and Help, the restore and the close ---
+TITLE_RESTORE_PREVIOUS_SESSION_QUESTION = "Restore Previous Session?"
+TITLE_NEW_SESSION_QUESTION = "New Session?"
+TITLE_WARNING = "Warning"
+TITLE_SENDING_IN_PROGRESS = "Sending in Progress"
+TITLE_ABOUT_ADVANCED_EMAIL_TOOL = "About Advanced Email Tool"
+TITLE_ABOUT_PROFILES = "About Profiles"
+TITLE_SAVE_PROFILE = "Save Profile"  # file window
+TITLE_PROFILE_SAVED = "Profile Saved"
+TITLE_SAVE_ERROR = "Save Error"
+TITLE_LOAD_PROFILE = "Load Profile"  # file window
+TITLE_LOAD_PROFILE_QUESTION = "Load Profile?"
+TITLE_PROFILE_LOADED = "Profile Loaded"
+TITLE_INVALID_PROFILE = "Invalid Profile"
+TITLE_LOAD_ERROR = "Load Error"
+TITLE_EXCEL_FILE_NOT_FOUND = "Excel File Not Found"
+TITLE_SOME_ATTACHMENTS_MISSING = "Some Attachments Missing"
+TITLE_ATTACHMENT_FOLDER_NOT_FOUND = "Attachment Folder Not Found"
+
+# --- Used on several tabs ---
+TITLE_ERROR = "Error"
+TITLE_OVERWRITE_QUESTION = "Overwrite?"
+
+# --- Excel tab ---
+TITLE_SELECT_EXCEL_FILE = "Select Excel File"  # file window
+TITLE_ERROR_LOADING_FILE = "Error Loading File"
+TITLE_VALIDATION_ERROR = "Validation Error"
+TITLE_VALIDATION_COMPLETE = "Validation Complete"
+TITLE_EMAIL_VALIDATION_ISSUES = "Email Validation Issues"
+TITLE_SAVE_EXCEL_TEMPLATE = "Save Excel Template"  # file window
+TITLE_TEMPLATE_EXPORTED = "Template Exported"
+TITLE_EXPORT_ERROR = "Export Error"
+
+# --- Compose tab and its letter box ---
+TITLE_SAVE_TEMPLATE = "Save Template"  # input box
+TITLE_DELETE_TEMPLATE_QUESTION = "Delete Template?"
+TITLE_IMPORT_FILE = "Import File"  # file window
+TITLE_IMPORT_CONTENT = "Import Content"
+TITLE_IMPORT_ERROR = "Import Error"
+TITLE_UNSUPPORTED = "Unsupported"
+TITLE_LIMITED_SUPPORT = "Limited Support"
+TITLE_TEXT_COLOR = "Text Color"  # colour chooser
+TITLE_HIGHLIGHT_COLOR = "Highlight Color"  # colour chooser
+TITLE_NO_TABLE_FOUND = "No Table Found"
+TITLE_SELECT_IMAGE = "Select Image"  # file window
+TITLE_NO_IMAGE = "No Image"
+TITLE_IMAGE_ERROR = "Image Error"
+
+# --- Attachments tab ---
+TITLE_SELECT_FILES_TO_ADD = "Select Files to Add"  # file window
+TITLE_SELECT_ATTACHMENTS_FOLDER = "Select Attachments Folder"  # folder window
+TITLE_SCAN_ERROR = "Scan Error"
+TITLE_ALL_MATCHED = "All Matched"
+TITLE_UNMATCHED_IDENTIFIERS = "Unmatched Identifiers"
+TITLE_SAVE_MATCH_REPORT = "Save Match Report"  # file window
+TITLE_REPORT_GENERATED = "Report Generated"
+TITLE_REPORT_NOT_SAVED = "Report Not Saved"
+
+# --- Recipients tab ---
+TITLE_SAVE_RECIPIENT_LIST = "Save Recipient List"  # input box
+TITLE_DELETE_LIST_QUESTION = "Delete List?"
+TITLE_PARTIAL_LOAD = "Partial Load"
+
+# --- Send tab: before and during a run ---
+TITLE_NEW_OUTLOOK_DETECTED = "New Outlook Detected"
+TITLE_RECIPIENTS_WITHOUT_ATTACHMENTS = "Recipients Without Attachments"
+TITLE_SEND_TEST_EMAIL = "Send Test Email"
+TITLE_TEST_SENT = "Test Sent"
+TITLE_TEST_FAILED = "Test Failed"
+TITLE_CONFIRM_SEND = "Confirm Send"
+TITLE_CONFIRM_DISPLAY = "Confirm Display"
+TITLE_RESUME_FAILED = "Resume Failed"
+TITLE_NOTHING_TO_RETRY = "Nothing to Retry"
+
+# --- Send tab: the boxes at the end of a run ---
+TITLE_COMPLETE = "Complete"
+TITLE_COMPLETE_WITH_ERRORS = "Complete with Errors"
+TITLE_SENDING_STOPPED = "Sending Stopped"
+TITLE_SEND_ERROR = "Send Error"
+
+# =============================================================================
+# ADDED BY LATER PARTS (each part under a heading of its own)
+# =============================================================================

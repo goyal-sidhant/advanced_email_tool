@@ -5,8 +5,8 @@
 > code (CLAUDE.md, *The Build Plan*). Every piece of work below ("sub-phase") then goes through the
 > nine steps of the Build Loop in CLAUDE.md, one step per "next".
 >
-> **Status: approved by you on 21-11-2026 ("Go ahead"; Decisions Log, Decided 43). Sub-phase 0.1 has
-> its plan; nothing in the app has been changed.**
+> **Status: approved by you on 21-11-2026 ("Go ahead"; Decisions Log, Decided 43). Sub-phase 0.1 is
+> at step .2; nothing in the app has been changed.**
 > Your approval covers the order of the work and the new files listed in Section 4. It does
 > not approve any wording on screen or any of the questions in Section 3: each of those comes to you
 > at the first step of its sub-phase. The questions there are short previews: where one holds two
@@ -19,15 +19,15 @@
 
 | Sub-phase | .1 Plan | .2 Tests | .3 Code | .4 Disputes | .5 Break-it | .6 Review | .7 Answers | .7b | .8 Settle | .9 Close |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 0.1 The safety net | done 26-12-2026 | part A in progress | — | — | — | — | — | — | — | — |
+| 0.1 The safety net | done 26-12-2026 | part A of five done 27-12-2026 | — | — | — | — | — | — | — | — |
 | 1.1 Safe buttons | — | — | — | — | — | — | — | — | — | — |
 | 1.2 The record of a run | — | — | — | — | — | — | — | — | — | — |
 | 1.3 A failed save, a changed email | — | — | — | — | — | — | — | — | — | — |
 
-"—" means not started. **Now:** sub-phase 0.1, step .1 is done: its plan is
-approved for tests (`Phase 0.1 Plan - Safety net.md`). **Next**, at your word: the two small files
-(`pytest.ini`, `requirements-dev.txt`), then step .2, part A, the fence. Step .2 has five parts, A to
-E, each with a commit and a stop.
+"—" means not started. **Now:** sub-phase 0.1, step .2, which has five parts, A to E, each with a
+commit and a stop. Part A, the fence, is done: a test run can no longer touch the office's data or the
+real Outlook. **Next**, at your word: part B, the pretend Outlook, the made-up office, the helper that
+drives the real window, and the checks of the Send tab.
 
 ---
 
@@ -550,3 +550,4 @@ app on one PC cannot see a run going on another PC, because all PCs share one da
 | 21-11-2026 | Approved; sub-phase 0.1 started at step .1 | Your reply "Go ahead" (Decisions Log, Decided 43) |
 | 26-12-2026 | Only the note under the tracker brought up to date | You answered the three questions of 0.1 on 21-11-2026. The points a fresh check found for this plan stand in `Phase 0.1 facts - Check of 26-12-2026.md`, Section 2.3, and wait for you |
 | 26-12-2026 | Step .1 of 0.1 done. G145 and G146 join the 19 faults as marked checks; pointers to the fresh check added to the notes of 1.1 and 1.2; one more question named for 1.1 (G160); a way past the fence is never marked as today's behaviour | Your "go ahead, finish the plan and write the staff note" (Decisions Log, Decided 49 and 50), and Codex's check of the plan of 0.1 (its Section 16.3) |
+| 27-12-2026 | Only the tracker and the note under it brought up to date: step .2 of 0.1, part A (the fence) done | Your "go ahead with the next step" (Decisions Log, Session 2, Message 6) |
