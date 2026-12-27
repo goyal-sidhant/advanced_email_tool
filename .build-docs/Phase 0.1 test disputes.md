@@ -249,3 +249,17 @@ workbook that is not found, so the plan of Change 11 should name this way as wel
 ("Do not let the automatic save or closing overwrite those parts of the saved session before then") covers it.
 
 **Where the sheets differ from what happens:** nothing came up.
+
+---
+
+## Part E: the author's two tools (28-12-2026)
+
+**Disputes: none.** Every check of `tests/test_safety_net_tools.py` is green on version 1.8.0, and T7 is skipped. What was
+red on the way was a mistake in a check, or a point the plan leaves open (the second kind of the plan's Section 13); each is
+corrected or decided, and the rulings stand in the plan, Section 16. One variant writes down a fault of the app in passing,
+as the plan's Section 10.11 says, and carries the marker `pins_today`: `test_practice_switches_do_what_they_say[save fails]`
+(G71, 1.3: a run goes on to its end although nothing of it is saved).
+
+**New faults of the app:** none came to light in this part.
+
+**Where the sheets differ from what happens:** nothing came up beyond the table of part A.

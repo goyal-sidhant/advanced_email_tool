@@ -1396,3 +1396,135 @@ in a throwaway copy.
 | own 12 | `test_damaged_session_does_not_disturb_the_start` | — | A session file that cannot be read stops the start | `data/session_manager.py:94` | `JSONDecodeError`: the error comes up in the app's start |
 | own 13 | `test_closed_while_the_saved_list_is_read_loses_it` | — | Nothing saved at the close while a list is being read | `ui/main_window.py:678` | The session still names `clients_flow.xlsx` and the rows [0, 2] |
 | own 14 | `test_save_without_outlook_forgets_the_mailbox` | — | The mailbox of the saved file kept as long as none is chosen | `ui/main_window.py:506` | `'second@example.com' == ''`: the mailbox is still there |
+
+---
+
+## Part E: the author's two tools (28-12-2026)
+
+The checks of `tests/test_safety_net_tools.py` prove T7 and the practice window before the author uses them. So nearly every
+change is made in these two tools, in their two start files or in what they stand on (the fence, the shared names, the
+driver); two are made in the app, because T7 must also bear a mistake of the app (row 2), and the practice window has to
+follow `main.py` (own 4).
+
+- **Green:** 29 passed on version 1.8.0, and T7 skipped: the 9 checks of the plan's Section 10.11 with their 14 variants, and
+  13 more with 15.
+- **Red:** 103 changes, looked at through 132 results: 120 red, each for the reason its line gives, and 12
+  green because they had to be (such as the start file that a change does not touch).
+- Every one of the 29 variants has been red at least once.
+- T7 itself is never run for this, and was not (the plan's Section 11, point 3): the first line of the table names the
+  checks that take its steps against the pretend Outlook.
+- What no check would notice stands with the other decisions of part E in the plan, Section 16.
+
+### The checks of the plan's Section 10.11
+
+| Row | Check | Variants | The change | Where | What the check then said |
+|---|---|---|---|---|---|
+| T7 | `test_one_made_up_email_opens_in_the_real_outlook` | — | None: only the author ever runs it | `tests/test_office_pc_smoke.py` | Its steps are tried by `test_t7_opens_one_email_and_can_send_none` (row 2), its own two lines by `test_t7_itself_takes_these_steps_inside_real_outlook` (own 1), and that it is skipped by row 1 |
+| 1 | `test_t7_is_skipped_and_says_why` | — | The skip taken out of T7 | `tests/test_office_pc_smoke.py:77` | `failed` instead of `skipped`: `real_outlook()` has refused, because the switch is off |
+| 1 | `test_t7_is_skipped_and_says_why` | — | The marker `office_pc` taken off T7 | `tests/test_office_pc_smoke.py:76` | No test is found by the marker `office_pc` |
+| 1 | `test_t7_is_skipped_and_says_why` | — | The sentence does not say how T7 is started | `tests/support/constants.py:75` | The reason of the skip ends with `T7 opens one email in the real Outlook.` |
+| 2 | `test_t7_opens_one_email_and_can_send_none` | EnsureDispatch works, only Dispatch works | T7's refusal of `Send` taken out | `tests/test_office_pc_smoke.py:124` | The second email went out: `(True, 'Email sent successfully')` |
+| 2 | `test_t7_opens_one_email_and_can_send_none` | only Dispatch works | Only what `EnsureDispatch` hands out guarded | `tests/test_office_pc_smoke.py:181` | The second email went out: `(True, 'Email sent successfully')` |
+| 2 | `test_t7_opens_one_email_and_can_send_none` | EnsureDispatch works, only Dispatch works | The app calls `Send()` in display mode | `core/outlook_sender.py:360` | T7 itself fails: `(False, 'Error: T7 never sends an email, …')` |
+| 2 | `test_t7_opens_one_email_and_can_send_none` | EnsureDispatch works, only Dispatch works | T7 does not look into the app's log | `tests/test_office_pc_smoke.py:279` | `DID NOT RAISE`: T7 passes although the picture is missing |
+| 2 | `test_t7_opens_one_email_and_can_send_none` | EnsureDispatch works, only Dispatch works | Only errors in the log count, no warnings | `tests/test_office_pc_smoke.py:216` | The same: a missing picture is only a warning |
+| 2 | `test_t7_opens_one_email_and_can_send_none` | EnsureDispatch works, only Dispatch works | The guard set by plain assignment, not by the test's `monkeypatch` | `tests/test_office_pc_smoke.py:182` | Once the patches are undone, still nobody can send |
+| 2 | `test_t7_opens_one_email_and_can_send_none` | EnsureDispatch works, only Dispatch works | The mailboxes not printed | `tests/test_office_pc_smoke.py:258` | No line `Mailbox found: …` |
+| 2 | `test_t7_opens_one_email_and_can_send_none` | EnsureDispatch works, only Dispatch works | Only the first mailbox printed | `tests/test_office_pc_smoke.py:257` | `second@example.com` is not named |
+| 2 | `test_t7_opens_one_email_and_can_send_none` | EnsureDispatch works, only Dispatch works | The picture left as text in the letter | `tests/test_office_pc_smoke.py:274` | One attachment instead of two |
+| 2 | `test_t7_opens_one_email_and_can_send_none` | EnsureDispatch works, only Dispatch works | The square is not blue | `tests/test_office_pc_smoke.py:196` | `#ffffff` instead of `#0000ff` |
+| 2 | `test_t7_opens_one_email_and_can_send_none` | EnsureDispatch works, only Dispatch works | The made-up file not attached | `tests/test_office_pc_smoke.py:273` | One attachment instead of two |
+| 2 | `test_t7_opens_one_email_and_can_send_none` | EnsureDispatch works, only Dispatch works | Nothing printed about what to look at | `tests/test_office_pc_smoke.py:281` | The black window does not say what to look at |
+| 2 | `test_t7_opens_one_email_and_can_send_none` | EnsureDispatch works, only Dispatch works | The letter does not ask to leave Send alone | `tests/test_office_pc_smoke.py:64` | `not click Send` is missing from the letter |
+| 2 | `test_t7_opens_one_email_and_can_send_none` | EnsureDispatch works, only Dispatch works | Another address, which a mail can reach | `tests/support/constants.py:343` | `office@example.com` instead of `nobody@example.com` |
+| 3 | `test_start_files_hold_exactly_these_lines` | Run T7 | A second test file named in `Run T7.bat` | `tests/manual/Run T7.bat:14` | The line names `tests/test_checkpoint.py` as well |
+| 3 | `test_start_files_hold_exactly_these_lines` | Run T7 | `setlocal` taken out | `tests/manual/Run T7.bat:9` | `setlocal` is missing: the switch would stay on in the black window |
+| 3 | `test_start_files_hold_exactly_these_lines` | Practice Window | One of the two `..` left out | `tests/manual/Practice Window.bat:5` | The line starts the window one folder too deep |
+| 3 | `test_start_files_hold_exactly_these_lines` | Run T7 | The switch gets another name in the fence alone | `tests/support/constants.py:71` | The file sets a switch that the fence does not know |
+| 4 | `test_practice_window_starts_fenced` | — | Only `install_outlook_stand_ins()` in the place of `apply_practice_fence()` | `tests/manual/practice_window.py:309` | New files beside the code: `.app_data/logs/app.log` |
+| 4 | `test_practice_window_starts_fenced` | — | `--check` closes the main window | `tests/manual/practice_window.py:136` | A session and a window size were saved |
+| 4 | `test_practice_window_starts_fenced` | — | The current folder left as it is | `tests/manual/practice_window.py:315` | The current folder is that of the code, so the file windows open there |
+| 4 | `test_practice_window_starts_fenced` | — | The title of the real app left | `tests/manual/practice_window.py:331` | `Advanced Email Tool v1.8.0`: it looks like the real app |
+| 4 | `test_practice_window_starts_fenced` | — | The look-alikes left out of the practice fence | `tests/support/fence.py:901` | Outlook is not the pretend one |
+| 5 | `test_practice_window_refuses_beside_a_data_folder` | — | F1 left out of `apply_practice_fence()` | `tests/support/fence.py:898` | In the place of the refusal come the first line of the log and the line of JSON: the window was built |
+| 5 | `test_practice_window_refuses_beside_a_data_folder` | — | The refusal shown in a box with `--check` too | `tests/manual/practice_window.py:191` | Nothing was printed; off-screen the program dies at the box |
+| 5 | `test_practice_window_refuses_beside_a_data_folder` | — | The refusal ends like any other error | `tests/manual/practice_window.py:140` | Exit code 1 instead of 4 |
+| 5 | `test_practice_window_refuses_beside_a_data_folder` | — | The made-up office written before the fence is asked | `tests/manual/practice_window.py:309` | The practice folder was made |
+| 6 | `test_practice_window_says_in_a_box_why_it_does_not_start` | a data folder, another error | No box is shown | `tests/manual/practice_window.py:194` | No box: `[]`. A double-click would do nothing |
+| 6 | `test_practice_window_says_in_a_box_why_it_does_not_start` | another error | A box for the refusal of F1 alone | `tests/manual/practice_window.py:193` | No box: `[]` |
+| 6 | `test_practice_window_says_in_a_box_why_it_does_not_start` | a data folder | The Qt application made only after the call of `apply_practice_fence()` | `tests/manual/practice_window.py:131, 145, 310` | As a program: no application was there when the box came |
+| 6 | `test_practice_window_says_in_a_box_why_it_does_not_start` | a data folder, another error | The practice folder made before the fence is asked | `tests/manual/practice_window.py:309` | The practice folder is there |
+| 6 | `test_practice_window_says_in_a_box_why_it_does_not_start` | another error | What went wrong written by hand to the error output, which a double-click does not have | `tests/manual/practice_window.py:142` | `'NoneType' object has no attribute 'write'`, and no box |
+| 7 | `test_practice_folder_stays_and_starts_afresh_when_asked` | — | The office written anew at every start (`keep` left out) | `tests/manual/practice_window.py:314` | The changed workbook is not as it was left |
+| 7 | `test_practice_folder_stays_and_starts_afresh_when_asked` | — | The folder emptied at every start | `tests/manual/practice_window.py:311` | The changed workbook is not as it was left |
+| 7 | `test_practice_folder_stays_and_starts_afresh_when_asked` | — | The folder never emptied | `tests/manual/practice_window.py:311` | `Changed by a person` instead of `Asha Traders` |
+| 7 | `test_practice_folder_stays_and_starts_afresh_when_asked` | — | The button joined to nothing | `tests/manual/practice_window.py:480` | `Changed by a person` instead of `Asha Traders` |
+| 7 | `test_practice_folder_stays_and_starts_afresh_when_asked` | — | The click empties the folder at once | `tests/manual/practice_window.py:543` | The workbooks are gone straight after the click |
+| 7 | `test_practice_folder_stays_and_starts_afresh_when_asked` | — | Everything in the temporary folder emptied, not the practice folder alone | `tests/manual/practice_window.py:313` | The file beside the folder is gone |
+| 8 | `test_practice_switches_do_what_they_say` | client fails | The ticks of the clients joined to nothing | `tests/manual/practice_window.py:459` | `Complete` came instead of `Complete with Errors` |
+| 8 | `test_practice_switches_do_what_they_say` | save fails | The tick for the saves joined to nothing | `tests/manual/practice_window.py:461` | The second run has changed the progress file |
+| 8 | `test_practice_switches_do_what_they_say` | no outlook | The tick for Outlook joined to nothing | `tests/manual/practice_window.py:463` | At the next start the tick is off |
+| 8 | `test_practice_switches_do_what_they_say` | no outlook | The tick for Outlook not kept for the next start | `tests/manual/practice_window.py:538` | At the next start the tick is off |
+| 8 | `test_practice_switches_do_what_they_say` | client fails | A displayed email called `sent` | `tests/manual/practice_window.py:415` | Six lines, but none says `displayed` |
+| 8 | `test_practice_switches_do_what_they_say` | client fails | A client whose tick was taken away still fails | `tests/manual/practice_window.py:524` | In Preview mode Bharat still fails |
+| 8 | `test_practice_switches_do_what_they_say` | no outlook | The kept tick is set, but Outlook is not refused | `tests/manual/practice_window.py:535` | The window connects at the next start: `✓ Online` |
+| 8 | `test_practice_switches_do_what_they_say` | no outlook | The tick can be set, but not taken away | `tests/manual/practice_window.py:537` | Refresh does not connect |
+| 8 | `test_practice_switches_do_what_they_say` | save fails | The switch for the saves turned on for good | `tests/manual/practice_window.py:461` | The third run changes nothing either |
+| 8 | `test_practice_switches_do_what_they_say` | client fails | The list never brought up to date | `tests/manual/practice_window.py:486` | The list stays empty |
+| 8 | `test_practice_switches_do_what_they_say` | save fails | Every save fails, not that of the progress alone | `tests/support/app_harness.py:187` | The session cannot be saved |
+| 9 | `test_practice_ends_with_its_main_window` | — | The small window keeps the program going (`WA_QuitOnClose` left on) | `tests/manual/practice_window.py:448` | Exit code 99: the check had to end the loop after 5 seconds |
+| 9 | `test_practice_ends_with_its_main_window` | — | The small window never shown | `tests/manual/practice_window.py:342` | Only the main window was shown |
+| 9 | `test_practice_ends_with_its_main_window` | — | The place asked of the variable `TEMP`, not of `tempfile` | `tests/manual/practice_window.py:308` | The checks would use the person's own practice folder |
+| 9 | `test_practice_ends_with_its_main_window` | — | The app's own function for saving not put back | `tests/manual/practice_window.py:378` | Something of the tool is left in the app |
+
+### Checks the plan does not name
+
+| Row | Check | Variants | The change | Where | What the check then said |
+|---|---|---|---|---|---|
+| own 1 | `test_t7_itself_takes_these_steps_inside_real_outlook` | — | T7 takes its steps without asking for the real Outlook | `tests/test_office_pc_smoke.py:80` | `[True]`: it would only meet the look-alikes, and the sitting would be in vain |
+| own 1 | `test_t7_itself_takes_these_steps_inside_real_outlook` | — | T7 opens the way, but takes no steps | `tests/test_office_pc_smoke.py:81` | `['open', 'closed']`: it would pass without having opened anything |
+| own 2 | `test_t7s_guard_bears_the_way_pywin32_works` | Outlook is known to it, Outlook is new to it | Everything `Dispatch` makes is guarded, not the application alone | `tests/test_office_pc_smoke.py:177` | pywin32 gets objects of T7 in the place of its own |
+| own 2 | `test_t7s_guard_bears_the_way_pywin32_works` | Outlook is known to it, Outlook is new to it | The guard hides names that begin with `_` | `tests/test_office_pc_smoke.py:124` | The mailbox cannot be set: `Could not set sender account: _oleobj_` |
+| own 2 | `test_t7s_guard_bears_the_way_pywin32_works` | Outlook is new to it | The guard says yes to every name, as if Outlook had it | `tests/test_office_pc_smoke.py:126` | pywin32 takes the first object for the better one, which it is not |
+| own 2 | `test_t7s_guard_bears_the_way_pywin32_works` | Outlook is new to it | Only `Send` with a capital is refused | `tests/test_office_pc_smoke.py:124` | `send()` in small letters gets past T7 |
+| own 2 | `test_t7s_guard_bears_the_way_pywin32_works` | Outlook is new to it | Only `CreateItem` with its capitals gives an email without `Send` | `tests/test_office_pc_smoke.py:127` | An email made by `createitem()` can be sent |
+| own 3 | `test_t7_says_in_plain_words_why_it_fails` | Outlook refuses | T7 does not look whether it has connected | `tests/test_office_pc_smoke.py:255` | It speaks of a missing mailbox instead |
+| own 3 | `test_t7_says_in_plain_words_why_it_fails` | no mailbox | T7 does not look whether there is a mailbox | `tests/test_office_pc_smoke.py:260` | Python's own words: `'NoneType' object has no attribute 'email'` |
+| own 3 | `test_t7_says_in_plain_words_why_it_fails` | Outlook refuses | The guard set only after T7 has connected | `tests/test_office_pc_smoke.py:248, 256` | `DID NOT RAISE`: until then an email could be sent |
+| own 4 | `test_practice_window_is_started_like_the_app` | — | The theme left out | `tests/manual/practice_window.py:328` | No style sheet: it would not look like the app |
+| own 4 | `test_practice_window_is_started_like_the_app` | — | The theme manager not made known to the app | `tests/manual/practice_window.py:327` | No theme is ticked in the menu |
+| own 4 | `test_practice_window_is_started_like_the_app` | — | The two settings for sharp drawing left out | `tests/manual/practice_window.py:177` | It would be drawn in another size than the app |
+| own 4 | `test_practice_window_is_started_like_the_app` | — | The window does not connect by itself | `tests/manual/practice_window.py:343` | Neither the connection nor the question about the last session comes |
+| own 4 | `test_practice_window_is_started_like_the_app` | — | main.py gets one more step, a window of full size | `main.py:65` | One window has the whole screen, the other has not: the tool has to follow |
+| own 4 | `test_practice_window_is_started_like_the_app` | — | The exit code of Qt's loop thrown away | `tests/manual/practice_window.py:147` | Exit code 0 instead of 7 |
+| own 4 | `test_practice_window_is_started_like_the_app` | — | A line written by hand into the black window, which is not there | `tests/manual/practice_window.py:137` | It does not start: `'NoneType' object has no attribute 'write'` |
+| own 5 | `test_practice_window_with_check_draws_off_screen` | — | With `--check` a setting of the PC wins | `tests/manual/practice_window.py:175` | `drawn by minimal`: on a PC that has set `windows`, real windows would open |
+| own 6 | `test_practice_window_with_check_prints_any_other_error` | — | Any other error shown in a box, also with `--check` | `tests/manual/practice_window.py:143` | Nothing was printed |
+| own 6 | `test_practice_window_with_check_prints_any_other_error` | — | Where it happened is told nowhere | `tests/manual/practice_window.py:142` | The error output is empty |
+| own 6 | `test_practice_window_with_check_prints_any_other_error` | — | An error without words of its own told by nothing | `tests/manual/practice_window.py:190` | An empty line in the place of `MemoryError` |
+| own 7 | `test_practice_window_tells_the_pretend_outlook_from_the_real_one` | — | `--check` calls any Outlook the pretend one | `tests/manual/practice_window.py:367` | `[True, True, True]` |
+| own 8 | `test_practice_folder_in_use_is_emptied_at_a_later_start` | — | The file with the wish deleted first | `tests/manual/practice_window.py:245, 250` | The wish is forgotten: the later start leaves the workbook as it is |
+| own 8 | `test_practice_folder_in_use_is_emptied_at_a_later_start` | — | What could not be deleted passed over without a word | `tests/manual/practice_window.py:247` | `the practice window has started all the same`, as if the folder were empty |
+| own 8 | `test_practice_folder_in_use_is_emptied_at_a_later_start` | — | Python's own words alone | `tests/manual/practice_window.py:251` | The box does not say what to do |
+| own 8 | `test_practice_folder_in_use_is_emptied_at_a_later_start` | — | Only the office emptied, not the data | `tests/manual/practice_window.py:246, 248` | The settings of before are still there |
+| own 8 | `test_practice_folder_in_use_is_emptied_at_a_later_start` | — | The wishes read before the folder is emptied, and not once more after it | `tests/manual/practice_window.py:313` | The next tick writes the old wish down again: the folder would be emptied at every start |
+| own 9 | `test_practice_goes_on_where_it_was_left` | — | A data folder of its own for every start | `tests/manual/practice_window.py:309` | Nothing is offered, and no list comes |
+| own 10 | `test_practice_switches_name_every_client_of_the_made_up_office` | — | Addresses split at a comma as well, unlike the app | `tests/manual/practice_window.py:398` | The line of Deepak with two addresses is one the app never hands over |
+| own 10 | `test_practice_switches_name_every_client_of_the_made_up_office` | — | The clients of the golden list left out | `tests/manual/practice_window.py:397` | Three To lines of that list are missing |
+| own 10 | `test_practice_switches_name_every_client_of_the_made_up_office` | — | Only the first client of an address named | `tests/manual/practice_window.py:400` | `Asha Traders` alone: nobody knows that Jaya Mills fails too |
+| own 11 | `test_practice_list_tells_what_came_of_each_email` | — | An email whose file is gone called unfinished | `tests/manual/practice_window.py:416` | `…` instead of `refused` |
+| own 11 | `test_practice_list_tells_what_came_of_each_email` | — | A picture named by its random file | `tests/manual/practice_window.py:578` | `tmp….png` instead of `a picture in the letter` |
+| own 11 | `test_practice_list_tells_what_came_of_each_email` | — | A line written once and never again | `tests/manual/practice_window.py:582` | The test email stays `…` after it has gone |
+| own 11 | `test_practice_list_tells_what_came_of_each_email` | — | What the app has not set yet shown as it is | `tests/manual/practice_window.py:579` | `NEVER_ASSIGNED` in the place of an empty text |
+| own 11 | `test_practice_list_tells_what_came_of_each_email` | — | An email in hand called `refused` | `tests/manual/practice_window.py:416` | The test email is `refused` while it is still in hand |
+| own 12 | `test_practice_list_never_calls_an_unfinished_line_sent` | — | What came of an email asked last, after its files | `tests/manual/practice_window.py:577, 580` | `sent`, and no file beside it |
+| own 13 | `test_practice_switches_window_keeps_its_small_promises` | — | Copy joined to nothing | `tests/manual/practice_window.py:477` | Nothing is on the clipboard |
+| own 13 | `test_practice_switches_window_keeps_its_small_promises` | — | A second click does not take the wish back | `tests/manual/practice_window.py:542` | The folder would be emptied all the same |
+| own 13 | `test_practice_switches_window_keeps_its_small_promises` | — | Nothing beside the button says what the next start will do | `tests/manual/practice_window.py:543` | The words beside the button stay the same |
+| own 13 | `test_practice_switches_window_keeps_its_small_promises` | — | The small window has an X that works | `tests/manual/practice_window.py:449` | Closed by mistake, the switches would be gone |
+| own 13 | `test_practice_switches_window_keeps_its_small_promises` | — | A damaged file with the wishes not borne | `tests/manual/practice_window.py:212` | `JSONDecodeError`: the practice window would never start again |
+| own 13 | `test_practice_switches_window_keeps_its_small_promises` | — | The small window stays on the screen after the end | `tests/manual/practice_window.py:605` | It is still shown |
+| own 13 | `test_practice_switches_window_keeps_its_small_promises` | — | The small window without its title | `tests/manual/practice_window.py:447` | It bears no name |
+| own 13 | `test_practice_switches_window_keeps_its_small_promises` | — | The list of emails without its headings | `tests/manual/practice_window.py:467` | Nothing says what the columns mean |
+| own 13 | `test_practice_switches_window_keeps_its_small_promises` | — | One wish wipes the other | `tests/manual/practice_window.py:221` | `Start afresh` has wiped `Outlook cannot be reached` |
+| own 13 | `test_practice_switches_window_keeps_its_small_promises` | — | The report of `--check` names no client | `tests/manual/practice_window.py:596` | Bharat's tick is missing |

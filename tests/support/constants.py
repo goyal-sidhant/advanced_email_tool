@@ -338,3 +338,19 @@ LOG_OF_A_FAILED_SAVE = "Error saving checkpoint: "
 
 # What the driver says at the end of a test
 NOBODY_WAITED = "Nobody has waited for the end of {what}, so whether its box would still have come is chance: {name}"
+
+# --- Part E, tests/test_safety_net_tools.py: T7 and the practice window ---
+T7_ADDRESS = "nobody@example.com"  # no mail can reach it, also when somebody clicks Send in Outlook's own window (P29)
+T7_SUBJECT = "TEST - please close without sending"
+T7_ATTACHED_FILE = "T7 made-up file.txt"
+T7_NEVER_SENDS = "T7 never sends an email, it only opens one"  # as OUTLOOK_REFUSAL: without a word the app looks for
+
+PRACTICE_FOLDER_NAME = "Advanced Email Tool practice"  # in Python's temporary folder; it stays between two starts
+PRACTICE_DATA_FOLDER = "data"
+PRACTICE_OFFICE_FOLDER = "office"
+PRACTICE_KEPT_FILE = "for_the_next_start.json"  # what the switches window keeps, beside the two folders
+PRACTICE_CHECK = "--check"  # builds both windows without showing them, prints one line and ends
+PRACTICE_LOOK_AGAIN_MILLISECONDS = 200  # so often the switches window looks what the pretend Outlook has taken
+PRACTICE_TITLE = "PRACTICE - nothing is sent - Advanced Email Tool v"  # the app's version stands behind it
+TITLE_PRACTICE_SWITCHES = "Practice switches"  # the small second window
+TITLE_PRACTICE_WINDOW = "Practice window"  # the box that says why it does not start

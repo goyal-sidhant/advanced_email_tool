@@ -2945,3 +2945,92 @@ of the 82 variants has been red at least once. **New faults of the app:** one, G
 **Size:** 51 checks, 82 with their variants (37 with 63 from the plan), in 25 to 40 seconds.
 **Steady:** since its last check was written the file ran 18 times, always green: in a row, backwards, in four orders thrown
 at random, and four times on one processor beside two programs that only compute (there it takes 78 to 132 seconds).
+
+### 16.15 Part E: the author's two tools (28-12-2026, throwaway copies, this PC)
+
+This is Section 10.11: `tests/test_office_pc_smoke.py` (T7), `tests/manual/practice_window.py` with its two start files, and
+`tests/test_safety_net_tools.py`. T7 was never started with its switch on, no start file was double-clicked, and the practice
+window was seen off-screen alone, there also as pictures in both themes. No spike belongs to this part.
+
+**Rulings:** where the tools depart from this plan or decide what it left open
+
+| Place | Ruling | Why |
+|---|---|---|
+| 10.11, T7, step 1 ("wraps whatever `EnsureDispatch` and `Dispatch` hand out") | Guarded is what is asked for by a name, that is the application, and every email made through it by `CreateItem`. What pywin32 itself sends through `Dispatch` goes on untouched. `Send` and `CreateItem` are known in any capitals | Read in the source of pywin32 312 (never loaded): every object Outlook gives back goes through `win32com.client.Dispatch` too, and `EnsureDispatch` calls `Dispatch` by the program's name. A guard around all of them would stand between pywin32 and its own objects. An object pywin32 knows no names of ignores capitals |
+| 10.11, T7, steps 2 to 4 | T7 also says in the black window what to look at, and the letter says the same four things. It says in plain words when Outlook cannot be reached or has no mailbox. Its made-up file is a text file, so a double-click on it opens something readable | The author is alone with it at his sitting |
+| 10.11, `test_t7_is_skipped_and_says_why` | The run in the small copy asks for the marker `office_pc` (`-m office_pc`) | So the marker is proved as well |
+| 10.11, `test_t7_opens_one_email_and_can_send_none` | At its end the patches are undone and the same email is sent once more: now it goes | The row says why the guard may not be set by plain assignment, but names no check of it |
+| 10.11, the practice folder | Beside `data` and `office` lies one small file, `for_the_next_start.json`: whether "Outlook cannot be reached" stays, and whether the next start begins afresh. "Start afresh" empties that file too, so afterwards every switch is off | The plan does not say where the two are kept; in `data` a check allows nothing but the log |
+| 10.11, "Start afresh next time" | The button stays pressed, and words beside it say what the next start will do; a second click takes it back. When something in the folder is still in use (a workbook open in Excel, a second practice window), a box says so and the wish stays: the next start goes on with it | A click by mistake would cost a sitting its data. Windows deletes no open file |
+| 10.11, `--check`, `switches` | Four names: `clients_that_fail` (To lines), `save_fails`, `outlook_cannot_be_reached`, `start_afresh`, read from the window itself | Left open |
+| 10.11, "a list of the clients whose email shall fail" | One line for each To line of the three made-up lists (flow, other, golden), with the names of its clients. The line is made by the app's own `EmailBuilder`. Two clients with one address fail together | The pretend Outlook refuses by the whole To line, and only the app knows how it makes one of a cell: it splits at the semicolon, but not at the comma. A splitting of the tool's own named a line for Deepak that never comes (tried) |
+| 10.11, the list of what the pretend Outlook has taken or refused | An email has its line from its beginning; while it is in hand, `…` stands in the last column. An email whose file is not there counts as `refused`. A picture stands there as `a picture in the letter` | An email in hand is part of the stories of 1.2. The file of a picture has a random name |
+| 10.11, the small window | Its X is greyed out; it can be made small, and it goes with the main window | Closed by mistake, the switches could not be brought back in the middle of a sitting |
+| 10.11, "every error before the window is up, is shown in a message box" | The box, or the printed line, holds the error's own words alone. Where it happened goes to the error output, which a double-click does not have. Left out is an error so early that nothing can show a box yet (see the limits) | The row fixes the text. Whoever repairs it starts the same with `py` and `--check` |
+| 10.11, `test_practice_ends_with_its_main_window` ("after 3 seconds") | 5 seconds (`WAIT_SECONDS`), counted from the moment both windows are shown | On a busy PC the building alone can take that long |
+| 10.11, "It does what `main.py` does" | A check of its own compares the two just before Qt's loop would start: the windows and their size, the theme, the two settings for sharp drawing, and that the connection is begun after the window is shown | The steps of `main.py` stand in the tool once more. When a later version changes `main.py`, somebody must notice |
+
+**Technical choices made while the tools were written**
+
+- The checks click through the practice window with the driver of part B. The driver builds its window itself; here it is
+  given the one that stands (`start_practice` in `tests/test_safety_net_tools.py`). So the pause between two emails is
+  replaced (P8), and the end of each check is the driver's.
+- The small window asks five times a second what the pretend Outlook holds. The emails come from worker threads, and those
+  must not touch a window. Of each email it asks first what came of it, and then reads the rest. Asked last, a line could
+  say `sent` for a moment while its file was still missing beside it. That was found by reading; by itself it did not happen
+  in 180 emails, so a check makes the moment happen for certain.
+- T7's guard is tried a second time beside a module that works like the real `win32com.client`: written from its source,
+  with the pretend Outlook behind it. There the app must connect in its first way, and nothing may be sent.
+- What the checks announce or compare of T7 stands in `constants.py`: the address, the subject, the file, T7's own words.
+- A double-click on `Practice Window.bat` gives the program no output at all (`pyw`), so whatever writes into a black window
+  by hand fails there, and a box that should come would not. Two checks therefore take the output away before they start the
+  window: the one of the box, and the one that compares its start with that of the app. Once it was also started with
+  `pythonw.exe` itself, off-screen in a small copy: it had no output, connected to the pretend Outlook and stayed.
+- The Copy button is tried off-screen, where Qt has a clipboard of its own. The PC's clipboard stays as it is (tried: Windows
+  counts every change, and the count was the same afterwards).
+- 13 checks stand in the file beside the 9 of 10.11. Three are about T7: its body is nothing but its steps inside
+  `real_outlook()`; the guard beside pywin32's way of working; its plain words, and that the guard stands before T7 tries to
+  connect. Ten are about the practice window: it is started like the app; `--check` draws off-screen whatever the PC has
+  set, prints any other error, and tells a real Outlook from the pretend one; a folder in use; the last session is offered
+  at the next start; every client of the made-up office can be ticked; what came of each kind of email; no line that is
+  finished too early; the small promises of the switches window.
+
+**Assumptions** (each stands in the code as well)
+
+- The app makes an email by `CreateItem`, its only way today. A version that takes another way changes T7's guard with it;
+  `test_t7_opens_one_email_and_can_send_none` is red until then.
+- When `main.py` gets another step that the window needs, the practice window gets it too.
+- An error in the app once the windows are up is met as in the real app: there is no hook for it.
+
+**Limits**
+
+- Still not tried, and nobody but the author can: T7 with its switch on, the two start files, and the practice window on a
+  real screen (its size there, the greyed-out X, Windows' own file windows). What pywin32 does was read, not run.
+- T7 looks at the app's log, not at the window Outlook opens. That the square is seen, the file is attached and the right
+  mailbox stands there, the author sees (Section 14, point 9).
+- When Outlook is closed, T7 starts it, just as a click on its icon does: whatever already waits in its Outbox goes out then.
+  T7 itself puts nothing there. So Outlook is best opened before the sitting.
+- Two practice windows at the same time share one folder, as two windows of the app do.
+- When PyQt5 itself or a file of `tests/support/` cannot be loaded, a double-click on `Practice Window.bat` still does
+  nothing: there is nothing yet to show a box with. All checks are red then.
+- The practice window is as slow as the app: a real pause of one second stands between two emails.
+- Its list names the clients as the made-up lists are written. An address a person changes in a workbook does not come into it.
+
+**What no check would notice** (each was tried, or follows from what the checks look at; none of them can send anything)
+
+- T7 not looking at the answer of `send_email()`: an email that could not be opened leaves an error in the app's log, and
+  there T7 looks as well.
+- A mailbox whose name holds signs that mean something in a letter's code (`<`, `&`), if T7 did not make them safe.
+- The practice window not making the app's folders itself: the app's log makes all of them when it begins
+  (`utils/logger.py:39`).
+- What is only looks: the size of the small window, that its list goes to its last line, that nobody can type into it.
+
+**Size:** 22 checks with 29 variants in `tests/test_safety_net_tools.py`, about 42 seconds in one program, and T7, which is
+skipped. The file was green as it stands, back to front, in two mixed orders, and twice on one processor beside two programs
+that only compute (194 and 160 seconds). The whole suite: 355 passed, 1 skipped.
+103 changes were planted, looked at through 132 results; every variant has been red (`Phase 0.1 shown able to fail.md`).
+
+**Not explained:** `test_practice_switches_do_what_they_say[client fails]` was red once while these checks were being written,
+on an overloaded PC and in a copy whose planted change cannot touch it. Its report was not kept, so nobody can say why. One
+possible cause was found by reading and is closed since: what came of an email was asked last, so for a moment a line could
+say `sent` without its file. After that the variant was green in every run, among them 20 in a row on one busy processor.
