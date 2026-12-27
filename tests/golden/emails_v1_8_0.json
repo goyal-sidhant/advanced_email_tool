@@ -1,0 +1,302 @@
+{
+  "or": [
+    {
+      "row": 0,
+      "outcome": "handed",
+      "to": "asha@example.com",
+      "cc": null,
+      "bcc": "records@example.com",
+      "subject": "GSTR3B for Asha Traders - Rs. 150000",
+      "body_text": "Dear Asha Traders,\nAmount 150000, rate 0.18, due 2026-04-20 00:00:00. Code 101.\n[{MISSING}] [{ Client Name }] [first reminder] [{MISSING}]",
+      "everyone": [
+        "Golden_Notice.pdf"
+      ],
+      "client_files": [
+        "1010_GSTR3B.pdf",
+        "101_GSTR3B.pdf",
+        "Challan_20261010.pdf"
+      ]
+    },
+    {
+      "row": 1,
+      "outcome": "handed",
+      "to": "bharat@example.com",
+      "cc": "accounts@example.com",
+      "bcc": "records@example.com",
+      "subject": "GSTR3B for Bharat & Sons <Exports> - Rs. 1234.56",
+      "body_text": "Dear Bharat & Sons ,\nAmount 1234.56, rate 0.05, due 2026-04-20 00:00:00. Code 1010.\n[{MISSING}] [{ Client Name }] [] [{MISSING}]",
+      "everyone": [
+        "Golden_Notice.pdf"
+      ],
+      "client_files": [
+        "1010_GSTR3B.pdf",
+        "Challan_20261010.pdf"
+      ]
+    },
+    {
+      "row": 2,
+      "outcome": "handed",
+      "to": "chandra@example.com; chandra.two@example.com",
+      "cc": null,
+      "bcc": "records@example.com",
+      "subject": "GSTR1 for Chandra Motors - Rs. 0",
+      "body_text": "Dear Chandra Motors,\nAmount 0, rate 0.12, due 2026-04-20 00:00:00. Code 202.\n[{MISSING}] [{ Client Name }] [] [{MISSING}]",
+      "everyone": [
+        "Golden_Notice.pdf"
+      ],
+      "client_files": [
+        "202_GSTR1.pdf",
+        "Challan_20261010.pdf"
+      ]
+    },
+    {
+      "row": 3,
+      "outcome": "handed",
+      "to": "deepak@example.com, deepak.two@example.com",
+      "cc": null,
+      "bcc": "Records@example.com; records@example.com",
+      "subject": "GSTR3B for Deepak Textiles - Rs. 99.5",
+      "body_text": "Dear Deepak Textiles,\nAmount 99.5, rate 0.28, due 2026-04-20 00:00:00. Code 303.\n[{MISSING}] [{ Client Name }] [] [{MISSING}]",
+      "everyone": [
+        "Golden_Notice.pdf"
+      ],
+      "client_files": [
+        "303_GSTR3B.pdf"
+      ]
+    },
+    {
+      "row": 4,
+      "outcome": "No recipients specified",
+      "to": null,
+      "cc": null,
+      "bcc": null,
+      "subject": null,
+      "body_text": null,
+      "everyone": [],
+      "client_files": []
+    },
+    {
+      "row": 5,
+      "outcome": "handed",
+      "to": "farida@example.com",
+      "cc": "farida.cc@example.com; farida.two@example.com",
+      "bcc": "records@example.com",
+      "subject": " for Farida Exports - Rs. 20",
+      "body_text": "Dear Farida Exports,\nAmount 20, rate 0.18, due 2026-04-20 00:00:00. Code 505.\n[{MISSING}] [{ Client Name }] [] [{MISSING}]",
+      "everyone": [
+        "Golden_Notice.pdf"
+      ],
+      "client_files": [
+        "505_GSTR1.pdf",
+        "505_GSTR3B.pdf"
+      ]
+    },
+    {
+      "row": 6,
+      "outcome": "handed",
+      "to": "gopal@example.com",
+      "cc": null,
+      "bcc": "records@example.com",
+      "subject": "GSTR1 for Gopal Agencies - Rs. 30",
+      "body_text": "Dear Gopal Agencies,\nAmount 30, rate 0.18, due 2026-04-20 00:00:00. Code abc77.\n[{MISSING}] [{ Client Name }] [] [{MISSING}]",
+      "everyone": [
+        "Golden_Notice.pdf"
+      ],
+      "client_files": [
+        "ABC77_GSTR1.PDF"
+      ]
+    },
+    {
+      "row": 7,
+      "outcome": "handed",
+      "to": "harsha@example.com",
+      "cc": null,
+      "bcc": "records@example.com",
+      "subject": "GSTR3B for Harsha Pharma - Rs. 40",
+      "body_text": "Dear Harsha Pharma,\nAmount 40, rate 0.18, due 2026-04-20 00:00:00. Code 606.\n[{MISSING}] [{ Client Name }] [] [{MISSING}]",
+      "everyone": [
+        "Golden_Notice.pdf"
+      ],
+      "client_files": []
+    },
+    {
+      "row": 8,
+      "outcome": "handed",
+      "to": "isha@example.com",
+      "cc": null,
+      "bcc": "records@example.com",
+      "subject": "GSTR1 for Isha Stores - Rs. 50",
+      "body_text": "Dear Isha Stores,\nAmount 50, rate 0.18, due 2026-04-20 00:00:00. Code .\n[{MISSING}] [{ Client Name }] [] [{MISSING}]",
+      "everyone": [
+        "Golden_Notice.pdf"
+      ],
+      "client_files": []
+    },
+    {
+      "row": 9,
+      "outcome": "handed",
+      "to": "asha@example.com",
+      "cc": null,
+      "bcc": "records@example.com",
+      "subject": "GSTR3B for Jaya Mills - Rs. 60",
+      "body_text": "Dear Jaya Mills,\nAmount 60, rate 0.18, due 2026-04-20 00:00:00. Code 707.\n[{MISSING}] [{ Client Name }] [] [{MISSING}]",
+      "everyone": [
+        "Golden_Notice.pdf"
+      ],
+      "client_files": [
+        "707_GSTR3B.pdf"
+      ]
+    }
+  ],
+  "and": [
+    {
+      "row": 0,
+      "outcome": "handed",
+      "to": "asha@example.com",
+      "cc": null,
+      "bcc": null,
+      "subject": "GSTR3B for Asha Traders - Rs. 150000",
+      "body_text": "Dear Asha Traders,\nAmount 150000, rate 0.18, due 2026-04-20 00:00:00. Code 101.\n[{MISSING}] [{ Client Name }] [first reminder] [{MISSING}]",
+      "everyone": [
+        "Golden_Notice.pdf"
+      ],
+      "client_files": [
+        "1010_GSTR3B.pdf",
+        "101_GSTR3B.pdf",
+        "101_GSTR3B_2025.pdf"
+      ]
+    },
+    {
+      "row": 1,
+      "outcome": "handed",
+      "to": "bharat@example.com",
+      "cc": "accounts@example.com",
+      "bcc": null,
+      "subject": "GSTR3B for Bharat & Sons <Exports> - Rs. 1234.56",
+      "body_text": "Dear Bharat & Sons ,\nAmount 1234.56, rate 0.05, due 2026-04-20 00:00:00. Code 1010.\n[{MISSING}] [{ Client Name }] [] [{MISSING}]",
+      "everyone": [
+        "Golden_Notice.pdf"
+      ],
+      "client_files": [
+        "1010_GSTR3B.pdf"
+      ]
+    },
+    {
+      "row": 2,
+      "outcome": "handed",
+      "to": "chandra@example.com; chandra.two@example.com",
+      "cc": null,
+      "bcc": "records@example.com",
+      "subject": "GSTR1 for Chandra Motors - Rs. 0",
+      "body_text": "Dear Chandra Motors,\nAmount 0, rate 0.12, due 2026-04-20 00:00:00. Code 202.\n[{MISSING}] [{ Client Name }] [] [{MISSING}]",
+      "everyone": [
+        "Golden_Notice.pdf"
+      ],
+      "client_files": [
+        "202_GSTR1.pdf"
+      ]
+    },
+    {
+      "row": 3,
+      "outcome": "handed",
+      "to": "deepak@example.com, deepak.two@example.com",
+      "cc": null,
+      "bcc": "Records@example.com",
+      "subject": "GSTR3B for Deepak Textiles - Rs. 99.5",
+      "body_text": "Dear Deepak Textiles,\nAmount 99.5, rate 0.28, due 2026-04-20 00:00:00. Code 303.\n[{MISSING}] [{ Client Name }] [] [{MISSING}]",
+      "everyone": [
+        "Golden_Notice.pdf"
+      ],
+      "client_files": [
+        "303_GSTR3B.pdf"
+      ]
+    },
+    {
+      "row": 4,
+      "outcome": "No recipients specified",
+      "to": null,
+      "cc": null,
+      "bcc": null,
+      "subject": null,
+      "body_text": null,
+      "everyone": [],
+      "client_files": []
+    },
+    {
+      "row": 5,
+      "outcome": "handed",
+      "to": "farida@example.com",
+      "cc": "farida.cc@example.com; farida.two@example.com",
+      "bcc": null,
+      "subject": " for Farida Exports - Rs. 20",
+      "body_text": "Dear Farida Exports,\nAmount 20, rate 0.18, due 2026-04-20 00:00:00. Code 505.\n[{MISSING}] [{ Client Name }] [] [{MISSING}]",
+      "everyone": [
+        "Golden_Notice.pdf"
+      ],
+      "client_files": [
+        "505_GSTR1.pdf",
+        "505_GSTR3B.pdf"
+      ]
+    },
+    {
+      "row": 6,
+      "outcome": "handed",
+      "to": "gopal@example.com",
+      "cc": null,
+      "bcc": null,
+      "subject": "GSTR1 for Gopal Agencies - Rs. 30",
+      "body_text": "Dear Gopal Agencies,\nAmount 30, rate 0.18, due 2026-04-20 00:00:00. Code abc77.\n[{MISSING}] [{ Client Name }] [] [{MISSING}]",
+      "everyone": [
+        "Golden_Notice.pdf"
+      ],
+      "client_files": [
+        "ABC77_GSTR1.PDF"
+      ]
+    },
+    {
+      "row": 7,
+      "outcome": "handed",
+      "to": "harsha@example.com",
+      "cc": null,
+      "bcc": null,
+      "subject": "GSTR3B for Harsha Pharma - Rs. 40",
+      "body_text": "Dear Harsha Pharma,\nAmount 40, rate 0.18, due 2026-04-20 00:00:00. Code 606.\n[{MISSING}] [{ Client Name }] [] [{MISSING}]",
+      "everyone": [
+        "Golden_Notice.pdf"
+      ],
+      "client_files": []
+    },
+    {
+      "row": 8,
+      "outcome": "handed",
+      "to": "isha@example.com",
+      "cc": null,
+      "bcc": null,
+      "subject": "GSTR1 for Isha Stores - Rs. 50",
+      "body_text": "Dear Isha Stores,\nAmount 50, rate 0.18, due 2026-04-20 00:00:00. Code .\n[{MISSING}] [{ Client Name }] [] [{MISSING}]",
+      "everyone": [
+        "Golden_Notice.pdf"
+      ],
+      "client_files": [
+        "202_GSTR1.pdf",
+        "505_GSTR1.pdf",
+        "ABC77_GSTR1.PDF"
+      ]
+    },
+    {
+      "row": 9,
+      "outcome": "handed",
+      "to": "asha@example.com",
+      "cc": null,
+      "bcc": null,
+      "subject": "GSTR3B for Jaya Mills - Rs. 60",
+      "body_text": "Dear Jaya Mills,\nAmount 60, rate 0.18, due 2026-04-20 00:00:00. Code 707.\n[{MISSING}] [{ Client Name }] [] [{MISSING}]",
+      "everyone": [
+        "Golden_Notice.pdf"
+      ],
+      "client_files": [
+        "707_GSTR3B.pdf"
+      ]
+    }
+  ]
+}

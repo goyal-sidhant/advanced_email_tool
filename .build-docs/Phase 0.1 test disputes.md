@@ -98,3 +98,27 @@ plan's Section 10.5 were so at their first run, as their rows say. So nothing wa
 | 10.5, `test_today_g71_failed_saves_to_the_end_offer_the_run_again`, its break | "`:167` alone leaves this check green: `:157` catches the error again" | That holds for the row above it, not for this one. The last of its seven saves is that of the end of the run, which the window makes itself (`ui/tab_send.py:733`, `data/checkpoint.py:201`), and nobody catches its error: with `:167` alone the check is red, because the error reaches only the fence (F8). The break the row asks for, `:158` and `:167` together, is red for the right reason |
 
 **Where the sheets differ from what happens:** nothing came up.
+
+---
+
+## Part C: the emails themselves (28-12-2026)
+
+**Disputes: none.** Every check of `tests/test_safety_net_golden_emails.py` and `tests/test_safety_net_contracts.py`,
+and the corrected test in `tests/test_persistence.py`, is green on version 1.8.0. The golden emails were worked out
+before the app was asked, and the app agreed in all 180 values (plan, Section 16).
+
+**Where a check and the Brief touch.** Contract C8 is kept for the session, the progress, the saved lists and the
+preferences that `utils/file_utils.py` saves, and is not kept for the theme, which stands in the same preferences file
+(`utils/theme_manager.py:72`): that is known, G109, and has its check with a marker
+(`test_save_cut_off_half_way_destroys_the_earlier_file[theme]`). Contract C3 is checked as far as today's app keeps it;
+what it does not keep (G43 to G45, G71, G145) stands in 10.5.
+
+**Behaviour nobody had written down** (the third kind of the plan's Section 13): none.
+
+**Where the sheets differ from what happens:** nowhere. Three places they mark as "not run" are confirmed on this PC:
+
+| Sheet | It says | Seen |
+|---|---|---|
+| [Outlook] 4.7 and trap 12 | On an NTFS disk the files come by name, so `1010_GSTR3B.pdf` stands before `101_GSTR3B.pdf` | So it is, in whatever order the files were made; capitals do not count in that order |
+| [Outlook] trap 11 | The body is Qt's own page, whose exact text depends on the Qt version and the fonts | On this PC it is the same page in every run, also without any letters and at another size of the screen; another Qt version was not tried |
+| [Tests] 5.2, test 1 | A value whose `__str__` raises breaks the save off after a part of the text has been written, and the `.tmp` stays behind | So it does |

@@ -791,3 +791,155 @@ one that this repair will have to replace. The others show that a check notices 
 | own 3 | `test_today_g75_look_in_preview_mode_forgets_the_failed_clients` | — | Retry stays on offer after every later run | `ui/tab_send.py:768` | `↻ Retry 2 Failed` is on offer |
 | own 4 | `test_test_email_leaves_a_stopped_run_alone` | — | The test email opens a record of its own | `ui/tab_send.py:567` | The record holds row 0 alone |
 | own 4 | `test_test_email_leaves_a_stopped_run_alone` | — | The test email takes Resume away | `ui/tab_send.py:567` | No button is on offer |
+
+---
+
+## Part C: the emails themselves (28-12-2026)
+
+These checks prove the app, so nearly every change is made in the app; only the checks about the golden file itself are
+shown by a change in that file.
+
+- **Green:** 47 passed on version 1.8.0: the 6 checks of the plan's Section 10.6 with 13 variants, and the 13 of its
+  Section 10.7 with 34; and the corrected test in `tests/test_persistence.py`.
+- **Red:** 115 changes, looked at through 212 results: 183 red, each for the reason its line gives, and 29 green
+  because they had to be (a variant that this change must not touch, or the old test beside the corrected one).
+- Every one of the 47 variants has been red at least once. All changes were planted in the finished files, on a PC that
+  many other test programs kept busy.
+- Each gap that a marker of `test_golden_emails` names was closed roughly, one after the other ("what closes G4", and
+  so on): the check turns red each time, so each marker names a repair that will indeed ask for a new golden file.
+- Where a line names several places, all of them were changed at the same time.
+
+### The checks of the plan's Section 10.6
+
+| Row | Check | Variants | The change | Where | What the check then said |
+|---|---|---|---|---|---|
+| 1 | `test_golden_emails` | or, and | Whole numbers written with commas | `core/template_engine.py:85` | `row 0 (Asha Traders), subject: stored '… Rs. 150000', handed '… Rs. 150,000'`, and so on for each client |
+| 1 | `test_golden_emails` | or | A code counts only at the start of a file's name | `core/attachment_matcher.py:133` | `Challan_20261010.pdf` is missing for rows 0 to 2 |
+| 1 | `test_golden_emails` | and | A code counts only at the start of a file's name | `core/attachment_matcher.py:133` | Row 8, whose code is empty, gets no file by the Return Type |
+| 1 | `test_golden_emails` | or, and | `Send()` called twice for each email | `core/outlook_sender.py:364` | `times sent: stored 1, handed 2` for each client |
+| 1 | `test_golden_emails` | or, and | No warning in the log about a variable nobody knows | `core/template_engine.py:87` | The line about `NoSuchColumn` is missing in the log |
+| 1 | `test_golden_emails` | or, and | A text with a colon or a semicolon is a variable as well | `core/template_engine.py:28, 38` | The style line is gone from the letter of each of the nine |
+| 1 | `test_golden_emails` | or, and | Each email is opened in Outlook as well as sent | `core/outlook_sender.py:363` | `times displayed: stored 0, handed 1` for each client |
+| 1 | `test_golden_emails` | or, and | The reason of a failure is not told | `ui/tab_send.py:711` | `✗ Failed: Unknown` without `No recipients specified` |
+| 1 | `test_golden_emails` | or, and | The client without an address is passed over, not counted as failed | `core/outlook_sender.py:479` | `Complete with Errors` should have come, but `Complete` came |
+| 1 | `test_golden_emails` | and | The box of the Universal BCC is read when the emails are put together (what closes G4) | `ui/main_window.py:450` | `row 0 (Asha Traders), bcc: stored NEVER_ASSIGNED, handed 'records@example.com'`, and so on |
+| 1 | `test_golden_emails` | or, and | No email is put together for a client without an address (what closes G6) | `ui/main_window.py:485` | Row 4 is missing on the Send tab: `5 != 4` |
+| 1 | `test_golden_emails` | or, and | One email for each address (what would close G9) | `ui/main_window.py:485` | Row 9, who shares the address of row 0, is missing |
+| 1 | `test_golden_emails` | or | A code counts only where no letter or digit stands beside it (what would close G11) | `core/attachment_matcher.py:133, 225` | Row 0 gets `101_GSTR3B.pdf` alone, without `1010_GSTR3B.pdf` and `Challan_20261010.pdf` |
+| 1 | `test_golden_emails` | and | A code counts only where no letter or digit stands beside it (what would close G11) | `core/attachment_matcher.py:133, 225` | Row 0 goes without `1010_GSTR3B.pdf` |
+| 1 | `test_golden_emails` | and | With AND, a client with only one code gets no file (what would close G12) | `core/email_builder.py:286` | Rows 5 and 8 get no file of their own |
+| 1 | `test_golden_emails` | or, and | Capitals do not matter in the name of a variable (what closes G31) | `core/template_engine.py:79` | The name stands in the letter where the file says `{MISSING}` |
+| 1 | `test_golden_emails` | or, and | A date is written as in the office, 20-04-2026 (what closes G32) | `core/template_engine.py:85` | `due 20-04-2026` where the file says `due 2026-04-20 00:00:00` |
+| 1 | `test_golden_emails` | or, and | The values are written into the letter as text, not as code (what would close G33) | `core/email_builder.py:250` | `Dear Bharat & Sons <Exports>,` where the file says `Dear Bharat & Sons ,` |
+| 1 | `test_golden_emails` | or, and | A space inside the brackets does not matter (what closes this part of G52) | `core/template_engine.py:43` | The name stands in the letter where the file says `{ Client Name }` |
+| 1 | `test_golden_emails` | or, and | A comma separates two addresses as well | `core/email_builder.py:331` | `row 3 (Deepak Textiles), to: stored 'deepak@example.com, …', handed 'deepak@example.com; …'` |
+| 1 | `test_golden_emails` | or, and | The CC is left out | `core/outlook_sender.py:323` | `row 1 (Bharat & Sons <Exports>), cc: stored 'accounts@example.com', handed NEVER_ASSIGNED` |
+| 1 | `test_golden_emails` | or | Capitals do not matter when the Universal BCC is compared with the client's own | `core/email_builder.py:240` | Row 3 has the address once, not twice |
+| 1 | `test_golden_emails` | or, and | The files for everyone come last | `core/email_builder.py:289` | `everyone: stored ['Golden_Notice.pdf'], handed ['1010_GSTR3B.pdf']` |
+| 1 | `test_golden_emails` | or | Subfolders are always read | `utils/file_utils.py:294` | Row 0 also gets `101_GSTR3B_2025.pdf` |
+| 2 | `test_golden_file_is_complete` | — | One client taken out of the file | `tests/golden/emails_v1_8_0.json:109` | Row 7 of the campaign `or` is missing |
+| 2 | `test_golden_file_is_complete` | — | One client stands there twice | `tests/golden/emails_v1_8_0.json:122` | Row 7 stands there a second time |
+| 2 | `test_golden_file_is_complete` | — | One field taken out of one entry | `tests/golden/emails_v1_8_0.json:113` | The entry has eight fields, not nine |
+| 2 | `test_golden_file_is_complete` | — | The subject of one entry names another client | `tests/golden/emails_v1_8_0.json:115` | `or, Harsha Pharma`: the subject names somebody else |
+| 3 | `test_universal_bcc_after_the_letter` | typed last, replaced | The box is read when the emails are put together | `ui/main_window.py:450` | The emails of the first run carry the new address |
+| 3 | `test_universal_bcc_after_the_letter` | emptied | The box is read when the emails are put together | `ui/main_window.py:450` | The emails of the first run do not carry the address that was removed |
+| 3 | `test_universal_bcc_after_the_letter` | typed last | The box is never read | `ui/main_window.py:397` | Red in the second run: no email carries the address |
+| 3 | `test_universal_bcc_after_the_letter` | emptied | An empty box is not taken over | `ui/main_window.py:397` | Red in the second run: the address that was removed still gets a copy |
+| 3 | `test_universal_bcc_after_the_letter` | replaced | The first address ever typed is kept | `ui/main_window.py:397` | Red in the second run: the old address still gets the copies |
+| 4 | `test_universal_bcc_with_two_addresses` | none | Only the first address of the box is added | `core/email_builder.py:241` | `records@example.com` alone |
+| 4 | `test_universal_bcc_with_two_addresses` | one of them | Only the first address of the box is added | `core/email_builder.py:241` | `audit@example.com` is missing |
+| 4 | `test_universal_bcc_with_two_addresses` | both | Only the first address of the box is added | `core/email_builder.py:241` | `audit@example.com` stands there once, not twice |
+| 4 | `test_universal_bcc_with_two_addresses` | one of them, both | The addresses of the box are taken one by one | `core/email_builder.py:241` | No address stands there twice |
+| 5 | `test_preview_shows_neither_cc_nor_bcc` | or, and | The line for the CC is filled and shown | `ui/tab_preview.py:373` | `CC: accounts@example.com` stands on the tab |
+| 5 | `test_preview_shows_neither_cc_nor_bcc` | or, and | The same line holds the BCC | `ui/tab_preview.py:373` | `BCC: records@example.com` stands on the tab |
+| 5 | `test_preview_shows_neither_cc_nor_bcc` | or, and | Preview stops where a client has no address | `ui/tab_preview.py:372` | Row 4: the address and the letter of the client before are still there |
+| 5 | `test_preview_shows_neither_cc_nor_bcc` | and | Preview's own copy of the rules takes AND for OR | `core/email_builder.py:437` | Row 0: Preview shows the files of other clients as well |
+| 5 | `test_preview_shows_neither_cc_nor_bcc` | or, and | Preview does not show the files for everyone | `core/email_builder.py:408` | Row 0: `📎 Golden_Notice.pdf` is missing |
+| 6 | `test_inline_picture` | goes out | The picture is not attached | `core/outlook_sender.py:413` | Only two files: the picture is missing |
+| 6 | `test_inline_picture` | refused | A picture that cannot be put in stops the email (what closes G110) | `core/outlook_sender.py:433` | `Complete` should have come, but `Sending Stopped` came |
+| 6 | `test_inline_picture` | goes out | The file of the picture is not deleted | `core/outlook_sender.py:427` | Eight files are left in the temporary folder |
+| 6 | `test_inline_picture` | refused | It is deleted after a refusal too | `core/outlook_sender.py:433` | No file is left in the temporary folder |
+| 6 | `test_inline_picture` | goes out | The letter goes on showing the picture as text | `core/outlook_sender.py:423` | `src="cid:image_…"` is missing in the letter |
+| 6 | `test_inline_picture` | goes out | The picture comes behind the other files | `core/outlook_sender.py:334, 351` | The picture is the last file |
+| 6 | `test_inline_picture` | refused | Nobody hears of a picture that could not be put in, not even the log | `core/outlook_sender.py:432` | No line in the log |
+
+### The checks of the plan's Section 10.7
+
+| Row | Check | Variants | The change | Where | What the check then said |
+|---|---|---|---|---|---|
+| 1 | `test_c1_file_that_cannot_be_attached_holds_the_email_back` | one file, two files | The email goes out without its file | `core/outlook_sender.py:351` | `Complete with Errors` should have come, but `Complete` came |
+| 1 | `test_c1_file_that_cannot_be_attached_holds_the_email_back` | two files | The app stops at the first file that is refused | `core/outlook_sender.py:350` | Only the first of the two, `203_a.pdf`, is named |
+| 1 | `test_c1_file_that_cannot_be_attached_holds_the_email_back` | one file, two files | Retry is not offered | `ui/tab_send.py:773` | The button `↻ Retry 1 Failed` is hidden |
+| 1 | `test_c1_file_that_cannot_be_attached_holds_the_email_back` | one file, two files | Retry hands the email over without its own files | `ui/tab_send.py:800` | Row 2 is handed the notice alone |
+| 2 | `test_c2_workbook_and_client_files_stay_byte_for_byte` | — | Opening a workbook adds one byte to it | `core/excel_handler.py:53` | The fingerprint of `clients_flow.xlsx` is another one |
+| 2 | `test_c2_workbook_and_client_files_stay_byte_for_byte` | — | openpyxl opens the file itself, and so holds it open | `core/excel_handler.py:53` | `Waited 5 seconds in vain for clients_flow.xlsx to be let go`: Windows refuses to replace it |
+| 2 | `test_c2_workbook_and_client_files_stay_byte_for_byte` | — | Each email makes a file beside the code and deletes it | `core/outlook_sender.py:359` | `made_up.txt` beside the code was deleted |
+| 2 | `test_c2_workbook_and_client_files_stay_byte_for_byte` | — | Opening a workbook puts an identical copy in its place | `core/excel_handler.py:53` | `clients_flow.xlsx` was replaced, which the fingerprint cannot see |
+| 2 | `test_c2_workbook_and_client_files_stay_byte_for_byte` | — | Each email renames a file beside the code, and back | `core/outlook_sender.py:359` | `main.py` was renamed |
+| 2 | `test_c2_workbook_and_client_files_stay_byte_for_byte` | — | A folder reading opens each file and holds it open | `utils/file_utils.py:313` | `Waited 5 seconds in vain for 201_GSTR3B.pdf to be let go`: Windows refuses to replace it |
+| 2 | `test_c2_workbook_and_client_files_stay_byte_for_byte` | — | A folder reading leaves a file in the client folder | `core/attachment_matcher.py:81` | `flow_files/read.txt` is new |
+| 3 | `test_c3_each_client_once_over_cancel_resume_and_retry` | — | Resume takes every planned client | `data/checkpoint.py:292` | After the first Resume Asha has the email a second time |
+| 3 | `test_c3_each_client_once_over_cancel_resume_and_retry` | — | Each Resume begins the list of the sent ones afresh | `data/checkpoint.py:313` | Only after the second Resume: Asha and Bharat have the email a second time |
+| 3 | `test_c3_each_client_once_over_cancel_resume_and_retry` | — | Retry takes only the failures of the last Resume | `ui/tab_send.py:779` | Deepak never gets the email |
+| 4 | `test_c4_start_asks_and_no_changes_nothing` | send, display | Start goes on whatever the answer | `ui/tab_send.py:599` | `a run was started` |
+| 4 | `test_c4_start_asks_and_no_changes_nothing` | send, display | The question does not say how many emails | `ui/tab_send.py:595` | `Are you sure you want to send the emails?` |
+| 4 | `test_c4_start_asks_and_no_changes_nothing` | send, display | The progress file is begun before the question | `ui/tab_send.py:591` | A record is there |
+| 4 | `test_c4_start_asks_and_no_changes_nothing` | send, display | No is noted on the screen | `ui/tab_send.py:600` | The status line is another one |
+| 5 | `test_c7_attachments_are_exactly_these` | client files off, both off | The switch for the client files is not looked at | `core/email_builder.py:265` | Each client gets their own files all the same |
+| 5 | `test_c7_attachments_are_exactly_these` | or one code, everyone off | No first code is taken | `core/email_builder.py:271` | Nobody gets a file of their own |
+| 5 | `test_c7_attachments_are_exactly_these` | or two codes, and | No first code is taken | `core/email_builder.py:271` | The files go by the Return Type alone |
+| 5 | `test_c7_attachments_are_exactly_these` | and | AND is taken for OR | `core/email_builder.py:281` | 201 also gets `201_GSTR1.pdf` and the file of 203 |
+| 5 | `test_c7_attachments_are_exactly_these` | everyone off, both off | The switch for the files for everyone is not looked at | `core/email_builder.py:261` | Each client gets the notice all the same |
+| 5 | `test_c7_attachments_are_exactly_these` | second code only or, second code only and | Client files only where an Identifier 1 is chosen | `core/email_builder.py:265` | Nobody gets a file of their own |
+| 5 | `test_c7_attachments_are_exactly_these` | client files off, both off | Preview does not look at the switch for the client files | `core/email_builder.py:421` | Preview shows the client's own files, which no email holds |
+| 5 | `test_c7_attachments_are_exactly_these` | second code only or, second code only and | Preview shows client files only where an Identifier 1 is chosen | `core/email_builder.py:421` | Preview shows the notice alone |
+| 5 | `test_c7_attachments_are_exactly_these` | everyone off, both off | Preview does not look at the switch for the files for everyone | `core/email_builder.py:408` | Preview shows the notice, which no email holds |
+| 5 | `test_c7_attachments_are_exactly_these` | and | With AND, a client with only one code gets no file (what would close G12) | `core/email_builder.py:286` | 203 gets no file |
+| 6 | `test_c8_save_cut_off_half_way_keeps_the_last_good_file` | all 4 | The app writes straight into the file | `utils/file_utils.py:26` | The file holds 40 characters of the second save |
+| 6 | `test_c8_save_cut_off_half_way_keeps_the_last_good_file` | session | A broken save of the session answers that all is well | `data/session_manager.py:73` | It answers `True` |
+| 6 | `test_c8_save_cut_off_half_way_keeps_the_last_good_file` | saved list | A broken save of a list answers that all is well | `data/recipient_lists.py:117` | It answers that the list is saved |
+| 6 | `test_c8_save_cut_off_half_way_keeps_the_last_good_file` | progress | A broken save of the progress does not even stand in the log | `data/checkpoint.py:167` | `Error saving checkpoint: …` is missing in the log |
+| 6 | `test_c8_save_cut_off_half_way_keeps_the_last_good_file` | progress | The error of a broken save of the progress is let out (what closes G71) | `data/checkpoint.py:158, 167` | `OSError`: whoever records the email hears of it |
+| 6 | `test_c8_save_cut_off_half_way_keeps_the_last_good_file` | preferences | A preference that was not saved stands in the log | `utils/file_utils.py:55` | `Error saving preference: …` stands in the log |
+| 6 | `test_c8_save_cut_off_half_way_keeps_the_last_good_file` | all 4 | The new file is copied over the old one, not put in its place | `utils/file_utils.py:29` | `written into the old file, which a crash would have cut off` |
+| 6 | `test_c8_save_cut_off_half_way_keeps_the_last_good_file` | all 4 | What a broken save has written is cleared away | `utils/file_utils.py:28` | The `.tmp` is not there |
+| 7 | `test_save_cut_off_half_way_destroys_the_earlier_file` | template | A template is written into a new file, which then takes the place of the old one | `data/template_storage.py:103` | The earlier file is still whole |
+| 7 | `test_save_cut_off_half_way_destroys_the_earlier_file` | profile | The same for a profile | `ui/main_window.py:755` | The earlier file is still whole |
+| 7 | `test_save_cut_off_half_way_destroys_the_earlier_file` | theme | The same for the theme | `utils/theme_manager.py:72` | The earlier file is still whole |
+| 7 | `test_save_cut_off_half_way_destroys_the_earlier_file` | theme | The theme is saved by the function that saves the other preferences | `utils/theme_manager.py:72` | The earlier file is still whole |
+| 8 | `test_c9_saved_list_follows_clients_and_names_the_missing_one` | — | No box names the client who is gone | `ui/tab_recipients.py:157` | The box `Partial Load` has not come |
+| 8 | `test_c9_saved_list_follows_clients_and_names_the_missing_one` | — | A saved list goes by the old row numbers | `data/recipient_lists.py:166` | Rows 0, 2 and 5 are ticked |
+| 8 | `test_c9_saved_list_follows_clients_and_names_the_missing_one` | — | The box says how many are missing, but not who | `ui/tab_recipients.py:165` | `• farida@example.com` is missing in the box |
+| 9 | `test_c10_every_address_is_checked_and_no_row_is_dropped` | — | Only the rows shown are checked | `ui/tab_excel.py:615` | `✓ All 150 emails valid` |
+| 9 | `test_c10_every_address_is_checked_and_no_row_is_dropped` | — | The Recipients tab gets the first hundred rows | `ui/main_window.py:341, 385` | `100 == 150` rows |
+| 9 | `test_c10_every_address_is_checked_and_no_row_is_dropped` | — | Nothing says that the table shows only the first hundred | `ui/tab_excel.py:623` | The line `Showing first 100 of 150 rows` is missing |
+| 9 | `test_c10_every_address_is_checked_and_no_row_is_dropped` | — | An empty address counts as a wrong one | `ui/tab_excel.py:617` | `⚠ 2 invalid email(s)` |
+| 10 | `test_c11_slow_work_runs_off_the_windows_thread` | workbook | The list is read inside the click | `ui/tab_excel.py:411` | It was done in the window's own thread |
+| 10 | `test_c11_slow_work_runs_off_the_windows_thread` | folder | The folder is read inside the click | `ui/tab_attachments.py:300` | It was done in the window's own thread |
+| 10 | `test_c11_slow_work_runs_off_the_windows_thread` | connection | The window itself connects to Outlook | `ui/tab_send.py:383` | It was done in the window's own thread |
+| 10 | `test_c11_slow_work_runs_off_the_windows_thread` | test email | The test email goes out inside the click | `ui/tab_send.py:567` | It was done in the window's own thread |
+| 10 | `test_c11_slow_work_runs_off_the_windows_thread` | run | The whole run goes out inside the click | `ui/tab_send.py:651` | It was done in the window's own thread |
+| 10 | `test_c11_slow_work_runs_off_the_windows_thread` | test email, run | The emails go through the connection of the start-up | `core/outlook_sender.py:302` | No email was created: a connection works only in the thread that has made it |
+| 10 | `test_c11_slow_work_runs_off_the_windows_thread` | run | One connection for the whole run | `core/outlook_sender.py:302` | One connection for eight emails |
+| 11 | `test_c12_whole_mapping_comes_back` | all 3 | What is brought back leaves out the CC | `ui/tab_excel.py:741` | `cc` stands at the app's own guess |
+| 11 | `test_c12_whole_mapping_comes_back` | all 3 | What is brought back leaves out the To column | `ui/tab_excel.py:740` | `to` stands at the app's own guess |
+| 11 | `test_c12_whole_mapping_comes_back` | all 3 | What is brought back leaves out the BCC | `ui/tab_excel.py:742` | `bcc` stands at the app's own guess |
+| 11 | `test_c12_whole_mapping_comes_back` | all 3 | What is brought back leaves out Identifier 1 | `ui/tab_excel.py:743` | `identifier` stands at the app's own guess |
+| 11 | `test_c12_whole_mapping_comes_back` | all 3 | What is brought back leaves out Identifier 2 | `ui/tab_excel.py:744` | `identifier2` stands at the app's own guess |
+| 11 | `test_c12_whole_mapping_comes_back` | session, profile | AND is not brought back | `ui/tab_excel.py:748` | OR in the place of AND |
+| 11 | `test_c12_whole_mapping_comes_back` | profile with OR | OR is not brought back | `ui/tab_excel.py:749` | AND in the place of OR |
+| 12 | `test_c13_mapping_change_keeps_hand_picked_ticks` | — | Another column ticks everybody again | `ui/main_window.py:388` | All eight are ticked |
+| 13 | `test_c14_test_email_goes_to_the_own_mailbox_only` | normal, preview mode ticked | The test email keeps the CC | `ui/tab_send.py:557` | `accounts@example.com` gets the test email too |
+| 13 | `test_c14_test_email_goes_to_the_own_mailbox_only` | normal, preview mode ticked | The test email keeps the BCC | `ui/tab_send.py:558` | `records@example.com` gets the test email too |
+| 13 | `test_c14_test_email_goes_to_the_own_mailbox_only` | normal, preview mode ticked | The first email itself is changed, not a copy | `ui/tab_send.py:555` | The run then sends Bharat's email to the own mailbox |
+| 13 | `test_c14_test_email_goes_to_the_own_mailbox_only` | normal, preview mode ticked | The mailbox chosen is not looked at | `ui/tab_send.py:528` | The question names `office@example.com` |
+| 13 | `test_c14_test_email_goes_to_the_own_mailbox_only` | normal, preview mode ticked | The test email goes without its files | `ui/tab_send.py:559` | No file is attached |
+| 13 | `test_c14_test_email_goes_to_the_own_mailbox_only` | preview mode ticked | With Preview mode ticked the test email is only opened | `ui/tab_send.py:143, 567` | Displayed once and never sent |
+| 13 | `test_c14_test_email_goes_to_the_own_mailbox_only` | normal, preview mode ticked | The test email opens a record of its own | `ui/tab_send.py:556` | A record is there |
+
+### The corrected test (plan, Section 10.13)
+
+| Test | The change | Where | The corrected test | What it says |
+|---|---|---|---|---|
+| `test_save_session_is_atomic_no_tmp_left_behind` | The app writes straight into the file (`tmp_path = path`) | `utils/file_utils.py:26` | red | The session file holds the beginning of the second save, not the first one whole |
+| `test_save_session_is_atomic_no_tmp_left_behind` | The same, with the test as it was before | `utils/file_utils.py:26`; `tests/test_persistence.py:28` | green | The old test does not notice: this is what the correction adds |

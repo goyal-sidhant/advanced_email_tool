@@ -2618,3 +2618,72 @@ file). They are not kept.
 because they had to be. **New faults of the app:** none came to light. **Disputes:** none.
 **Size:** 52 checks, 82 with their variants (48 with 77 from the plan), in about 35 seconds; on one processor beside two
 programs that only compute, a minute and a half.
+
+### 16.11 Part C: the emails themselves (28-12-2026, throwaway copies, this PC)
+
+Sections 10.6 and 10.7, the golden file, the corrected test of 10.13 ("a save cut off half-way"), the first working-out
+of Section 12 and the spikes SP3 and SP4. No file that belongs to all was changed.
+
+**The spikes, repeated with the finished helpers**
+
+| Spike | Answer |
+|---|---|
+| SP3 | Yes. Six separate programs handed over the same 31 emails (both golden campaigns, the flow list, the other list): the same plain text, sign by sign, and even the same HTML. Three of them ran under other circumstances: without any letters (`QT_QPA_FONTDIR` = an empty folder, Qt then knows 0 kinds of letters in the place of 199), at twice the size (`QT_FONT_DPI=192`) and at another scale (`QT_SCALE_FACTOR=1.5`). So the golden file does not hang on the letters or the screen of a PC |
+| SP4 | `1010_…` comes before `101_…`, in all six programs, whether the files were made in the order of 9.3 or back to front: Windows lists this folder by name, without regard to capitals (`203_a.pdf` before `203_GSTR3B.pdf`). For the golden folder that happens to be the order of Python's `sorted()`; the checks sort all the same, because Windows promises nothing |
+
+**The first working-out (Section 12, point 1).** The test writer typed the table and the texts of 9.3 anew and worked
+the 20 entries out twice, by hand and with a small script of its own, from the rules in words alone (the audit's
+Section 5, R1 to R27; the Brief). At that time it had read this plan, those rules and three files of the helpers, but
+neither the app's code nor a fact sheet; the script loads nothing of the app and nothing of `tests/support`, only Qt's
+own document for P12. Only then was the app asked, through the real window: **no difference in any of the 180 values**
+(18 emails handed over with nine fields each, and two clients without an address). So nothing had to be corrected, and
+no behaviour came up that no rule describes. The file in the project is that first answer, unchanged. The script
+(`first_working_out.py`) and the answer as it was before the app was asked lie in `pieces/emails`. Whoever makes the
+second working-out must not see them, nor `tests/golden/`, `tests/test_safety_net_golden_emails.py` and part C of
+`Phase 0.1 shown able to fail.md`, which quote single values.
+
+**Rulings:** where this part departs from the plan, corrects it or decides what it left open
+
+| No. | Place | Ruling | Why |
+|---|---|---|---|
+| — | 10.7, `test_c8_save_cut_off_half_way_keeps_the_last_good_file[progress]` | This variant carries the marker `pins_today(gap="G71", closes_in="1.3")` (met in passing) | What the row wants to see there (the broken save answers nothing, and only the log knows) is G71 itself. When 1.3 lets the error out, the variant turns red (planted, seen); without the marker it would be missing from the work list of 1.3. The promise C8 in it stays |
+| — | 10.7, the same row | Behind the row's own steps the check saves once more, with room on the disk again, and wants a new file in the place of the old one (its number on the disk, `st_ino`, has changed) | A save that copies its finished `.tmp` over the old file, for instance as a second try where Windows refuses the swap ([Check], Section 8), can be cut off by a crash as well. With the row as it stands all four variants stayed green with such a save (planted) |
+| — | 10.7, `test_c2_workbook_and_client_files_stay_byte_for_byte` | Beside `os.remove`, `os.unlink` and `os.replace` the check also notes `os.rename` and `os.rmdir`. After the run it also puts the notice and one client's file in their own places, as it does with the workbook | C2 says "never changes, locks, moves, renames or deletes them", of the client files too |
+| — | 10.7, the same row ("the replacing succeeds") | The check tries its own replacing for up to 5 seconds before it is red | Windows, or a virus scanner, can hold a file for a moment after it was written. An app that keeps it open keeps it for as long as the list is loaded, and the check is red with `Waited 5 seconds in vain for clients_flow.xlsx to be let go` |
+| — | 10.6, `test_golden_file_is_complete` | It also looks that an email was handed exactly to those who have an address, that each subject names the client of its row, that the files stand in the order of `sorted()`, and that nothing is filled in for a client who got no email | Two entries that have changed places, or a value left behind, would otherwise be seen only as a difference with the app |
+| — | 10.6, `test_inline_picture` | The whole temporary folder of the test is looked at, not only its `.png` files | A picture left behind under another ending would go unseen |
+
+**Technical choices made while the tests were written**
+
+- `null` of the golden file is compared with `NEVER_ASSIGNED` itself, never with an empty text or `None`: an app that
+  sets an empty CC is noticed.
+- A difference is told as `row 0 (Asha Traders), subject: stored '…', handed '…'`, all of them at once. `sent` and
+  `displayed` stand among the fields, as `times sent` and `times displayed`.
+- Each gap that a marker of `test_golden_emails` names was closed roughly, one after the other, and the check was red
+  each time for that reason (`Phase 0.1 shown able to fail.md`): so the markers say what they should, and `or` stays
+  green when only G4 or G12 is closed.
+- A save is cut off by a small class in the place of the file that `open` gives (`CutOffFile` in
+  `tests/test_safety_net_contracts.py`); only the modules that write get it, and reading goes on as always.
+- The breaks of all three files stand in one list, `pb_work/breaks_emails.py`. `ONLY=golden`, `ONLY=contracts` or
+  `ONLY=persistence` in front of `breaks.py table` prints the rows of one file.
+
+**Assumptions** (each stands in the code as well)
+
+- The temporary folder lies on a disk where every file has a number of its own, as on NTFS (`test_c8_…`).
+
+**Limits**
+
+- The golden file names files, not places: a file of the right name from another folder would go unnoticed there. The
+  rows of 10.9 look at places.
+- `test_c2_…` sees what is deleted, renamed or replaced through Python's module `os`, which is every way the app has
+  today; a deletion by a call into Windows itself would be seen only inside the office's folder, by the fingerprint.
+
+**Are the checks steady?** The three files were run 14 times, each time all 50 green: five times in a row, three times
+back to front, three times in an order drawn by lot, and three times on one processor beside two programs that only
+compute; all of it on a PC that many other test programs kept busy. No check waits for a time of its own.
+
+**Shown able to fail:** `Phase 0.1 shown able to fail.md`, part C: 115 breaks. `write_evidence.py` in `pieces/emails`
+writes that part afresh, with the lines as they then stand, once the list has been planted again. **New faults of the
+app:** none came to light in this part. **Disputes:** none. **Size:** 19 checks, 47 with their variants, and one
+corrected test; with all others of that copy 373 passed (326 before). The three files together took 13 to 23 seconds
+(32 to 43 beside the two programs that only compute).

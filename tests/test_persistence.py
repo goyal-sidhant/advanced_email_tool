@@ -25,6 +25,19 @@ def test_save_session_is_atomic_no_tmp_left_behind(manager, tmp_path):
     # No temp artifacts left next to the session file
     assert list(tmp_path.glob("*.tmp")) == []
 
+    # A second save breaks off in the middle of the write: the first one is still there, whole
+    class BreaksOff:
+        def __str__(self):
+            raise OSError("made-up: the write breaks off here")
+
+    good = manager.session_file.read_bytes()
+    assert manager.save_session({"excel_file_path": "C:/other.xlsx", "subject_template": BreaksOff()}) is False
+    assert manager.session_file.read_bytes() == good
+    assert manager.load_session() == state
+    # What was written until then stays behind: today's behaviour
+    [left_behind] = tmp_path.glob("*.tmp")
+    assert "C:/other.xlsx" in left_behind.read_text(encoding="utf-8")
+
 
 def test_save_session_survives_existing_corrupt_file(manager):
     manager.session_file.write_text("{ this is not json", encoding="utf-8")
