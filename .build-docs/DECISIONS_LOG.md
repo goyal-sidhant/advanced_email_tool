@@ -833,6 +833,8 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
   on from step to step without a stop for now.
 - 28-12-2026 | 0.1.2 Tests first, part B, its beginning | done | The file `conftest.py` at the top of the project and
   the 13 small points of 16.6; 186 tests pass, no app file changed.
+- 28-12-2026 | 0.1.2 Tests first, part B, the helpers | done | The pretend Outlook, the made-up office and the driver
+  of the window; 326 tests pass, no app file changed.
 
 ### Exchanges
 
@@ -1082,3 +1084,21 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
 - **Assumption AG** (technical; it stands unless the author objects): a worker thread whose work is done comes to its
   end within half a second, also on a busy PC. No right test has needed more when it was tried on one busy processor.
 - **Open:** a fresh look at these changes, together with the helpers of part B.
+
+#### 28-12-2026 | Session 2 | After Message 9: the helpers of part B
+- **Built (another test writer):** `tests/support/hold.py`, `fake_outlook.py`, `dummy_office.py` and `app_harness.py`,
+  the fixtures `outlook`, `office` and `app`, and `tests/test_safety_net_support.py`: 54 checks, 140 with their
+  variants. In the whole suite 326 tests pass: the 82 existing ones, 104 of the fence, 140 of the helpers. 162 planted
+  faults, each planted twice. Spike SP5: yes. No dispute, no new fault of the app, no app file changed.
+- **What this is, in plain words:** a pretend Outlook that writes down every email the app hands it and can refuse or hold
+  one; a made-up office with made-up clients and files; and a driver that uses the real window as a person does.
+- **P-flags** (plan, Section 5; the rulings stand in 16.7): **P46**, a worker of a window that has ended is turned away
+  wherever it asks next; **P47**, the driver lets the window's timer for the letter fire at once in the place of waiting.
+- **Assumption AH** (technical; it stands unless the author objects), four small ones of the helpers: the window's own
+  thread is the main thread of the program; the letter is read as plain text in that thread; the app never looks into a
+  file it attaches, so the made-up files need not be real documents; whether a worker has ended is asked by Qt's
+  `isRunning()`.
+- **The two writers' files were joined by the coder line by line**; where both had added something at the same spot both
+  texts stay, one after the other.
+- **Open:** a fresh look at the helpers and at the last repairs of the fence (four checkers); the checks of 10.4 to
+  10.11 (seven test writers, side by side).

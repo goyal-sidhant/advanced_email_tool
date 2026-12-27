@@ -85,9 +85,9 @@ sub-phases 0.1, 1.1, 1.2, 1.3). No code changed. The office-PC checks (Decisions
 Log, Session 0) are still open.
 > **Sub-phase 0.1 The safety net · Step .2 Tests first, part A of five (the fence) ·
 > done (27-12-2026)**: a test run can no longer touch the office's data, the real
-> Outlook or another program. 186 tests pass: the 82 existing ones and 104 of the
-> fence. **Part B** (the pretend Outlook, the made-up office, the driver of the
-> window, the Send tab) **is in progress since 27-12-2026**. I said yes to one small
+> Outlook or another program. **Part B** (the pretend Outlook, the made-up office, the
+> driver of the window, the Send tab) **is in progress since 27-12-2026**; the first three
+> stand. 326 tests pass: the 82 existing ones, 104 of the fence, 140 of these helpers. I said yes to one small
 > file at the top of the project, `conftest.py` (plan of 0.1, Section 16.5), and asked
 > Claude to go on from part to part without a stop for now (Decisions Log, Decided 51
 > and 52). A fresh check of the

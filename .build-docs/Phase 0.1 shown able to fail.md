@@ -293,3 +293,204 @@ they are loaded, and about workers that nobody waited for were all green. The ch
 runs there, and in 80 on the idle PC; that about a run which the person stops in 40 more. The whole suite was green there
 as well, twice, beside two such programs, in 91 and in 238 seconds. None of the stuck runs needed more than 11 of its 40
 seconds.
+
+---
+
+## Part B: the helpers (27 and 28-12-2026)
+
+The checks of `tests/test_safety_net_support.py` prove the pretend Outlook, the holds, the made-up office and the
+driver of the window, on which all later checks stand. So nearly every change is made in these helpers; one is made in
+the app, because only the app can make that mistake (row 6: a whole number read as `201.0`).
+
+- **Green:** 140 passed on version 1.8.0: the 17 checks of the plan's Section 10.3 with their 47 variants, and 37 more
+  with 93.
+- **Red:** 162 changes, looked at through 224 results: 218 red, each for the reason its line gives, and 6 green
+  because they had to be (such as the variant `first` where only the next test can notice a leak).
+- Every one of the 140 variants has been red at least once. All changes were planted twice in the finished files, once
+  on this PC as it is and once on two of its processors that three computing programs kept busy, because one of them
+  had been green once by luck (plan, Section 16.7, ruling 11).
+- Where a line names several places, all of them were changed at the same time.
+- What no check would notice stands in the plan, Section 16.7.
+
+### The checks of the plan's Section 10.3
+
+| Row | Check | Variants | The change | Where | What the check then said |
+|---|---|---|---|---|---|
+| 1 | `test_pretend_outlook_notes_everything_in_order` | — | The same email handed out by every `CreateItem` | `tests/support/fake_outlook.py:445` | `1 == 4` emails |
+| 1 | `test_pretend_outlook_notes_everything_in_order` | — | Always the window's own thread noted | `tests/support/fake_outlook.py:445` | The email sent from a thread of its own bears the number of the window's |
+| 1 | `test_pretend_outlook_notes_everything_in_order` | — | Always the first connection noted | `tests/support/fake_outlook.py:440` | `1 == 4`: the four emails name one connection |
+| 2 | `test_pretend_outlook_accepts_only_the_calls_of_today` | item kind | `CreateItem` takes any number | `tests/support/fake_outlook.py:621` | `DID NOT RAISE` |
+| 2 | `test_pretend_outlook_accepts_only_the_calls_of_today` | mailbox number | The numbers in front of the mailbox not looked at | `tests/support/fake_outlook.py:765` | `DID NOT RAISE` |
+| 2 | `test_pretend_outlook_accepts_only_the_calls_of_today` | mailbox missing | The right numbers without a mailbox do nothing, and nobody hears of it | `tests/support/fake_outlook.py:764` | `DID NOT RAISE` |
+| 2 | `test_pretend_outlook_accepts_only_the_calls_of_today` | name set | An email takes any name that is set | `tests/support/fake_outlook.py:705` | `DID NOT RAISE` |
+| 2 | `test_pretend_outlook_accepts_only_the_calls_of_today` | name read | An email answers to any name that is read | `tests/support/fake_outlook.py:712` | `DID NOT RAISE` |
+| 2 | `test_pretend_outlook_accepts_only_the_calls_of_today` | picture tag | Any tag makes a picture of the letter | `tests/support/fake_outlook.py:823` | `DID NOT RAISE` |
+| 2 | `test_pretend_outlook_accepts_only_the_calls_of_today` | another thread | A connection works in every thread | `tests/support/fake_outlook.py:598` | `DID NOT RAISE` |
+| 3 | `test_pretend_outlook_refuses_what_it_is_told_to` | once | `times` ignored: refused for ever | `tests/support/fake_outlook.py:541` | The second email is refused as well |
+| 3 | `test_pretend_outlook_refuses_what_it_is_told_to` | address, once | `refuse()` does nothing | `tests/support/fake_outlook.py:239` | The email went out: `(True, 'Email sent successfully')` |
+| 3 | `test_pretend_outlook_refuses_what_it_is_told_to` | file | `refuse_attachment()` does nothing | `tests/support/fake_outlook.py:253` | The email went out: `(True, 'Email sent successfully')` |
+| 3 | `test_pretend_outlook_refuses_what_it_is_told_to` | missing file | A file that is not there is attached as an empty one | `tests/support/fake_outlook.py:470` | The email went out: `(True, 'Email sent successfully')` |
+| 3 | `test_pretend_outlook_refuses_what_it_is_told_to` | mailbox | `refuse_account()` does nothing | `tests/support/fake_outlook.py:274` | The email bears the mailbox: `'office@example.com' is None` |
+| 3 | `test_pretend_outlook_refuses_what_it_is_told_to` | connection | `refuse_connection()` does nothing | `tests/support/fake_outlook.py:262` | The app is connected: `(True, '')` |
+| 3 | `test_pretend_outlook_refuses_what_it_is_told_to` | address, once | `accept_everything()` does nothing | `tests/support/fake_outlook.py:282` | The last email is still refused |
+| 3 | `test_pretend_outlook_refuses_what_it_is_told_to` | file | `accept_everything()` does nothing | `tests/support/fake_outlook.py:282` | The refusal before it still holds: `one.pdf` is refused as well |
+| 3 | `test_pretend_outlook_refuses_what_it_is_told_to` | mailbox | `accept_everything()` does nothing | `tests/support/fake_outlook.py:282` | The last email has no mailbox either |
+| 3 | `test_pretend_outlook_refuses_what_it_is_told_to` | connection | `accept_everything()` does nothing | `tests/support/fake_outlook.py:282` | The last attempt to connect is still refused |
+| 3 | `test_pretend_outlook_refuses_what_it_is_told_to` | address | `accept()` does nothing | `tests/support/fake_outlook.py:243` | The email is still refused after `accept()` |
+| 3 | `test_pretend_outlook_refuses_what_it_is_told_to` | file | In the name of a refused file brackets have a meaning of their own | `tests/support/fake_outlook.py:561` | The email with the file `two [1].pdf` went out |
+| 3 | `test_pretend_outlook_refuses_what_it_is_told_to` | connection | A refused attempt to connect is not written down | `tests/support/fake_outlook.py:431` | No attempt stands there, but the app has made two |
+| 4 | `test_pretend_outlook_holds_until_released` | sent, displayed, refused | A hold releases whoever comes at once | `tests/support/hold.py:161` | More emails were handed than the first |
+| 4 | `test_pretend_outlook_holds_until_released` | connection | A hold releases whoever comes at once | `tests/support/hold.py:161` | `After the attempt to connect Start Sending is switched on: ✓ Online` |
+| 4 | `test_pretend_outlook_holds_until_released` | refused | The refusal looked up before the email is held | `tests/support/fake_outlook.py:511, 518` | `Complete with Errors` should have come …; what came was `Complete` (Successfully sent 8 emails!) |
+| 5 | `test_a_hold_nobody_releases_fails_its_test` | — | The holds that ran out not looked at by the fence | `tests/conftest.py:871` | The inner test is reported as `passed`, not `failed` |
+| 5 | `test_a_hold_nobody_releases_fails_its_test` | — | A hold whose time is over ends in an error, and the email with it | `tests/support/hold.py:164` | The inner test fails in its body: `the worker did not go on by itself` |
+| 6 | `test_made_up_office_is_what_the_plan_says` | — | Two flow clients with one code | `tests/support/dummy_office.py:61` | The rows of `clients_flow.xlsx` are not those of the plan |
+| 6 | `test_made_up_office_is_what_the_plan_says` | — | One amount of the golden list mistyped | `tests/support/dummy_office.py:88` | The rows of `clients_golden.xlsx` are not those of the plan |
+| 6 | `test_made_up_office_is_what_the_plan_says` | — | The app reads whole numbers as 201.0 | `core/excel_handler.py:177` | The codes are `201.0`, `202.0`, …: no file name holds these signs (spike SP5) |
+| 7 | `test_driver_reaches_office_ready` | slow folder | The driver does not wait for the client folder | `tests/support/app_harness.py:1476` | `ready_to_send()` came back while the folder was still being read |
+| 7 | `test_driver_reaches_office_ready` | all 3 | The driver does not wait for the workbook | `tests/support/app_harness.py:1476` | `clients_flow.xlsx was not loaded; the window holds None` |
+| 8 | `test_driver_refuses_a_click_a_person_could_not_make` | not shown | Not looked whether the button is shown | `tests/support/app_harness.py:1052` | `DID NOT RAISE` |
+| 8 | `test_driver_refuses_a_click_a_person_could_not_make` | greyed out | Not looked whether the button is greyed out | `tests/support/app_harness.py:1056` | `DID NOT RAISE` |
+| 8 | `test_driver_refuses_a_click_a_person_could_not_make` | another tab in front | Not looked whether another tab is in front | `tests/support/app_harness.py:1054` | `DID NOT RAISE` |
+| 9 | `test_driver_parks_at_a_pause` | one after the other, two windows | A run parks at its first pause, whichever was asked for | `tests/support/app_harness.py:317` | One email handed instead of three |
+| 9 | `test_driver_parks_at_a_pause` | one after the other | A park holds for every later run too | `tests/support/app_harness.py:1153` | `Waited 5 seconds in vain for a worker to come to park_at_pause(5)`: the second run stood at pause 3 |
+| 9 | `test_driver_parks_at_a_pause` | one after the other | `next_run` takes the run that is going | `tests/support/app_harness.py:1095` | `Waited 5 seconds in vain for the end of the run, which stands at park_at_pause(5)` |
+| 9 | `test_driver_parks_at_a_pause` | two windows | `next_run` takes the run that is going | `tests/support/app_harness.py:1095` | `The run has pause 2 behind it already: it is at its pause 3` |
+| 9 | `test_driver_parks_at_a_pause` | two windows | A park stops the run of another window | `tests/support/app_harness.py:1152` | `Waited 5 seconds in vain for the end of the run, which stands at park_at_pause(2)` |
+| 10 | `test_restart_and_kill_differ` | kill parked, kill with an email in hand | `kill_and_restart()` closes the window normally | `tests/support/app_harness.py:2077` | The saved session is another one than before the kill |
+| 10 | `test_restart_and_kill_differ` | kill with an email in hand | The dead run goes on writing into the data folder | `tests/support/app_harness.py:250` | The progress file is another one than before the kill |
+| 10 | `test_restart_and_kill_differ` | restart with an email in hand | The dead run goes on writing into the data folder | `tests/support/app_harness.py:250` | The record says sent `[0, 1, 2]` |
+| 10 | `test_restart_and_kill_differ` | kill with an email in hand, restart with an email in hand | The email in hand is dropped when the window ends | `tests/support/app_harness.py:2220` | Two emails were handed instead of three |
+| 10 | `test_restart_and_kill_differ` | kill parked, kill with an email in hand | The run of a window that has ended goes on, neither cancelled nor cut off | `tests/support/app_harness.py:2249, 2251` | The progress file is another one than before the kill |
+| 10 | `test_restart_and_kill_differ` | restart parked, restart with an email in hand | The run of a window that has ended goes on, neither cancelled nor cut off | `tests/support/app_harness.py:2249, 2251` | The record says that all eight were sent |
+| 10 | `test_restart_and_kill_differ` | kill parked, kill with an email in hand | The window that has died is not hidden | `tests/support/app_harness.py:2078` | The old window is still shown |
+| 10 | `test_restart_and_kill_differ` | all 4 | The new window is not shown | `tests/support/app_harness.py:2101` | The new window is hidden |
+| 11 | `test_only_progress_saves_fail_when_told` | — | Every save fails while the switch is on | `tests/support/app_harness.py:187` | `PermissionError` at the save of another file |
+| 11 | `test_only_progress_saves_fail_when_told` | — | No save fails | `tests/support/app_harness.py:187` | `DID NOT RAISE` |
+| 11 | `test_only_progress_saves_fail_when_told` | — | `times` ignored | `tests/support/app_harness.py:153` | `PermissionError` at the second save as well |
+| 12 | `test_driver_leaves_no_thread_and_no_timer_behind` | — | `finish()` does not wait for the threads | `tests/support/app_harness.py:430` | A thread still runs when `finish()` has come back |
+| 12 | `test_driver_leaves_no_thread_and_no_timer_behind` | — | The auto-save timers are not stopped | `tests/support/app_harness.py:2246` | The auto-save timer still runs |
+| 13 | `test_drivers_stand_ins_end_with_the_test` | second | The pause put in place by plain assignment, not through `monkeypatch` | `tests/support/app_harness.py:249` | `the pause` is not the app's own any more |
+| 13 | `test_drivers_stand_ins_end_with_the_test` | second | `.finish` not handed to `at_end_of_test()` | `tests/support/app_harness.py:593` | The auto-save timer of the first turn's window still runs |
+| 13 | `test_drivers_stand_ins_end_with_the_test` | first, second | The pause put in place as a plain function, not as a static method | `tests/support/app_harness.py:249` | `is_static` is false while the driver runs |
+| 14 | `test_readings_wait_at_their_hold` | workbook | The reading of a workbook does not wait at its hold | `tests/support/app_harness.py:343` | Nobody has come to the hold |
+| 14 | `test_readings_wait_at_their_hold` | folder before its first file, folder after three files | The reading of a folder does not wait at its hold | `tests/support/app_harness.py:375` | Nobody has come to the hold |
+| 14 | `test_readings_wait_at_their_hold` | folder after three files | It waits at the first file, whatever `after_files` says | `tests/support/app_harness.py:378` | No client of rows 0 to 2 has a file |
+| 14 | `test_readings_wait_at_their_hold` | folder after three files | The files are handed out as Windows lists them | `tests/support/app_harness.py:377` | The first three files are those of 208, 207 and 206 |
+| 15 | `test_profile_brings_the_folder_before_the_workbook` | — | `load_profile()` does not hold the workbook back | `tests/support/app_harness.py:1819` | `the workbook was opened` comes first |
+| 16 | `test_end_of_a_test_is_silent` | last pause | A run held in a pause simply goes on, neither cancelled nor cut off | `tests/support/app_harness.py:2249, 2251` | The last email was handed: eight instead of seven |
+| 16 | `test_end_of_a_test_is_silent` | last send, test email | The workers are left joined to their window when they are let go | `tests/support/app_harness.py:2254` | A box came after `finish()`: `Complete with Errors`, or `Test Failed` |
+| 16 | `test_end_of_a_test_is_silent` | last send, test email | The email in hand goes out | `tests/support/app_harness.py:428` | One email more was handed |
+| 16 | `test_end_of_a_test_is_silent` | connection, folder | Only those are let go that already stand at their hold (and a worker that is cut off still comes to one) | `tests/support/app_harness.py:371, 383, 426, 2271`; `tests/support/fake_outlook.py:356, 430` | `Waited 5 seconds in vain for the threads of a window that has ended` |
+| 17 | `test_a_run_nobody_waited_for_fails_its_test` | run, test email | Not looked whether a run or a test email still goes | `tests/support/app_harness.py:421` | `DID NOT RAISE` |
+| 17 | `test_a_run_nobody_waited_for_fails_its_test` | test email | Looked only at runs | `tests/support/app_harness.py:2296` | `DID NOT RAISE` |
+
+### Checks the plan does not name
+
+| Row | Check | Variants | The change | Where | What the check then said |
+|---|---|---|---|---|---|
+| own 1 | `test_hold_says_what_has_happened` | released early | A release before anybody has come is forgotten | `tests/support/hold.py:160` | The worker still stands there after 5 seconds |
+| own 1 | `test_hold_says_what_has_happened` | reached by the window | It also waits in the window's own thread | `tests/support/hold.py:155` | `DID NOT RAISE`, after the test itself had stood still for 30 seconds |
+| own 1 | `test_hold_says_what_has_happened` | nobody comes | A wait that was in vain says nothing | `tests/support/hold.py:106` | `DID NOT RAISE` |
+| own 1 | `test_hold_says_what_has_happened` | something still queued | The window does not handle what is still queued once the hold is reached | `tests/support/hold.py:213` | What the worker had told before the hold was not heard |
+| own 2 | `test_pretend_outlook_counts_what_waits` | emails | An email is counted when it is created, not when it is handed over | `tests/support/fake_outlook.py:447, 509` | `Waited 5 seconds in vain for a worker to come to hold_send(2)` |
+| own 2 | `test_pretend_outlook_counts_what_waits` | emails | `release_holds()` always drops the email in hand | `tests/support/fake_outlook.py:357` | The email to `chandra@example.com`, which was held, is missing |
+| own 2 | `test_pretend_outlook_counts_what_waits` | attempts to connect | Only the last `hold_connection()` holds | `tests/support/fake_outlook.py:329` | `Waited 5 seconds in vain for a worker to come to hold_connection()` |
+| own 2 | `test_pretend_outlook_counts_what_waits` | emails | `sent_to()` in the order in which the emails went out | `tests/support/fake_outlook.py:202` | `deepak@example.com` comes first, whose email was created later |
+| own 2 | `test_pretend_outlook_counts_what_waits` | emails | `accept_everything()` lets the holds go as well | `tests/support/fake_outlook.py:284` | The held email has gone out as well |
+| own 2 | `test_pretend_outlook_counts_what_waits` | emails | An email that comes to its hold only after the end of the test is not dropped | `tests/support/fake_outlook.py:511` | The email went out |
+| own 3 | `test_holds_are_let_go_when_their_test_ends` | second | The fixture `outlook` does not let its holds go | `tests/conftest.py:992` | The thread of the first turn still stands at its hold |
+| own 3 | `test_holds_are_let_go_when_their_test_ends` | second | The fixture `outlook` lets them go without dropping the email in hand | `tests/conftest.py:992` | `'send' == 'send dropped'`: the email of the first turn went out after its end |
+| own 3 | `test_holds_are_let_go_when_their_test_ends` | first | A hold releases whoever comes at once | `tests/support/hold.py:161` | The email went out at once |
+| own 4 | `test_pretend_outlook_has_the_mailboxes_of_now` | — | The list of mailboxes not copied | `tests/support/fake_outlook.py:175` | A mailbox added to the test's own list has appeared in the pretend Outlook |
+| own 4 | `test_pretend_outlook_has_the_mailboxes_of_now` | — | The app is always told that Outlook is online | `tests/support/fake_outlook.py:645` | The app takes the pretend Outlook for online |
+| own 4 | `test_pretend_outlook_has_the_mailboxes_of_now` | — | The app gets the mailboxes of the first look | `tests/support/fake_outlook.py:666` | `The mailbox second@example.com is not offered in Send from` |
+| own 4 | `test_pretend_outlook_has_the_mailboxes_of_now` | — | `refresh_mailboxes()` does not wait for a new attempt to connect | `tests/support/app_harness.py:857` | `⏳ Connecting to Outlook…` in the place of `✓ Online` |
+| own 5 | `test_window_that_ends_leaves_unused_holds_in_force` | closed, died | A window that ends lets go every hold of the test | `tests/support/app_harness.py:2220` | The new window is connected already: its attempt was not held |
+| own 5 | `test_window_that_ends_leaves_unused_holds_in_force` | died | The run of a dead window goes on, neither cancelled nor cut off | `tests/support/app_harness.py:2249, 2251` | The dead run has used up the hold of the next attempt to connect |
+| own 6 | `test_worker_cut_off_while_it_connects_does_not_get_through` | — | A worker that is cut off may connect by the second way | `tests/support/fake_outlook.py:430, 444` | `3 == 2`: the dead run has created one more email |
+| own 7 | `test_made_up_office_writes_more_lists` | — | `write_list()` passes over a blank row | `tests/support/dummy_office.py:316` | The blank row is missing |
+| own 7 | `test_made_up_office_writes_more_lists` | — | `rewrite_sheet()` does not mind when nothing was changed | `tests/support/dummy_office.py:370` | `DID NOT RAISE` |
+| own 7 | `test_made_up_office_writes_more_lists` | — | `rewrite_sheet()` changes other parts of the workbook as well | `tests/support/dummy_office.py:372` | Every part of the workbook is another one |
+| own 8 | `test_made_up_office_writes_more_files` | — | `write_files()` gives every file the same content | `tests/support/dummy_office.py:404` | `1 == 3`: the files are all alike |
+| own 9 | `test_made_up_office_keeps_what_is_there` | — | `keep=True` writes every file anew | `tests/support/dummy_office.py:253` | The files the person had changed are the old ones again |
+| own 10 | `test_made_up_profile_is_like_one_of_the_app` | everything, nothing | One key of a made-up profile misspelt | `tests/support/dummy_office.py:463` | The two files have other keys |
+| own 10 | `test_made_up_profile_is_like_one_of_the_app` | nothing | A path that is left out written as null | `tests/support/dummy_office.py:478` | `None` where the app writes an empty text |
+| own 11 | `test_made_up_office_can_be_written_by_hand` | — | Started by hand, it does not find the app's `config.py` | `tests/support/dummy_office.py:522` | `ModuleNotFoundError: No module named 'config'` |
+| own 12 | `test_fixtures_give_an_empty_office_window` | — | The fixture `app` hands out a window that is ready to send | `tests/conftest.py:1009` | The window holds the flow list |
+| own 13 | `test_driver_reaches_every_campaign` | other | The other list with the client folder of the flow list | `tests/support/app_harness.py:905` | The clients of the other list have no file of their own |
+| own 13 | `test_driver_reaches_every_campaign` | golden and | The Universal BCC always typed before the letter | `tests/support/app_harness.py:914` | The Universal BCC stood in its box when the letter was taken over |
+| own 13 | `test_driver_reaches_every_campaign` | golden or | The Universal BCC always typed after the letter | `tests/support/app_harness.py:911` | The box was still empty when the letter was taken over |
+| own 13 | `test_driver_reaches_every_campaign` | golden or, golden and | The Universal BCC of the campaign before stays | `tests/support/app_harness.py:899` | Back at the flow list, `records@example.com` still stands in the box |
+| own 13 | `test_driver_reaches_every_campaign` | all 3 | The two switches for files left as they are | `tests/support/app_harness.py:922` | Back at the flow list, both switches are still off |
+| own 14 | `test_driver_fails_a_check_that_makes_a_mistake` | a button that is greyed out | Not looked whether the button is greyed out | `tests/support/app_harness.py:1056` | `DID NOT RAISE` |
+| own 14 | `test_driver_fails_a_check_that_makes_a_mistake` | a list that cannot be loaded | `load_list()` does not look whether the list has arrived | `tests/support/app_harness.py:630` | `DID NOT RAISE` |
+| own 14 | `test_driver_fails_a_check_that_makes_a_mistake` | a heading that is not there | `load_list()` does not look at the column boxes | `tests/support/app_harness.py:633` | `DID NOT RAISE` |
+| own 14 | `test_driver_fails_a_check_that_makes_a_mistake` | a choice the app does not know | `whole_mapping()` takes any key | `tests/support/dummy_office.py:152` | Another failure, which does not name the key |
+| own 14 | `test_driver_fails_a_check_that_makes_a_mistake` | a heading in other capitals, a sheet that is not there, a saved list that is not there | An entry that is not offered is passed over | `tests/support/app_harness.py:1620` | `DID NOT RAISE` |
+| own 14 | `test_driver_fails_a_check_that_makes_a_mistake` | the sheet that is shown | `choose_sheet()` does not mind the sheet that is shown already | `tests/support/app_harness.py:1571` | `DID NOT RAISE` |
+| own 14 | `test_driver_fails_a_check_that_makes_a_mistake` | a start before the first row | `apply_start()` does not look what the boxes have taken | `tests/support/app_harness.py:1555` | `DID NOT RAISE` |
+| own 14 | `test_driver_fails_a_check_that_makes_a_mistake` | a letter nobody takes over | `compose()` does not look whether the letter was taken over | `tests/support/app_harness.py:672` | `DID NOT RAISE` |
+| own 14 | `test_driver_fails_a_check_that_makes_a_mistake` | a folder that is not there | `set_attachments()` does not mind a folder the app has not taken | `tests/support/app_harness.py:710` | `DID NOT RAISE` |
+| own 14 | `test_driver_fails_a_check_that_makes_a_mistake` | a row the search hides | `tick()` passes over a row that is not in the table | `tests/support/app_harness.py:736` | `DID NOT RAISE` |
+| own 14 | `test_driver_fails_a_check_that_makes_a_mistake` | Select All beside a search | `tick_all()` does not look who is ticked | `tests/support/app_harness.py:751` | `DID NOT RAISE` |
+| own 14 | `test_driver_fails_a_check_that_makes_a_mistake` | Preview of an unticked client | `preview()` shows whoever is chosen when the client is not offered | `tests/support/app_harness.py:1760` | `DID NOT RAISE` |
+| own 14 | `test_driver_fails_a_check_that_makes_a_mistake` | the email of an unticked client | `file_names()` takes the row for the place among the emails | `tests/support/app_harness.py:1368` | `DID NOT RAISE` |
+| own 14 | `test_driver_fails_a_check_that_makes_a_mistake` | a campaign that is not there | `ready_to_send()` does not mind a campaign that is not there | `tests/support/app_harness.py:916` | `DID NOT RAISE` |
+| own 14 | `test_driver_fails_a_check_that_makes_a_mistake` | a list nobody loads | `wait_for_list()` waits only for the end of the reading | `tests/support/app_harness.py:1502` | `DID NOT RAISE` |
+| own 14 | `test_driver_fails_a_check_that_makes_a_mistake` | no attempt to connect | `wait_connection_end()` does not mind that nobody has tried | `tests/support/app_harness.py:829` | `DID NOT RAISE` |
+| own 14 | `test_driver_fails_a_check_that_makes_a_mistake` | a connection that is refused, a connection that is not refused | `connect_outlook()` does not look at Start Sending | `tests/support/app_harness.py:816` | `DID NOT RAISE` |
+| own 14 | `test_driver_fails_a_check_that_makes_a_mistake` | a mailbox that is not offered | `choose_mailbox()` leaves the box as it is when the mailbox is not offered | `tests/support/app_harness.py:870` | `DID NOT RAISE` |
+| own 14 | `test_driver_fails_a_check_that_makes_a_mistake` | the end of no run, the pauses of no run | No words for a window without a run | `tests/support/app_harness.py:1166` | `AttributeError: 'NoneType' object has no attribute …` in the place of plain words |
+| own 14 | `test_driver_fails_a_check_that_makes_a_mistake` | the end of no test email | `wait_test_email_end()` does not mind that none was sent | `tests/support/app_harness.py:1207` | `DID NOT RAISE` |
+| own 14 | `test_driver_fails_a_check_that_makes_a_mistake` | a kind of work that is not noted | `threads()` gives an empty list for a word it does not know | `tests/support/app_harness.py:1988` | `DID NOT RAISE` |
+| own 14 | `test_driver_fails_a_check_that_makes_a_mistake` | half the name of a menu entry | An entry of the menus that is not there is passed over | `tests/support/app_harness.py:1867` | `DID NOT RAISE` |
+| own 14 | `test_driver_fails_a_check_that_makes_a_mistake` | a menu entry that is greyed out | A greyed-out entry of the menus is chosen all the same | `tests/support/app_harness.py:1868` | `DID NOT RAISE` |
+| own 14 | `test_driver_fails_a_check_that_makes_a_mistake` | a timer that stands still | `fire_auto_save()` fires a timer that stands still | `tests/support/app_harness.py:1884` | The timer has fired all the same |
+| own 14 | `test_driver_fails_a_check_that_makes_a_mistake` | a damaged progress file | A progress file that cannot be read counts as none | `tests/support/app_harness.py:476` | `DID NOT RAISE` |
+| own 15 | `test_wait_for_a_run_says_what_came_instead` | it still goes | A wait that was in vain says nothing | `tests/support/hold.py:106` | The driver goes on as if the run had ended |
+| own 15 | `test_wait_for_a_run_says_what_came_instead` | it still goes | The hold at which the run stands is not named | `tests/support/app_harness.py:1260` | The words `which stands at hold_send(2)` are missing |
+| own 15 | `test_wait_for_a_run_says_what_came_instead` | another box, no box, it came before | Not looked whether the box has come | `tests/support/app_harness.py:1226` | `DID NOT RAISE` |
+| own 15 | `test_wait_for_a_run_says_what_came_instead` | it came before | A box that had come before the wait is not told | `tests/support/app_harness.py:1243` | The words `It had come already, before anybody waited for it` are missing |
+| own 16 | `test_progress_file_is_not_read_while_it_is_written` | another window | The driver looks only at the runs of its own window | `tests/support/app_harness.py:1319` | `DID NOT RAISE` |
+| own 16 | `test_progress_file_is_not_read_while_it_is_written` | its own window, another window | Not looked whether a run is going | `tests/support/app_harness.py:1339` | `DID NOT RAISE` |
+| own 17 | `test_run_whose_end_nobody_has_seen_fails_its_test` | — | A run whose thread has ended, and whose end the window has not handled yet, counts as waited for | `tests/support/app_harness.py:2293` | `DID NOT RAISE` |
+| own 18 | `test_refused_save_of_the_progress_is_printed` | — | A save that Windows has refused is not printed | `tests/support/app_harness.py:1325` | `0 == 1` lines |
+| own 18 | `test_refused_save_of_the_progress_is_printed` | — | Those the test has asked for are printed as well | `tests/support/app_harness.py:1322` | `2 == 1` lines |
+| own 18 | `test_refused_save_of_the_progress_is_printed` | — | Printed as it stands, with signs that not every command window can show | `tests/support/app_harness.py:1324` | The Hindi word of the path stands there as it is |
+| own 19 | `test_restart_says_when_it_goes_another_way` | the window stays open | `close_normally()` does not look whether the window has closed | `tests/support/app_harness.py:2020` | `True is False` |
+| own 19 | `test_restart_says_when_it_goes_another_way` | the question comes, the question does not come | Not looked whether the restore question has come | `tests/support/app_harness.py:2109` | `DID NOT RAISE` |
+| own 20 | `test_restart_comes_back_when_everything_is_in_place` | workbook | A restart does not wait for the readings | `tests/support/app_harness.py:2112` | `restart()` came back while the list was still being read |
+| own 20 | `test_restart_comes_back_when_everything_is_in_place` | folder | A restart does not wait for the readings | `tests/support/app_harness.py:2112` | `restart()` came back while the folder was still being read |
+| own 20 | `test_restart_comes_back_when_everything_is_in_place` | connection | A restart does not wait for the connection | `tests/support/app_harness.py:2113` | `restart()` came back while the window was still connecting |
+| own 21 | `test_every_text_is_what_a_person_sees` | — | Hidden parts are read as well | `tests/support/app_harness.py:500` | `BCC: hidden` stands among the texts |
+| own 21 | `test_every_text_is_what_a_person_sees` | — | Of a drop-down box the whole list is read | `tests/support/app_harness.py:509` | `behind it` stands among the texts |
+| own 21 | `test_every_text_is_what_a_person_sees` | — | The letter is missing among the texts | `tests/support/app_harness.py:513` | `Dear Asha, …` is missing among the texts |
+| own 22 | `test_preview_shows_what_holds_now` | — | `preview()` does not open the tab afresh when it is in front | `tests/support/app_harness.py:1756` | The subject is that of before |
+| own 22 | `test_preview_shows_what_holds_now` | — | The letter is missing among the texts | `tests/support/app_harness.py:513` | The letter does not stand in `every_text` |
+| own 23 | `test_set_up_shows_every_change` | all 11 | `set_up()` remembers its first answer | `tests/support/app_harness.py:1949, 1963` | `set()`: nothing seems to have changed |
+| own 24 | `test_ticks_in_the_app_and_on_screen` | — | `ticked(on_screen=True)` gives what the app holds | `tests/support/app_harness.py:772` | Row 3, which the search hides, counts as seen |
+| own 25 | `test_progress_history_keeps_what_was_wiped` | — | `progress_history()` gives only what still stands there | `tests/support/app_harness.py:1402` | `✓ Outlook connected` is missing |
+| own 26 | `test_two_runs_of_one_window_are_told_apart` | — | `pauses()` always means the newest run | `tests/support/app_harness.py:1113` | Five pauses in the place of two |
+| own 26 | `test_two_runs_of_one_window_are_told_apart` | — | `wait_run_end()` always waits for the newest run | `tests/support/app_harness.py:1195` | `Waited 5 seconds in vain for the end of the run, which stands at park_at_pause(5)` |
+| own 26 | `test_two_runs_of_one_window_are_told_apart` | — | `park_at_pause()` always means the next run | `tests/support/app_harness.py:1095` | `Waited 5 seconds in vain for a worker to come to park_at_pause(7)` |
+| own 27 | `test_threads_tell_who_did_the_work` | — | Always the window's own thread noted for a reading | `tests/support/app_harness.py:341` | The list seems to have been read in the window's own thread |
+| own 27 | `test_threads_tell_who_did_the_work` | — | Only one of the two ways to read a workbook noted | `tests/support/app_harness.py:251` | One reading instead of two |
+| own 28 | `test_other_tabs_do_what_their_names_say` | — | `test_matching()` gives the title with its code | `tests/support/app_harness.py:1683` | `<b>Matched Files for: 201</b>` |
+| own 28 | `test_other_tabs_do_what_their_names_say` | — | `load_saved_list()` chooses the list, but does not click Load | `tests/support/app_harness.py:1731` | All eight are still ticked |
+| own 28 | `test_other_tabs_do_what_their_names_say` | — | `new_session()` clicks Yes, whatever the answer | `tests/support/app_harness.py:1779` | After No the window is empty |
+| own 29 | `test_driver_waits_for_a_reading_that_another_one_starts` | — | No second look whether the end of one reading has started another | `tests/support/app_harness.py:1480` | `browse_list()` came back while the folder was still being read |
+| own 30 | `test_every_way_to_read_a_workbook_waits` | — | Only the reading by Browse… can be held | `tests/support/app_harness.py:342` | Nobody has come to the hold |
+| own 30 | `test_every_way_to_read_a_workbook_waits` | — | The hold that was asked for last stops the next reading of a workbook | `tests/support/app_harness.py:343` | The second hold was reached, and the first was not |
+| own 31 | `test_reading_of_a_small_folder_waits_at_its_end` | — | A folder with fewer files than the hold wants is read to its end | `tests/support/app_harness.py:378` | Nobody has come to the hold |
+| own 31 | `test_reading_of_a_small_folder_waits_at_its_end` | — | The hold that was asked for last stops the next reading of a folder | `tests/support/app_harness.py:375` | The second hold was reached, and the first was not |
+| own 32 | `test_held_folder_hands_out_its_files_by_name` | — | The files of a held folder come by their whole path | `tests/support/app_harness.py:377` | `201_a.pdf` comes first, not `201_0.pdf`, which lies in a subfolder |
+| own 32 | `test_held_folder_hands_out_its_files_by_name` | — | Capitals count in the order of a held folder | `tests/support/app_harness.py:377` | `201_B.pdf` comes before `201_a.pdf` |
+| own 33 | `test_profile_holds_no_later_reading` | no workbook is named, answered with No | The hold of `load_profile()` is left behind when no workbook is read | `tests/support/app_harness.py:1826` | The next reading has met the old hold, not the one of the test |
+| own 34 | `test_files_for_everyone_are_touched_only_when_they_differ` | — | The files for everyone are always set anew | `tests/support/app_harness.py:707` | `['changed'] == []` |
+| own 35 | `test_failing_saves_hold_for_every_window` | — | Every window has stand-ins of its own | `tests/support/app_harness.py:264` | `PermissionError`, although the switch is off: that of the second window is still on |
+| own 36 | `test_switch_for_failing_saves_works_without_a_driver` | — | `put_back()` does not know its own function again | `tests/support/app_harness.py:165` | The app's own function is not back in its place |
+| own 36 | `test_switch_for_failing_saves_works_without_a_driver` | — | `fails` does not count | `tests/support/app_harness.py:159` | `fails` is still true after the one save that was to fail |
+| own 37 | `test_finish_may_come_early_and_twice` | — | `finish()` ends only its own window | `tests/support/app_harness.py:2206` | The second window is still shown |
+| own 37 | `test_finish_may_come_early_and_twice` | — | The small timers of a window not stopped | `tests/support/app_harness.py:2247` | The timer of the Compose tab still runs |
+| own 37 | `test_finish_may_come_early_and_twice` | — | `start()` does not put the pretend Outlook it is given into the gate | `tests/support/app_harness.py:589` | The emails of the last window went to the pretend Outlook of the others |

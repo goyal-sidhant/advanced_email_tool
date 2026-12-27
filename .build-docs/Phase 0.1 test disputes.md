@@ -19,3 +19,16 @@ in the plan, Sections 16.4 and 16.6.
 | Sheet | It says | What happens |
 |---|---|---|
 | [Tests], Section 6; [Window], Section 7; [Data], trap 17 (the first two mark it as not run) | A box that nobody answers blocks the run for ever | Right for the app's own dialogs, the pop-up menus and the file windows. A message box (`QMessageBox.question` and its kin) does not block: it ends the whole program at once, with exit code 3221225477. P6 of the plan has it right |
+
+---
+
+## Part B: the helpers (27 and 28-12-2026)
+
+**Disputes: none.** Every check of `tests/test_safety_net_support.py` is green on version 1.8.0. What was red on the
+way was a mistake in a check, or a point the plan leaves open (the second kind of the plan's Section 13); each is
+corrected or decided, and the rulings stand in the plan, Section 16.7. Three variants write down a fault of the app,
+as the plan's Section 10.3 says, and carry the marker `pins_today`:
+`test_pretend_outlook_refuses_what_it_is_told_to[mailbox]` (G7, Change 8) and the two restarts of
+`test_restart_and_kill_differ` (G10, 1.1, question 4).
+
+**Where the sheets differ from what happens:** nothing came up beyond the table of part A.

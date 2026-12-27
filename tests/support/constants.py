@@ -273,3 +273,68 @@ TITLE_SEND_ERROR = "Send Error"
 # =============================================================================
 # ADDED BY LATER PARTS (each part under a heading of its own)
 # =============================================================================
+# --- Part B: the pretend Outlook, the made-up office and the driver of the window ---
+DRIVER_LOOK_AGAIN_SECONDS = 0.005  # so often a wait of the driver asks again; between two looks the window works
+
+# What the fence says about a hold that nobody has released (tests/conftest.py)
+HOLD_RAN_OUT = "Nobody has released this hold in time, so the worker went on by itself: {hold}"
+
+# The calls the app makes to Outlook today; the pretend one takes no other (core/outlook_sender.py:304-364, :392)
+OUTLOOK_NAMESPACE = "MAPI"
+KIND_OF_AN_EMAIL = 0  # the one number for CreateItem()
+CALL_THAT_SETS_THE_MAILBOX = (64209, 0, 8, 0)  # the numbers in front of the mailbox in Invoke()
+TAG_OF_A_PICTURE = "http://schemas.microsoft.com/mapi/proptag/0x3712001F"  # the content id of an attached file
+MADE_UP_ACCOUNT_TYPE = 1  # a number the app only keeps
+
+# What the pretend Outlook says. None of these holds a word by which the app chooses another message (F4, above)
+REFUSED_EMAIL = "made-up refusal"
+REFUSED_CONNECTION = "made-up connection refusal"
+REFUSED_MAILBOX = "made-up mailbox refusal"
+REFUSED_FILE = "made-up refusal of a file"
+NO_SUCH_MAILBOX = "The pretend Outlook has no mailbox in this place"
+WRONG_CALL = "The pretend Outlook knows no such call: {call}"
+WRONG_THREAD = "The pretend Outlook was asked in another thread than the one that connected"
+CUT_OFF = "The window that asks the pretend Outlook has ended"
+DROPPED = "The test has ended while this email was in hand"
+
+# The mailboxes of the pretend Outlook, each as name and address
+OFFICE_MAILBOX = ("Office", "office@example.com")  # the only one, unless a check says otherwise
+SECOND_MAILBOX = ("Second", "second@example.com")  # behind it, where a check needs two
+
+# The made-up office (plan of 0.1, Section 9): the names of its files and folders, all in one folder of the test
+FLOW_LIST = "clients_flow.xlsx"
+OTHER_LIST = "clients_other.xlsx"
+GOLDEN_LIST = "clients_golden.xlsx"
+FLOW_FOLDER = "flow_files"
+OTHER_FOLDER = "other_files"
+GOLDEN_FOLDER = "golden_files"
+NOTICE_FILE = "Office_Notice.pdf"
+OTHER_NOTICE = "Audit_Checklist.pdf"
+GOLDEN_NOTICE = "Golden_Notice.pdf"
+OTHER_PROFILE = "audit.json"
+REWRITTEN = "_rewritten"  # behind the name of a workbook whose first sheet was changed by hand
+FIRST_SHEET_IN_A_WORKBOOK = "xl/worksheets/sheet1.xml"
+
+# The column choices of the Excel tab, by the app's own keys: what holds when a check says nothing else
+USUAL_COLUMNS = {
+    "to": "Email",
+    "cc": None,
+    "bcc": None,
+    "identifier": "Client Code",
+    "identifier2": None,
+    "identifier_logic": "OR",
+}
+NO_COLUMN = "-- None --"  # the first entry of the column boxes, but not of that of To
+
+# The entries of the window's menus that the driver chooses, without the sign & and the picture in front
+MENU_NEW_SESSION = "New Session"
+MENU_SAVE_SESSION = "Save Session"
+MENU_LOAD_PROFILE = "Load Profile..."
+MENU_SAVE_PROFILE = "Save Profile..."
+
+# The save of the progress file that a test lets fail, and what the app writes into its log about any such failure
+REFUSED_SAVE = "made-up refusal of the progress file"
+LOG_OF_A_FAILED_SAVE = "Error saving checkpoint: "
+
+# What the driver says at the end of a test
+NOBODY_WAITED = "Nobody has waited for the end of {what}, so whether its box would still have come is chance: {name}"

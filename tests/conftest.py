@@ -24,10 +24,13 @@ CONTAINS:
     run_folder, data_folder           — the folder of the whole run; the test's own data folder
     dialogs                           — the guard that answers the boxes of this test
     gate, programs, new_outlook_calls — what the fence has noted about Outlook and other programs
+    outlook, office, app              — the pretend Outlook, the made-up office, the driver of the window
 
 DEPENDS ON:
 - tests/support/fence.py         → every part of the fence
 - tests/support/dialog_guard.py  → DialogGuard
+- tests/support/fake_outlook.py, dummy_office.py, app_harness.py → what the last three fixtures hand out
+- tests/support/hold.py          → the holds that nobody has released in time (F9)
 - tests/support/constants.py     → T7's file, the marker names, the words of its reports
 
 USED BY:
@@ -56,6 +59,8 @@ CHANGE LOG:
 |            | told; a box that comes with its end is no    | the last small points (16.6, points 85  |
 |            | chance; a run that is stopped keeps its      | to 95)                                  |
 |            | reports; a box at the undoing is told        |                                         |
+| 27-12-2026 | The fixtures `outlook`, `office` and `app`;  | Part B: the later checks drive the real |
+|            | a hold that ran out fails its test           | window with a pretend Outlook           |
 """
 
 # Group 1: Python standard library
@@ -101,7 +106,11 @@ from PyQt5.QtWidgets import QApplication
 
 # Group 3: This project's modules
 from support import constants, fence
+from support.app_harness import AppHarness
 from support.dialog_guard import DialogGuard
+from support.dummy_office import DummyOffice
+from support.fake_outlook import FakeOutlook
+from support.hold import take_holds_that_ran_out
 
 # =============================================================================
 # THE FENCE FOR THE WHOLE RUN. Set by plain assignment while this file is loaded: before any object of the
@@ -903,8 +912,9 @@ def workers_left_at_work(seconds: float) -> list[str]:
 def what_was_noted(*guards: DialogGuard) -> list[str]:
     """
     WHAT:
-        Every attempt to reach Outlook, every refused program and every box nobody answered since the last
-        look, and the app's own data folder when it has appeared since then. Empties these records.
+        Every attempt to reach Outlook, every refused program, every box nobody answered and every hold nobody
+        released in time since the last look, and the app's own data folder when it has appeared since then. Empties
+        these records.
 
     WHY ADDED:
         They are looked at in more than one place, and emptied here alone: so nothing that was noted can
@@ -916,6 +926,7 @@ def what_was_noted(*guards: DialogGuard) -> list[str]:
 
     CALLS:
         → tests/support/fence.py → data_folder_has_appeared()
+        → tests/support/hold.py → take_holds_that_ran_out()
 
     PARAMETERS:
         guards (DialogGuard): the guards whose boxes are looked at.
@@ -928,6 +939,7 @@ def what_was_noted(*guards: DialogGuard) -> list[str]:
     PROGRAMS.clear()
     unanswered = [box for guard in guards for box in guard.take_unanswered()]
     findings += [f"Nobody answered this box: {box.kind} `{box.title}` {box.text!r}" for box in unanswered]
+    findings += [constants.HOLD_RAN_OUT.format(hold=hold) for hold in take_holds_that_ran_out()]
     return findings + fence.data_folder_has_appeared()
 
 
@@ -1037,3 +1049,32 @@ def programs(fence_of_this_test: OwnFence) -> list[str]:
 def new_outlook_calls(fence_of_this_test: OwnFence) -> list[str]:
     """The calls of detect_new_outlook() since this test began, each as the module that asked."""
     return NEW_OUTLOOK_CALLS
+
+
+@pytest.fixture
+def outlook(gate: fence.OutlookGate) -> Iterator[FakeOutlook]:
+    """
+    A new pretend Outlook, already in the gate, with the one mailbox office@example.com. At the end its holds are let
+    go. It does not take itself out of the gate: the fence does that, once it has waited for the workers of the test.
+    """
+    pretend = FakeOutlook()
+    gate.use(pretend)
+    yield pretend
+    pretend.release_holds(drop=True)
+
+
+@pytest.fixture
+def office(tmp_path: Path) -> DummyOffice:
+    """A new made-up office in the folder `office` of this test's tmp_path."""
+    return DummyOffice.build(tmp_path / "office")
+
+
+@pytest.fixture
+def app(
+    office: DummyOffice, outlook: FakeOutlook, dialogs: DialogGuard, monkeypatch: pytest.MonkeyPatch
+) -> AppHarness:
+    """
+    The driver of a new, empty window: no list, no letter, no files, Outlook not connected. It is finished straight
+    after the body of the test (F9), so nothing is to be done here.
+    """
+    return AppHarness.start(office, outlook, dialogs, monkeypatch)

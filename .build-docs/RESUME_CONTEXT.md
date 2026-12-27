@@ -15,8 +15,8 @@
   03-11-2026. Also 82 passed on the author's own PC on 13-11-2026 (Windows 11, Python 3.14.10,
   PyQt5 5.15.11 off-screen), in a throwaway copy with Outlook blocked, and again on 26-12-2026. Not
   yet run on an office PC. They do not notice even grave faults
-  (`Phase 0.1 facts - Check of 26-12-2026.md`, Section 2.1). **Since 28-12-2026: 186 passed**, the 82
-  and 104 of the fence (sub-phase 0.1, part A and the beginning of part B), in about a minute. With the fence the suite may run in
+  (`Phase 0.1 facts - Check of 26-12-2026.md`, Section 2.1). **Since 28-12-2026: 326 passed**, the 82,
+  104 of the fence and 140 of the helpers (sub-phase 0.1, parts A and B so far), in about a minute and a half. With the fence the suite may run in
   the second working copy itself: `py -3.14 -B -m pytest` from its top.
 - **The Build Plan is approved** (`.build-docs/BUILD_PLAN.md`; the author's "Go ahead" on
   21-11-2026, Decided 43) **and sub-phase 0.1 is at step .2**: its plan,
@@ -125,12 +125,14 @@
    P1). After every commit there, the project folder inside OneDrive is moved forward to the same
    commit with `git merge --ff-only record-of-a-run` (P2). In this order:
    - **Done in the night of 27 to 28-12-2026:** the file of 16.5 (the author's yes: Decided 51), and the 13 small
-     points that the last look at part A had left (plan, 16.6). Nobody has looked at these changes yet: a fresh
-     checker does, together with the helpers of part B.
-   - **Step .2, part B (the test writer):** the pretend Outlook, the made-up office, the driver of the window, T6, the
-     marked checks of the first repair (the 19, G145, G146), spike SP5, and "Cancel during the pause"
-     corrected (plan, Sections 6.3, 8.4 to 8.7, 10.3 to 10.5, 10.13). A new sub-agent
-     with a clean slate, on Opus 5.6 (state the model). The message that starts it names the step and
+     points that the last look at part A had left (plan, 16.6); then the pretend Outlook, the made-up office and
+     the driver of the window, with their checks (16.7).
+   - **At work since then, side by side** (what runs stands in `C:\Apps-dev\_claude-scratch\night_log.md`): fresh
+     checkers look at the helpers and at the last repairs of the fence; seven test writers write the checks of
+     10.4 to 10.11, each in a copy of its own, `w_<name>`. Their files are joined one part after the other.
+   - **Step .2, part B, what is left (the test writers):** T6, the marked checks of the first repair (the 19,
+     G145, G146), and "Cancel during the pause" corrected (plan, Sections 10.4, 10.5 and 10.13). Always a new
+     sub-agent with a clean slate, on Opus 5.6 (state the model). The message that starts it names the step and
      the files to read (CLAUDE.md, the plan, the Brief, the fact sheets the plan cites, the files of
      part A) and retells nothing, also not the trials of the plan (P27). It works in a throwaway copy
      with Outlook blocked (lesson 14) and shows each check able to fail (Section 11). Reports, cases and
@@ -210,6 +212,9 @@
   in `C:\Apps-dev\_claude-scratch`; what runs and what comes next stands there in `night_log.md`.
 - 28-12-2026 | 0.1.2 Tests first, part B, its beginning | done | The file `conftest.py` at the top of the project
   (16.5) and the 13 small points of 16.6, with three new checks; 186 tests pass; no app file changed.
+- 28-12-2026 | 0.1.2 Tests first, part B, the helpers | done, not yet looked at by fresh eyes | The pretend Outlook,
+  the made-up office, the driver of the window (plan, 16.7), with 54 checks (140 with their variants); 326 tests pass;
+  no app file changed.
 
 ## Hard-won lessons
 
