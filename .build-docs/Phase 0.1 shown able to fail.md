@@ -943,3 +943,456 @@ shown by a change in that file.
 |---|---|---|---|---|
 | `test_save_session_is_atomic_no_tmp_left_behind` | The app writes straight into the file (`tmp_path = path`) | `utils/file_utils.py:26` | red | The session file holds the beginning of the second save, not the first one whole |
 | `test_save_session_is_atomic_no_tmp_left_behind` | The same, with the test as it was before | `utils/file_utils.py:26`; `tests/test_persistence.py:28` | green | The old test does not notice: this is what the correction adds |
+
+---
+
+## Part D: reading Excel, T3 (28-12-2026)
+
+The checks of `tests/test_safety_net_excel_reading.py` write down how the app reads a list of clients. So every change is made in
+the app: in its reader, in the Excel tab, and in a few places that hand the list on.
+
+- **Green:** 73 passed on version 1.8.0: the 32 checks of the plan's Section 10.8 with 54 variants (one more than the plan names),
+  and 12 more with 19.
+- **Red:** 128 changes, looked at through 229 results: 174 red, each for the reason its line gives, and 55 green because
+  they had to be (a variant that the change does not touch; and `own 4`, to which the repair named in row 5 does not
+  reach).
+- Every one of the 73 variants has been red at least once. Each change named in the plan's row was tried first, and none had to
+  be exchanged; the others show what the named one does not reach.
+- All changes were planted at least twice, the last time in the finished file; those that have to do with worker threads once more
+  on two processors that two computing programs kept busy.
+- Where a line names several places, all of them were changed at the same time.
+- What no check would notice stands in the plan, Section 16.
+
+### The checks of the plan's Section 10.8
+
+| Row | Check | Variants | The change | Where | What the check then said |
+|---|---|---|---|---|---|
+| 1 | `test_list_chosen_with_browse` | workbook, macro workbook | Other words for the number of rows | `ui/tab_excel.py:480` | `'8 clients' == '8 rows'` |
+| 1 | `test_list_chosen_with_browse` | macro workbook | `.xlsm` taken out of the endings | `core/excel_handler.py:101` | Nothing is loaded; nobody answered `Error Loading File`: `File must be .xlsx or .xlsm format` |
+| 1 | `test_list_chosen_with_browse` | macro workbook | The ending compared with its capitals | `core/excel_handler.py:101` | The same |
+| 1 | `test_list_chosen_with_browse` | workbook, macro workbook | The folder not remembered | `ui/components/dialogs.py:125` | `None` in the place of the folder |
+| 1 | `test_list_chosen_with_browse` | workbook, macro workbook | A new list comes with nobody ticked | `ui/tab_recipients.py:296` | `[]` in the place of the eight rows |
+| 1 | `test_list_chosen_with_browse` | workbook, macro workbook | The table on the tab leaves out the last client | `ui/tab_excel.py:569` | Harsha Pharma is missing in the table |
+| 1 | `test_list_chosen_with_browse` | workbook, macro workbook | The addresses not looked at | `ui/tab_excel.py:620` | An empty text in the place of `✓ All 8 emails valid` |
+| 2 | `test_apply_reads_from_the_chosen_row_and_column` | — | The chosen row not looked at (`header_row_idx = 0`) | `core/excel_handler.py:150` | Three made-up headings, from the empty cells beside the title: `['Column_1', …, 'Column_3']` |
+| 2 | `test_apply_reads_from_the_chosen_row_and_column` | — | The chosen column not looked at (`col_offset = 0`) | `core/excel_handler.py:151` | Column A is read as well: `'Column_1' != 'Client Code'`, and there is one heading more |
+| 2 | `test_apply_reads_from_the_chosen_row_and_column` | — | The Row box takes no number above 99 | `ui/tab_excel.py:180` | `(1, 1, 99) != (1, 1, 1000)` |
+| 3 | `test_only_apply_and_refresh_use_the_boxes` | all 3 | The first row with more than one filled cell taken for the headings | `core/excel_handler.py:151` | The real headings are found: `['Column_1', …, 'Email']` |
+| 3 | `test_only_apply_and_refresh_use_the_boxes` | another sheet, profile | The boxes set back to 1 by a change of sheet, and by every newly read file | `ui/tab_excel.py:442, 471` | `(1, 1) == (3, 2)` |
+| 4 | `test_sheet_chosen_by_hand_is_forgotten` | restore, profile | A restore and a profile ask for the first sheet of the workbook by its name | `ui/tab_excel.py:1003` | The clients of `Clients` are listed: `[201, 202, 203]` |
+| 4 | `test_sheet_chosen_by_hand_is_forgotten` | restore, profile | The Worksheet box shows the sheet that was read | `ui/tab_excel.py:454` | The box says `Second` |
+| 4 | `test_sheet_chosen_by_hand_is_forgotten` | restore | The saved ticks not put back at a restore | `ui/main_window.py:559` | `[0, 1] == [1]` |
+| 5 | `test_boxes_keep_the_last_workbooks_numbers` | another file, new session first | The boxes set back to 1 when a new file has been read | `ui/tab_excel.py:442` | `(1, 1) == (3, 2)` |
+| 5 | `test_boxes_keep_the_last_workbooks_numbers` | new session first | The boxes set back to 1 by New Session alone | `ui/tab_excel.py:804` | `(1, 1) == (3, 2)` |
+| 5 | `test_boxes_keep_the_last_workbooks_numbers` | another file, new session first | Refresh takes no notice of the boxes | `ui/tab_excel.py:708` | `Refreshed — 8 rows reloaded from file` |
+| 6 | `test_start_past_the_end_gives_an_empty_list` | all 3 | An error when no column is left | `core/excel_handler.py:227` | Nobody answered `Error Loading File` / `No column is left`; the eight clients are still there |
+| 6 | `test_start_past_the_end_gives_an_empty_list` | row, first row past the end | A start below the last row reads from row 1 after all | `core/excel_handler.py:154` | `'8 rows' == '0 rows'` |
+| 6 | `test_start_past_the_end_gives_an_empty_list` | all 3 | The table on the tab not emptied | `ui/tab_excel.py:559` | Eight empty lines still stand there |
+| 6 | `test_start_past_the_end_gives_an_empty_list` | first row past the end | The first row past the end taken for one of the list (`>` in the place of `>=`) | `core/excel_handler.py:153` | Nobody answered `Error Loading File` / `Error loading file: list index out of range` |
+| 7 | `test_heading_cells` | empty, zero | The columns without a heading counted from 0 | `core/excel_handler.py:162` | `'Column_2' != 'Column_3'` |
+| 7 | `test_heading_cells` | empty, zero | Counted from column A, whatever column is read first | `core/excel_handler.py:162` | `'Column_4' != 'Column_3'` |
+| 7 | `test_heading_cells` | number | Only a text that is not blank taken for a heading | `core/excel_handler.py:162` | `'Column_3' != '2026'` |
+| 7 | `test_heading_cells` | space | Only a text that is not blank taken for a heading | `core/excel_handler.py:162` | `'Column_3' != ' '` |
+| 7 | `test_heading_cells` | date | Only a text that is not blank taken for a heading | `core/excel_handler.py:162` | `'Column_3' != '2026-04-01 00:00:00'` |
+| 8 | `test_repeated_heading_keeps_the_right_hand_value` | — | The left-hand value kept | `core/excel_handler.py:177` | `[100, 200] == [900, '']` |
+| 8 | `test_repeated_heading_keeps_the_right_hand_value` | — | The second heading of the same name gets a name of its own (Change 10) | `core/excel_handler.py:163` | `Amount` is offered once: `1 == 2` |
+| 9 | `test_headings_that_differ_only_in_capitals` | — | The email goes to the address under the chosen heading | `core/email_builder.py:221` | `['right@example.com'] == ['left@example.com']` |
+| 9 | `test_headings_that_differ_only_in_capitals` | — | Refresh puts the chosen heading back exactly | `ui/tab_excel.py:119` | `'EMAIL' == 'Email'` after Refresh |
+| 9 | `test_headings_that_differ_only_in_capitals` | — | Of two headings that differ only in capitals the app chooses the left one | `ui/tab_excel.py:522` | `'Email' == 'EMAIL'` straight after Browse… |
+| 10 | `test_blank_rows_are_skipped_and_blank_cells_stay_blank` | — | Blank rows kept | `core/excel_handler.py:170` | The second client is an empty one |
+| 10 | `test_blank_rows_are_skipped_and_blank_cells_stay_blank` | — | The used-range note not looked at (`reset_dimensions()`) | `core/excel_handler.py:143` | The third client has no `Email` at all |
+| 11 | `test_blank_row_is_judged_by_the_columns_read` | — | The whole row looked at, not only the columns read | `core/excel_handler.py:170` | `'4 rows' == '3 rows'` after Apply |
+| 11 | `test_blank_row_is_judged_by_the_columns_read` | — | 0 and FALSE taken for empty (`if not any(row_values)`) | `core/excel_handler.py:170` | `'2 rows' == '4 rows'` after Browse… |
+| 11 | `test_blank_row_is_judged_by_the_columns_read` | — | FALSE read as the number 0 | `core/excel_handler.py:177` | `(int, 0) != (bool, False)` |
+| 12 | `test_row_with_only_a_space_counts_as_a_client` | — | The text looked at without the spaces around it | `core/excel_handler.py:170` | Only Asha is loaded |
+| 13 | `test_formula` | never calculated, saved value | The formula itself read | `core/excel_handler.py:58` | `=TEXT(A2,"000")` stands in the row |
+| 14 | `test_wrong_used_range_note_drops_rows` | — | The used-range note not looked at (`reset_dimensions()`) | `core/excel_handler.py:143` | `Loaded 8 rows from Excel` |
+| 14 | `test_wrong_used_range_note_drops_rows` | — | A line in the log when the sheet goes on below its note | `core/excel_handler.py:148` | The warning stands in the log |
+| 15 | `test_short_row_without_a_used_range_note_says_missing` | — | A short row filled up with empty cells | `core/excel_handler.py:173` | `'Reminder: ' == 'Reminder: {MISSING}'` |
+| 15 | `test_short_row_without_a_used_range_note_says_missing` | — | The used-range note never looked at (`reset_dimensions()`) | `core/excel_handler.py:143` | The list with its note says `{MISSING}` as well |
+| 16 | `test_sheet_in_view_is_read_but_the_first_is_shown` | refresh, apply | The Worksheet box shows the sheet that was read | `ui/tab_excel.py:454` | The box says `Feb` |
+| 16 | `test_sheet_in_view_is_read_but_the_first_is_shown` | refresh, apply | Browse… reads the first sheet (Change 12) | `core/excel_handler.py:114` | January's client is listed from the beginning |
+| 16 | `test_sheet_in_view_is_read_but_the_first_is_shown` | refresh | Refresh reads the sheet in view once more | `ui/tab_excel.py:694` | February's client is still listed |
+| 16 | `test_sheet_in_view_is_read_but_the_first_is_shown` | apply | Apply reads the sheet in view once more | `ui/tab_excel.py:886` | February's client is still listed |
+| 17 | `test_another_sheet_or_apply_resets_columns_and_ticks` | sheet and back, apply | The columns put back when a list was there before (G54) | `ui/tab_excel.py:482` | To is still `Email` |
+| 17 | `test_another_sheet_or_apply_resets_columns_and_ticks` | sheet and back, apply | The ticks of every list remembered and put back (G58) | `ui/tab_excel.py:475, 490` | `[0, 2] == [0, 1, 2]` |
+| 17 | `test_another_sheet_or_apply_resets_columns_and_ticks` | sheet and back, apply | AND goes back to OR with the other choices | `ui/tab_excel.py:512` | The logic is `OR` again |
+| 18 | `test_sheet_names_ignore_capitals` | — | The name of a sheet compared exactly | `core/excel_handler.py:67` | `(False, "Sheet 'CLIENTS' not found")` in the place of `(True, '')` |
+| 18 | `test_sheet_names_ignore_capitals` | — | An unknown name reads the sheet in view | `core/excel_handler.py:69` | `(True, '')` for a sheet that is not there |
+| 18 | `test_sheet_names_ignore_capitals` | — | Apply's own way to read takes the sheet in view, whatever name it is given | `core/excel_handler.py:222` | `[303] == [301, 302]` |
+| 19 | `test_file_that_cannot_be_loaded` | all 4 | The tab emptied when a load has failed | `ui/tab_excel.py:418` | `No file selected`, and nothing of the list is left |
+| 19 | `test_file_that_cannot_be_loaded` | all 4 | The tab stays greyed out when a load has failed | `ui/tab_excel.py:415` | Nothing can be used any more |
+| 19 | `test_file_that_cannot_be_loaded` | old format | `.xls` let through | `core/excel_handler.py:101` | No box has come: `'open file' != 'critical'`, the last window was that of Browse… |
+| 19 | `test_file_that_cannot_be_loaded` | gone | Nobody looks whether the file is there | `core/excel_handler.py:98` | Windows' own words in the box: `[Errno 2] No such file or directory` |
+| 19 | `test_file_that_cannot_be_loaded` | damaged | Plain words for a damaged workbook (G130) | `core/excel_handler.py:8, 124` | `Invalid Excel file format` |
+| 19 | `test_file_that_cannot_be_loaded` | locked | No words of its own for a file that another program holds | `core/excel_handler.py:126` | Windows' own words in the box: `[Errno 13] Permission denied` |
+| 20 | `test_failed_load_empties_the_reader_but_not_the_tab` | — | The reader not emptied before a load | `core/excel_handler.py:92` | `Validation Complete` should have come; what came was `Email Validation Issues` (Found 1 issue(s): …) |
+| 20 | `test_failed_load_empties_the_reader_but_not_the_tab` | — | The tab emptied when a load has failed | `ui/tab_excel.py:418` | Nobody stands on the tab any more |
+| 21 | `test_error_cell_is_taken_as_text` | — | An error of Excel read as an empty cell | `core/excel_handler.py:177` | `'Balance ' != 'Balance #N/A'` |
+| 21 | `test_error_cell_is_taken_as_text` | — | A line in the log for every error of Excel | `core/excel_handler.py:178` | The warning stands in the log |
+| 22 | `test_merged_cells_count_only_for_their_first_row` | — | An empty cell gets the value of the row above | `core/excel_handler.py:177` | The partner has the code 201 as well |
+| 22 | `test_merged_cells_count_only_for_their_first_row` | — | Merged cells looked up in the workbook, and their value given to every row | `core/excel_handler.py:57, 143` | The same: the workbook really holds merged cells |
+| 23 | `test_codes_shown_with_zeros_lose_them` | — | A number filled up to three digits when it is read | `core/excel_handler.py:177` | `'001' != '1'` in the table |
+| 23 | `test_codes_shown_with_zeros_lose_them` | — | The same in the letters alone | `core/template_engine.py:85` | `'Code 001' != 'Code 1'` in the subjects |
+| 24 | `test_list_asked_for_during_a_load_is_dropped` | — | The second request kept, and loaded when the first load has ended | `ui/tab_excel.py:399, 425` | `Loaded 5 rows from Excel`: the other list has come |
+| 24 | `test_list_asked_for_during_a_load_is_dropped` | — | A box says that a list is still loading | `ui/tab_excel.py:399` | `['Still loading'] == []` |
+| 24 | `test_list_asked_for_during_a_load_is_dropped` | — | Browse… not greyed out while a list is loading | `ui/tab_excel.py:428` | Browse… can be clicked |
+| 25 | `test_profile_loaded_during_a_load_mixes_two_campaigns` | — | The second request kept, and loaded when the first load has ended | `ui/tab_excel.py:399, 425` | Two workbooks were read since the click on Refresh: `3 == (1 + 1)` |
+| 25 | `test_profile_loaded_during_a_load_mixes_two_campaigns` | — | A box says that a list is still loading | `ui/tab_excel.py:399` | Nobody answered `Still loading` |
+| 26 | `test_new_session_during_a_load_brings_the_list_back` | — | A list that arrives after New Session forgotten | `ui/tab_excel.py:416, 795` | `New session started` still stands at the bottom, and no list has come |
+| 27 | `test_columns_are_guessed_by_these_words` | all 5 | Nothing guessed | `ui/tab_excel.py:510` | Identifier 1 is not chosen |
+| 27 | `test_columns_are_guessed_by_these_words` | email before to | The word `to` looked for before `email` | `ui/tab_excel.py:525` | To is `To Address` |
+| 27 | `test_columns_are_guessed_by_these_words` | cc first | A heading that begins with CC never taken for To | `ui/tab_excel.py:528` | To is `Client Mail` |
+| 27 | `test_columns_are_guessed_by_these_words` | paid | Only whole words counted for Identifier 1 | `ui/tab_excel.py:540` | Identifier 1 is `Client Code` |
+| 27 | `test_columns_are_guessed_by_these_words` | no address | To left empty where no heading speaks of an address | `ui/tab_excel.py:525` | To is empty |
+| 28 | `test_change_saved_in_excel_counts_only_after_refresh` | — | The columns not put back after Refresh | `ui/tab_excel.py:702` | Identifier 2 is not chosen any more |
+| 28 | `test_change_saved_in_excel_counts_only_after_refresh` | — | The workbook read afresh when the Send tab opens | `ui/main_window.py:477` | The new address is used without Refresh |
+| 28 | `test_change_saved_in_excel_counts_only_after_refresh` | — | Refresh shows the list as it was read first | `ui/tab_excel.py:700` | The old address is still used after Refresh |
+| 29 | `test_renamed_heading_is_swapped_for_the_guess_at_refresh` | — | A box says that the heading has gone, and To is left empty | `ui/tab_excel.py:730` | To is empty: `None == 'CC Email'` |
+| 29 | `test_renamed_heading_is_swapped_for_the_guess_at_refresh` | — | Only a box says so | `ui/tab_excel.py:730` | `['Column not found'] == []` |
+| 30 | `test_rows_and_columns_hidden_in_excel_are_loaded` | row | The workbook opened in the ordinary way, and hidden rows left out | `core/excel_handler.py:57, 143` | `Loaded 1 rows from Excel` |
+| 30 | `test_rows_and_columns_hidden_in_excel_are_loaded` | column | The headings looked through from right to left | `ui/tab_excel.py:527` | To is `Email` |
+| 30 | `test_rows_and_columns_hidden_in_excel_are_loaded` | column | The workbook opened in the ordinary way, and hidden columns left out | `core/excel_handler.py:57, 143` | The same: the workbook really holds a hidden column |
+| 31 | `test_validate_emails_button` | — | Validate Emails leaves out the blank addresses | `core/excel_handler.py:423` | `Found 5 issue(s):` |
+| 31 | `test_validate_emails_button` | — | The line on the tab counts blank addresses too | `ui/tab_excel.py:617` | `⚠ 5 invalid email(s)` |
+| 31 | `test_validate_emails_button` | — | No suggestion for a known slip | `core/excel_handler.py:436` | `Did you mean asha@gmail.com?` is missing |
+| 31 | `test_validate_emails_button` | — | Wrong addresses not marked in the table | `ui/tab_excel.py:601` | `('', False) != ('Invalid email format', True)`: no cell is marked |
+| 31 | `test_validate_emails_button` | — | A comma separates addresses as well | `core/validators.py:95` | `Row 6` is missing: two addresses with a comma count as right |
+| 32 | `test_validate_emails_names_the_wrong_excel_row` | — | The number each row has in the sheet noted, and named | `core/excel_handler.py:166, 180, 431` | `Row 6: bad: Missing @ symbol` |
+
+### Checks the plan does not name
+
+| Row | Check | Variants | The change | Where | What the check then said |
+|---|---|---|---|---|---|
+| own 1 | `test_cell_beside_the_list_does_not_stop_the_load` | without one | Nobody looks whether a cell still has a heading | `core/excel_handler.py:175` | Nobody answered `Error Loading File` / `Error loading file: list index out of range` |
+| own 1 | `test_cell_beside_the_list_does_not_stop_the_load` | with a used-range note | Nothing read right of the last heading | `core/excel_handler.py:158` | `Column_4` is missing |
+| own 2 | `test_every_word_of_the_guess_counts_in_its_order` | — | The word `recipient` not looked for | `ui/tab_excel.py:525` | To is `Phone`, simply the first column |
+| own 2 | `test_every_word_of_the_guess_counts_in_its_order` | — | The word `gstin` not looked for | `ui/tab_excel.py:537` | Identifier 1 is `Client` |
+| own 2 | `test_every_word_of_the_guess_counts_in_its_order` | — | The word `mail` looked for before `e-mail` | `ui/tab_excel.py:525` | To is `Mail` |
+| own 3 | `test_refresh_reads_the_same_sheet_from_the_same_start` | — | Apply reads the sheet in view | `ui/tab_excel.py:886` | The clients of the first sheet are listed |
+| own 3 | `test_refresh_reads_the_same_sheet_from_the_same_start` | — | Refresh reads the sheet in view | `ui/tab_excel.py:694` | The clients of the first sheet are listed |
+| own 3 | `test_refresh_reads_the_same_sheet_from_the_same_start` | — | Refresh takes no notice of the boxes | `ui/tab_excel.py:708` | `Refreshed — 4 rows reloaded from file`: the headings count as a client |
+| own 3 | `test_refresh_reads_the_same_sheet_from_the_same_start` | — | The columns not put back after Refresh | `ui/tab_excel.py:702` | Identifier 2 is not chosen any more |
+| own 4 | `test_number_typed_but_not_applied_counts_at_refresh` | row | Refresh reads from where the list was read before | `ui/tab_excel.py:696, 878` | `Refreshed — 8 rows reloaded from file` |
+| own 4 | `test_number_typed_but_not_applied_counts_at_refresh` | column | Refresh reads from where the list was read before | `ui/tab_excel.py:696, 878` | `Client Code` is still the first heading |
+| own 4 | `test_number_typed_but_not_applied_counts_at_refresh` | row | Refresh looks at the boxes only from 3 on | `ui/tab_excel.py:708` | `Refreshed — 8 rows reloaded from file` |
+| own 4 | `test_number_typed_but_not_applied_counts_at_refresh` | column | Refresh looks at the boxes only from 3 on | `ui/tab_excel.py:708` | `Client Code` is still the first heading |
+| own 5 | `test_worksheet_box_offers_the_sheets_of_this_workbook` | — | The sheets of the workbook before not taken out of the Worksheet box | `ui/tab_excel.py:452` | The box still names `Jan`: at Refresh nobody answered `Error Loading File` / `Sheet 'Jan' not found` |
+| own 5 | `test_worksheet_box_offers_the_sheets_of_this_workbook` | — | Only the first sheet offered | `ui/tab_excel.py:453` | `['Jan'] == ['Jan', 'Feb']` |
+| own 6 | `test_tab_is_greyed_out_while_a_list_is_loading` | — | Only Browse… greyed out while a list is loading | `ui/tab_excel.py:431` | Refresh, Worksheet, Apply and Validate Emails can be used meanwhile |
+| own 6 | `test_tab_is_greyed_out_while_a_list_is_loading` | — | They stay greyed out when the load has ended | `ui/tab_excel.py:415, 458` | Refresh cannot be clicked after the load |
+| own 6 | `test_tab_is_greyed_out_while_a_list_is_loading` | — | Refresh can be clicked before there is a list | `ui/tab_excel.py:147` | Refresh can be used in the empty window |
+| own 7 | `test_column_chosen_by_hand_counts_for_the_emails` | To | The box of To joined to nothing | `ui/tab_excel.py:234` | `['accounts.201@example.net'] == ['asha@example.com']`: the choice stands in its box alone |
+| own 7 | `test_column_chosen_by_hand_counts_for_the_emails` | CC | The box of CC joined to nothing | `ui/tab_excel.py:246` | `[] == ['asha@example.com']` |
+| own 7 | `test_column_chosen_by_hand_counts_for_the_emails` | BCC | The box of BCC joined to nothing | `ui/tab_excel.py:258` | `[] == ['asha@example.com']` |
+| own 7 | `test_column_chosen_by_hand_counts_for_the_emails` | Identifier 1 | The box of Identifier 1 joined to nothing | `ui/tab_excel.py:280` | `'201_GSTR1.pdf' != 'Asha Traders.pdf'` |
+| own 7 | `test_column_chosen_by_hand_counts_for_the_emails` | Identifier 2 | The box of Identifier 2 joined to nothing | `ui/tab_excel.py:292` | `Asha Traders.pdf` is missing |
+| own 7 | `test_column_chosen_by_hand_counts_for_the_emails` | AND and OR | The buttons OR and AND joined to nothing | `ui/tab_excel.py:306` | Both files of 201, as with OR |
+| own 7 | `test_column_chosen_by_hand_counts_for_the_emails` | To, CC, BCC, Identifier 1, Identifier 2 | The boxes stay deaf after a list was read | `ui/tab_excel.py:513` | The choice does not reach the email |
+| own 7 | `test_column_chosen_by_hand_counts_for_the_emails` | To, CC, BCC, Identifier 1, Identifier 2 | The boxes stay deaf after a Refresh | `ui/tab_excel.py:752` | The second choice, after the Refresh, does not reach the email |
+| own 8 | `test_refresh_keeps_every_column_choice` | — | `-- None --` not put back after Refresh | `ui/tab_excel.py:726` | Identifier 1 is `Client Code` again, the app's own guess |
+| own 8 | `test_refresh_keeps_every_column_choice` | — | BCC not put back after Refresh | `ui/tab_excel.py:742` | BCC is not chosen any more |
+| own 9 | `test_blank_template_is_read_as_it_is_meant` | — | Another heading for the address in the blank template | `ui/tab_excel.py:916` | `'Address' != 'Email'` |
+| own 9 | `test_blank_template_is_read_as_it_is_meant` | — | The sheet with the instructions in view | `ui/tab_excel.py:970` | The instructions are read as a list |
+| own 10 | `test_new_session_leaves_nothing_on_the_excel_tab` | — | The name of the file left standing after New Session | `ui/tab_excel.py:800` | `two_sheets.xlsx` still stands there |
+| own 10 | `test_new_session_leaves_nothing_on_the_excel_tab` | — | The table on the tab not emptied by New Session | `ui/tab_excel.py:819` | The clients still stand in the table |
+| own 10 | `test_new_session_leaves_nothing_on_the_excel_tab` | — | The column boxes and AND left as they were | `ui/tab_excel.py:813` | The choices still stand in their boxes, AND among them |
+| own 10 | `test_new_session_leaves_nothing_on_the_excel_tab` | — | The Worksheet box left as it was | `ui/tab_excel.py:805` | `Clients` and `Second` are still offered |
+| own 10 | `test_new_session_leaves_nothing_on_the_excel_tab` | — | Refresh not greyed out by New Session | `ui/tab_excel.py:803` | Refresh can still be clicked |
+| own 11 | `test_headings_of_the_list_reach_the_compose_tab` | — | The Compose tab not told of a new list | `ui/main_window.py:336` | `[] != ['Client Code', 'Client Name', 'Email']`: no heading is offered for the subject, and none for the letter |
+| own 11 | `test_headings_of_the_list_reach_the_compose_tab` | — | The headings offered for the subject alone | `ui/tab_compose.py:387` | The same for the letter alone |
+| own 11 | `test_headings_of_the_list_reach_the_compose_tab` | — | The line under the letter not worked out anew when a list comes | `ui/tab_compose.py:389` | It still calls `Client Name` missing, as before the list came |
+| own 12 | `test_recipients_tab_puts_the_chosen_columns_first` | — | The Recipients tab not told of another choice of columns | `ui/main_window.py:384` | `Accounts Email` still stands first |
+
+---
+
+## Part D: matching (28-12-2026)
+
+- **Green:** the 48 checks of `tests/test_safety_net_matching.py`, 75 with their variants, on version 1.8.0.
+- **Red:** 108 changes, looked at through 142 results: 141 red, each for the reason its line gives, and 1 green because it
+  had to be: a Start that waits for the reading (row 12) does not help a run that is started after it (row 13). Every one of
+  the 75 variants has been red at least once.
+- Every change is made in the app itself, because these checks write down what the app does. A change named in a row of the
+  plan stands first among those of its row.
+
+### The checks of the plan's Section 10.9
+
+| Row | Check | Variants | The change | Where | What the check then said |
+|---|---|---|---|---|---|
+| 1 | `test_code_anywhere_in_the_name_ignoring_capitals` | — | A code counts only when no letter or digit stands beside it | `core/attachment_matcher.py:133` | 101 gets only `101_a.pdf` |
+| 1 | `test_code_anywhere_in_the_name_ignoring_capitals` | — | Capitals count | `core/attachment_matcher.py:133` | abc77 gets nothing |
+| 1 | `test_code_anywhere_in_the_name_ignoring_capitals` | — | The spaces around a code count | `core/email_builder.py:270`; `core/attachment_matcher.py:122` | abc77 gets nothing |
+| 2 | `test_folder_names_never_count` | — | The whole path of a file is looked at, not its name alone | `core/attachment_matcher.py:133` | The client gets `summary.pdf` |
+| 2 | `test_folder_names_never_count` | — | Subfolders are never read | `utils/file_utils.py:294` | `Found 0 files`: the check would prove nothing, and says so |
+| 3 | `test_subfolders_only_when_ticked` | off | Subfolders are always read | `utils/file_utils.py:294` | `Found 6 files` in the place of 5 |
+| 3 | `test_subfolders_only_when_ticked` | on | Subfolders are never read | `utils/file_utils.py:294` | `Found 5 files` in the place of 6 |
+| 3 | `test_subfolders_only_when_ticked` | off, on | "Include subfolders" is ticked when the app starts | `ui/tab_attachments.py:158` | The box is ticked at the start |
+| 4 | `test_client_folder_with_a_long_path` | 241 characters | The sign for a long path is never put in front | `utils/file_utils.py:82` | Outlook is handed the path without the sign |
+| 4 | `test_client_folder_with_a_long_path` | on a server | The sign for a long path is never put in front | `utils/file_utils.py:82` | The path of 241 characters stays as it is |
+| 4 | `test_client_folder_with_a_long_path` | 240 characters | It is put there from 240 characters on | `utils/file_utils.py:82` | Outlook is handed the path with the sign |
+| 4 | `test_client_folder_with_a_long_path` | on a server | It is put there from 240 characters on | `utils/file_utils.py:82` | The path of 240 characters is changed |
+| 4 | `test_client_folder_with_a_long_path` | on a server | A path on a server is treated like one on a drive | `utils/file_utils.py:85` | `UNC` is missing in the path |
+| 4 | `test_client_folder_with_a_long_path` | on a server | A path that has the sign gets a second one | `utils/file_utils.py:78` | The sign stands there twice |
+| 5 | `test_subfolder_tick_counts_only_after_rescan` | — | A click on "Include subfolders" reads the folder again | `ui/tab_attachments.py:159` | `Found 5 files` straight after the click, in the place of 6 |
+| 5 | `test_subfolder_tick_counts_only_after_rescan` | — | Rescan does not look at the tick | `ui/tab_attachments.py:288` | Still `Found 6 files` after Rescan |
+| 6 | `test_file_added_after_the_read_needs_a_rescan` | — | The folder is read again before each answer | `core/attachment_matcher.py:124` | The late file goes along without a Rescan |
+| 6 | `test_file_added_after_the_read_needs_a_rescan` | — | Rescan is joined to nothing | `ui/tab_attachments.py:165` | The late file is missing after Rescan as well |
+| 7 | `test_and_with_one_code_empty_uses_the_other_alone` | second empty | With AND a client needs both codes, or gets no file | `core/email_builder.py:279` | Client 203 gets nothing |
+| 7 | `test_and_with_one_code_empty_uses_the_other_alone` | first empty | With AND a client needs both codes, or gets no file | `core/email_builder.py:279` | The client without a code gets nothing |
+| 7 | `test_and_with_one_code_empty_uses_the_other_alone` | second empty, first empty | AND is treated as OR | `core/email_builder.py:281` | Client 201 gets three files in the place of one |
+| 8 | `test_statistics_count_each_code_alone` | — | The match line counts the codes of Identifier 1 alone | `ui/main_window.py:374` | `2/2` in the place of `3/3` |
+| 8 | `test_statistics_count_each_code_alone` | — | AND is treated as OR | `core/email_builder.py:281` | Client 202 gets both files, that of 101 among them |
+| 9 | `test_match_line_and_its_list` | two missing | The red line comes only for more than two codes | `ui/tab_attachments.py:342` | The match line ends in `✓`: nothing says that two codes have no file |
+| 9 | `test_match_line_and_its_list` | all | The red line comes always | `ui/tab_attachments.py:342` | `0 unmatched` in red |
+| 9 | `test_match_line_and_its_list` | two missing | View List names only the first code | `ui/tab_attachments.py:363` | `2. 208` is missing in the box |
+| 10 | `test_without_a_code_column_nobody_gets_a_client_file` | — | The tab is always told which codes there are | `ui/main_window.py:366` | The match line is empty |
+| 10 | `test_without_a_code_column_nobody_gets_a_client_file` | — | Without a column of codes the tab's own list of codes is emptied, and the line stays | `ui/main_window.py:379` | The box `Error` in the place of `Report Generated` |
+| 10 | `test_without_a_code_column_nobody_gets_a_client_file` | — | The emails keep the column of codes chosen before | `ui/main_window.py:357` | Every client still gets the own file |
+| 11 | `test_answers_given_during_a_rescan_are_kept` | one code | The answers are forgotten when the folder has been read | `core/attachment_matcher.py:94` | The match line says `8/8` |
+| 11 | `test_answers_given_during_a_rescan_are_kept` | two codes with AND | The answers are forgotten when the folder has been read | `core/attachment_matcher.py:94` | Client 202 has the own file after all |
+| 11 | `test_answers_given_during_a_rescan_are_kept` | two codes with AND | An answer for two codes together is remembered as well | `core/attachment_matcher.py:219, 229` | Client 201 goes without as well |
+| 11 | `test_answers_given_during_a_rescan_are_kept` | one code, two codes with AND | A Rescan does not forget the answers of before | `core/attachment_matcher.py:82` | While the folder is being read a client still has the file found before |
+| 11 | `test_answers_given_during_a_rescan_are_kept` | one code, two codes with AND | Rescan is joined to nothing | `ui/tab_attachments.py:165` | Nothing is being read, and the clients have their files |
+| 12 | `test_emails_put_together_during_a_folder_read` | — | Start does nothing while the client folder is being read | `ui/tab_send.py:584` | `No run was started in this window` |
+| 13 | `test_emails_stay_without_files_after_the_folder_has_been_read` | — | The answers are forgotten when the folder has been read | `core/attachment_matcher.py:94` | The match line says `8/8` in the place of `3/8` |
+| 14 | `test_resume_during_a_folder_read_sends_without_the_files` | — | Resume does nothing while the client folder is being read | `ui/tab_send.py:669` | `No run was started in this window` |
+| 15 | `test_profile_after_an_earlier_folder_leaves_clients_without_files` | before the first file, after three files | Another folder sets the number of files back to 0 | `core/attachment_matcher.py:61` | Each of the five clients gets the own file |
+| 16 | `test_folder_chosen_during_a_read_is_never_read` | — | The folder chosen during a reading is read afterwards | `ui/tab_attachments.py:285, 316` | `Found 5 files`: those of the folder that is shown |
+| 17 | `test_same_folder_chosen_again_during_a_read_loses_its_first_files` | — | The folder chosen during a reading is read afterwards | `ui/tab_attachments.py:285, 316` | `Found 8 files` in the place of 5 |
+| 18 | `test_new_session_during_a_folder_read_keeps_its_files` | — | A reading that ends when no folder is set any more is ignored, and its files are thrown away | `ui/tab_attachments.py:305` | `No folder selected` in the place of `Found 8 files (…)` |
+| 18 | `test_new_session_during_a_folder_read_keeps_its_files` | — | Rescan without a folder empties the list of files | `core/attachment_matcher.py:77` | After Rescan nobody gets a file |
+| 19 | `test_folder_that_cannot_be_opened_keeps_the_old_files` | — | The Folder box takes the new name only when the folder could be opened | `ui/tab_attachments.py:266, 275` | The box still shows the folder of before |
+| 19 | `test_folder_that_cannot_be_opened_keeps_the_old_files` | — | A folder that cannot be opened takes the files of the one before away | `core/attachment_matcher.py:55` | Nobody gets a file |
+| 20 | `test_folder_that_disappears_reads_as_empty` | — | A folder that is not there is an error | `utils/file_utils.py:320` | `Error scanning: …` in the place of `Found 0 files (0 B)` |
+| 21 | `test_folder_read_that_breaks_off_looks_complete` | closed subfolder | A subfolder that cannot be opened is named in the log | `utils/file_utils.py:296` | The log holds a warning that names the folder `closed` |
+| 21 | `test_folder_read_that_breaks_off_looks_complete` | connection lost | A reading that breaks off is an error | `utils/file_utils.py:322` | `Error scanning: …` in the place of `Found 3 files (…)` |
+| 22 | `test_filler_in_the_code_cell_brings_other_clients_files` | all 4 | A filler is no code for the emails | `core/email_builder.py:271` | The client gets nothing |
+| 22 | `test_filler_in_the_code_cell_brings_other_clients_files` | all 4 | A filler is no code for the match line | `ui/main_window.py:372` | The match line is empty |
+| 23 | `test_code_shown_with_zeros_brings_other_clients_files` | — | A number is read with zeros in front, as Excel shows it | `core/excel_handler.py:177` | The third client gets only the own file |
+| 24 | `test_two_codes_in_one_cell_find_nothing` | semicolon | The cell is split at a semicolon and at a slash | `core/email_builder.py:272` | The client gets `201_a.pdf` and `202_a.pdf` |
+| 24 | `test_two_codes_in_one_cell_find_nothing` | slash | The cell is split at a semicolon and at a slash | `core/email_builder.py:272` | The client gets `GST-101_a.pdf` |
+| 24 | `test_two_codes_in_one_cell_find_nothing` | semicolon, slash | The red line comes only for more than one code | `ui/tab_attachments.py:342` | There is no red line |
+| 25 | `test_every_kind_of_file_is_taken` | lock file, shortcut, copy | Lock files, shortcuts and copies are left out | `utils/file_utils.py:336` | The client gets `201_a.pdf` alone |
+| 25 | `test_every_kind_of_file_is_taken` | empty file | A file of 0 bytes is left out | `utils/file_utils.py:313` | The client gets `201_a.pdf` alone |
+| 25 | `test_every_kind_of_file_is_taken` | old version in a subfolder | Of several files with one name only the first is kept | `core/attachment_matcher.py:91` | The client gets `201_a.pdf` alone |
+| 25 | `test_every_kind_of_file_is_taken` | old version in a subfolder | The file of that name in the client folder itself is attached, wherever the one that was found lies | `core/email_builder.py:287` | `201_a.pdf` twice, and the old one not at all |
+| 25 | `test_every_kind_of_file_is_taken` | lock file | Hidden files are left out | `utils/file_utils.py:313` | The client gets `201_a.pdf` alone |
+| 26 | `test_file_in_both_halves_is_attached_twice` | — | A file goes along only once, however its path is written | `core/email_builder.py:287` | Client 201 has the file once |
+| 27 | `test_static_file_edits_reach_every_client` | — | A drop adds nothing | `ui/components/file_list.py:155` | `M.pdf` is missing after the drop |
+| 27 | `test_static_file_edits_reach_every_client` | — | Remove takes the file off the screen only | `ui/components/file_list.py:163` | `Z.pdf` is still there after Remove |
+| 27 | `test_static_file_edits_reach_every_client` | — | A file that stands there already is added once more | `ui/components/file_list.py:269` | `Z.pdf` stands there twice |
+| 27 | `test_static_file_edits_reach_every_client` | — | Clear All empties only the list on the screen | `ui/components/file_list.py:323` | `A.pdf` and `M.pdf` are still there after Clear All |
+| 27 | `test_static_file_edits_reach_every_client` | — | Nobody is told when the list changes | `ui/tab_attachments.py:114` | Nobody gets `Z.pdf` and `A.pdf` |
+| 27 | `test_static_file_edits_reach_every_client` | — | Remove takes the file off the emails only, not off the screen | `ui/components/file_list.py:162` | `Z.pdf` still stands in the list |
+| 28 | `test_file_for_everyone_that_is_gone_still_counts` | — | Only files that are there count as attachments | `ui/tab_send.py:482` | `With attachments: 0` |
+| 28 | `test_file_for_everyone_that_is_gone_still_counts` | — | The text at the stop names the reason of the last failure | `core/outlook_sender.py:513` | The box names `Office_Notice.pdf` |
+| 29 | `test_test_matching_box` | no match | Another text when no file matches | `ui/tab_attachments.py:390` | `Nothing found for "999"` |
+| 29 | `test_test_matching_box` | all 4 | Enter is not joined to the test | `ui/tab_attachments.py:227` | The title is still `Matched Files`, the list empty |
+| 29 | `test_test_matching_box` | all 4 | The button Test is not joined to the test | `ui/tab_attachments.py:231` | The title is still `Matched Files`, the list empty |
+| 29 | `test_test_matching_box` | nothing typed | An empty box is looked up like a code | `ui/tab_attachments.py:378` | `No files match ""` |
+| 29 | `test_test_matching_box` | no folder | Not looked whether a folder was read | `ui/tab_attachments.py:382` | `No files match "201"` |
+| 29 | `test_test_matching_box` | match | The size left out of the lines | `ui/components/file_list.py:423` | `201_GSTR3B.pdf` without its size |
+| 30 | `test_remove_on_test_matching_changes_nothing` | — | The emails follow the list of Test Matching | `ui/tab_attachments.py:237` | The email holds only `101_a.pdf` |
+| 31 | `test_file_dropped_on_test_matching_goes_to_nobody` | — | The emails follow the list of Test Matching | `ui/tab_attachments.py:237` | The email holds `Office_Notice.pdf` as well |
+| 32 | `test_match_report` | saved | The sheet `Unmatched` left out | `core/attachment_matcher.py:456` | The report has two sheets in the place of three |
+| 32 | `test_match_report` | cannot be saved | A save that failed is called a success | `core/attachment_matcher.py:397` | `Report Generated` in the place of `Report Not Saved` |
+| 33 | `test_size_warnings` | over | The limit itself counts as too much | `ui/tab_attachments.py:469` | 1000 bytes `exceed 25MB limit!` |
+| 33 | `test_size_warnings` | approaching | A word only above 90% of the limit | `ui/tab_attachments.py:474` | No word at 801 bytes |
+| 33 | `test_size_warnings` | approaching, over | Only the first file is counted | `ui/components/file_list.py:362` | No word, whatever the second file needs |
+| 33 | `test_size_warnings` | approaching, over | The warning stays when the files are gone | `ui/tab_attachments.py:479` | The warning is still there |
+
+### 15 checks the plan does not name
+
+| Row | Check | Variants | The change | Where | What the check then said |
+|---|---|---|---|---|---|
+| own 1 | `test_another_folder_takes_the_place_of_the_first` | — | The list of files is not emptied, neither when a folder is set nor when it is read | `core/attachment_matcher.py:59, 81` | `Found 15 files`: those of the folder before are still there |
+| own 1 | `test_another_folder_takes_the_place_of_the_first` | — | The answers are not forgotten, neither when a folder is set nor when it is read | `core/attachment_matcher.py:60, 82` | The match line still counts the files of the folder before |
+| own 2 | `test_match_line_follows_the_list` | — | A new list does not renew the match line | `ui/tab_attachments.py:491` | The match line is empty |
+| own 2 | `test_match_line_follows_the_list` | — | A code that stands there twice counts twice | `ui/main_window.py:372` | `2/3` in the place of `1/2` |
+| own 2 | `test_match_line_follows_the_list` | — | The red line stays when every code has a file again | `ui/tab_attachments.py:354` | `8/8`, and the red line of the list before |
+| own 2 | `test_match_line_follows_the_list` | — | A list without any code leaves the match line as it is | `ui/tab_attachments.py:328` | Still `8/8` |
+| own 3 | `test_client_file_gone_since_the_read_holds_its_email_back` | — | A file that is not there any more is left out when the emails are put together | `core/email_builder.py:287` | The client got the email without the file: `Complete` in the place of `Complete with Errors` |
+| own 3 | `test_client_file_gone_since_the_read_holds_its_email_back` | — | An email goes out without a file that could not be attached | `core/outlook_sender.py:351` | The client got the email without the file, as in the line above |
+| own 4 | `test_browse_cancelled_changes_nothing` | — | Not looked whether a folder was chosen | `ui/tab_attachments.py:265` | The Folder box is empty |
+| own 5 | `test_folder_line_and_buttons_follow_the_reading` | — | Generate Report does not look whether there are codes | `ui/tab_attachments.py:394` | The file window `Save Match Report` in the place of the box |
+| own 5 | `test_folder_line_and_buttons_follow_the_reading` | — | Generate Report can be clicked after a folder without files | `ui/tab_attachments.py:309` | The button is switched on |
+| own 5 | `test_folder_line_and_buttons_follow_the_reading` | — | Generate Report can be clicked from the start | `ui/tab_attachments.py:191` | The button is switched on |
+| own 5 | `test_folder_line_and_buttons_follow_the_reading` | — | Rescan is not greyed out while the folder is being read | `ui/tab_attachments.py:293` | The button is switched on |
+| own 6 | `test_new_session_forgets_the_files` | — | New Session leaves the list of files and the answers in place | `core/attachment_matcher.py:474` | Every client of the next list gets a file of the old folder |
+| own 6 | `test_new_session_forgets_the_files` | — | New Session leaves the number of files as it was | `core/attachment_matcher.py:477` | The match line says `0/8`, although no folder was chosen |
+| own 6 | `test_new_session_forgets_the_files` | — | New Session leaves the match line as it was | `ui/tab_attachments.py:528` | Still `8/8` |
+| own 6 | `test_new_session_forgets_the_files` | — | New Session leaves the list of Test Matching as it was | `ui/tab_attachments.py:517` | `201_GSTR3B.pdf` is still there |
+| own 7 | `test_next_answer_of_test_matching_replaces_the_last` | — | The list of Test Matching is not emptied before the next answer | `ui/components/file_list.py:413` | `201_GSTR3B.pdf` still stands below `No files match "999"` |
+| own 8 | `test_switches_grey_out_their_half` | — | The list for everyone stays usable when it is switched off | `ui/tab_attachments.py:433` | The list still takes files |
+| own 8 | `test_switches_grey_out_their_half` | — | Browse… stays usable when the client files are switched off | `ui/tab_attachments.py:437` | The five parts about the folder are not alike |
+| own 8 | `test_switches_grey_out_their_half` | — | Rescan can be clicked although there is no folder | `ui/tab_attachments.py:439` | Rescan is switched on |
+| own 8 | `test_switches_grey_out_their_half` | — | Generate Report can be clicked although there is no folder | `ui/tab_attachments.py:442` | Generate Report is switched on |
+| own 9 | `test_filler_beside_a_real_code` | OR | In the second column a sign for "none" is no code | `core/email_builder.py:276` | The client gets only the own file |
+| own 9 | `test_filler_beside_a_real_code` | AND | In the second column a sign for "none" is no code | `core/email_builder.py:276` | The client gets the own file |
+| own 10 | `test_retry_and_test_email_during_a_folder_read_go_without_the_files` | retry | Retry does nothing while the client folder is being read | `ui/tab_send.py:779` | No box came: Retry has started no run |
+| own 10 | `test_retry_and_test_email_during_a_folder_read_go_without_the_files` | test email | Send Test Email First does nothing while the client folder is being read | `ui/tab_send.py:521` | `No test email was sent from this window` |
+| own 11 | `test_a_look_during_a_rescan_takes_the_file_away` | preview, test matching | The answers are forgotten when the folder has been read | `core/attachment_matcher.py:94` | Client 201 has the own file after all |
+| own 11 | `test_a_look_during_a_rescan_takes_the_file_away` | preview | While the folder is being read the old list of files is still there | `core/attachment_matcher.py:81` | Preview shows the file during the reading |
+| own 11 | `test_a_look_during_a_rescan_takes_the_file_away` | test matching | While the folder is being read the old list of files is still there | `core/attachment_matcher.py:81` | Test Matching finds the file during the reading |
+| own 12 | `test_folder_of_a_profile_during_a_read_is_never_read` | — | The folder set during a reading is read afterwards | `ui/tab_attachments.py:285, 316` | `Found 5 files`: those of the folder that is shown |
+| own 13 | `test_closed_folder_keeps_the_old_files` | browse, profile | The Folder box takes the new name only when the folder could be opened, after Browse… and from a profile | `ui/tab_attachments.py:266, 275, 546, 551` | The box still shows the folder of before |
+| own 13 | `test_closed_folder_keeps_the_old_files` | profile | A box says that the folder of the profile could not be opened | `ui/main_window.py:881` | `Attachment Folder Not Opened` stands among the boxes |
+| own 14 | `test_file_whose_size_cannot_be_read_is_left_out` | not ticked, ticked | A file whose size cannot be read is named in the log | `utils/file_utils.py:304, 315` | The log holds a warning that names `203_GSTR3B.pdf` |
+| own 15 | `test_list_after_a_folder_without_files_is_not_counted` | no list | A new list renews the match line whenever a folder is set | `ui/tab_attachments.py:491` | The red line comes at once |
+| own 15 | `test_list_after_a_folder_without_files_is_not_counted` | another list | A new list renews the match line whenever a folder is set | `ui/tab_attachments.py:491` | The red line speaks of the eight codes of the new list |
+
+---
+
+## Part D: the saved state (28-12-2026)
+
+The checks of `tests/test_safety_net_state.py` write down what the app keeps from one start to the next, and what it brings
+back: the session, profiles, saved lists, templates and preferences. So every change here is made in the app itself, always
+in a throwaway copy.
+
+- **Green:** 82 passed on version 1.8.0: the 37 checks of the plan's Section 10.10 with their 63 variants, and 14 more
+  with 19.
+- **Red:** 127 changes, looked at through 177 results: 147 red, each for the reason its line gives, and 30 green because
+  they had to be (a variant with which the change has nothing to do).
+- Every one of the 82 variants has been red at least once.
+- Where a line names several places, all of them were changed at the same time.
+- What no check would notice stands in the plan, Section 16.
+
+### The checks of the plan's Section 10.10
+
+| Row | Check | Variants | The change | Where | What the check then said |
+|---|---|---|---|---|---|
+| 1 | `test_session_file_holds_exactly_this` | files for everyone off, client files off | The ticks saved under another key | `ui/main_window.py:505` | `Left contains 1 more item: {'selected_indices': [0, 2, 4, …]}` |
+| 1 | `test_session_file_holds_exactly_this` | files for everyone off, client files off | The subfolder tick always saved as a new window has it | `ui/main_window.py:502` | `{'attachment_recursive': False} != {'attachment_recursive': True}` |
+| 1 | `test_session_file_holds_exactly_this` | files for everyone off | The switch for the files for everyone always saved as on | `ui/main_window.py:503` | `{'enable_static_attachments': True} != {… False}` |
+| 1 | `test_session_file_holds_exactly_this` | client files off | The switch for the client files always saved as on | `ui/main_window.py:504` | `{'enable_dynamic_attachments': True} != {… False}` |
+| 1 | `test_session_file_holds_exactly_this` | files for everyone off, client files off | The name of the sheet saved as well (for the pin, G23) | `ui/main_window.py:496` | `Left contains 1 more item: {'sheet': 'Clients'}` |
+| 1 | `test_session_file_holds_exactly_this` | files for everyone off, client files off | The time of the save noted without its minutes | `data/session_manager.py:56` | The time noted does not lie between the two moments of the check |
+| 2 | `test_restore_brings_back_the_whole_set_up` | files for everyone off, client files off | The Universal BCC not brought back | `ui/main_window.py:531` | `{'universal_bcc': ''} != {'universal_bcc': 'records@example.com'}` |
+| 2 | `test_restore_brings_back_the_whole_set_up` | files for everyone off, client files off | The column choices not brought back | `ui/main_window.py:554` | The columns are the app's guess: `'cc': None` and so on |
+| 2 | `test_restore_brings_back_the_whole_set_up` | files for everyone off | The switch for the files for everyone not brought back | `ui/main_window.py:547` | `{'everyone_on': True} != {'everyone_on': False}` |
+| 2 | `test_restore_brings_back_the_whole_set_up` | client files off | The switch for the client files not brought back | `ui/main_window.py:548` | `{'client_files_on': True} != {'client_files_on': False}` |
+| 2 | `test_restore_brings_back_the_whole_set_up` | files for everyone off, client files off | The subfolder tick not brought back | `ui/main_window.py:542` | `{'subfolders': False} != {'subfolders': True}` |
+| 3 | `test_restore_question_always_says_custom_and_zero` | — | The number of ticks read from the right key | `data/session_manager.py:149` | `Recipients: 6 selected` instead of `0 selected` |
+| 3 | `test_restore_question_always_says_custom_and_zero` | — | The name of the chosen template saved with the session | `ui/main_window.py:507` | `Template: Monthly GST` instead of `Custom` |
+| 3 | `test_restore_question_always_says_custom_and_zero` | — | The time since the save given in minutes alone | `ui/main_window.py:592` | `Last saved: 150 minute(s) ago` instead of `2 hour(s) ago` |
+| 4 | `test_restore_ticks_by_row_number` | — | The addresses of the ticked rows saved as well, and the rows that hold them ticked | `ui/main_window.py:506, 559` | `[1, 3] == [0, 2]`: Asha and Chandra are ticked where they stand now |
+| 5 | `test_shorter_list_at_restore_keeps_ticks_nobody_can_see` | — | Only rows ticked that the list has | `ui/main_window.py:559` | `1 of 4 recipients selected` instead of `2 of 4` |
+| 6 | `test_restore_forgets_the_mailbox` | session | Once the box is filled, the mailbox chosen that the session names | `ui/tab_send.py:435` | "Send from" shows `second@example.com (Second)` |
+| 6 | `test_restore_forgets_the_mailbox` | profile | The mailbox chosen that the profile names | `ui/main_window.py:897` | "Send from" shows `second@example.com (Second)` |
+| 7 | `test_session_with_nobody_ticked_comes_back_with_everybody` | — | An empty list of ticks brought back as well | `ui/main_window.py:558` | `[] == [0, 1, 2, …]`: nobody is ticked |
+| 8 | `test_answer_no_leaves_the_file_until_the_next_save` | closing | A window without a list not saved at the close | `ui/main_window.py:678` | The file still holds the campaign: its list, subject, notice, folder and ticks |
+| 8 | `test_answer_no_leaves_the_file_until_the_next_save` | automatic save | A window without a list not saved by the timer | `data/session_manager.py:340` | The file still holds the campaign: its list, subject, notice, folder and ticks |
+| 8 | `test_answer_no_leaves_the_file_until_the_next_save` | closing, automatic save | The session brought back whatever the answer | `ui/main_window.py:610` | The new window holds the flow list |
+| 9 | `test_workbook_gone_at_restore_drops_columns_and_ticks` | gone, cannot be opened | The saved choices kept, and put on the next list that arrives | `ui/main_window.py:349, 514` | After Browse… the columns are the saved ones: CC and Identifier 2 `Client Name`, AND |
+| 9 | `test_workbook_gone_at_restore_drops_columns_and_ticks` | cannot be opened | A workbook that is no ZIP file told in the app's own words (for the pin G130) | `core/excel_handler.py:55` | `Invalid Excel file format` instead of `… File is not a zip file` |
+| 10 | `test_client_folder_gone_at_restore_is_not_mentioned` | — | A client folder that is gone told in a box | `ui/main_window.py:540` | `Left contains one more item: 'Attachment Folder Not Found'` |
+| 10 | `test_client_folder_gone_at_restore_is_not_mentioned` | — | Only emails with a file of the client counted as having one (for the pin G41) | `ui/tab_send.py:482` | `⚠ 8 without attachments` instead of `✓ All have attachments` |
+| 10 | `test_client_folder_gone_at_restore_is_not_mentioned` | — | The folder that is gone kept for the next save | `ui/main_window.py:501, 538` | The session file still names the folder |
+| 11 | `test_subfolder_tick_without_a_rescan_counts_after_the_next_load` | session, profile | Saved is whether the folder was read with subfolders, not whether the box is ticked | `ui/tab_attachments.py:512` | The box is not ticked any more |
+| 12 | `test_empty_app_is_offered_for_restore` | — | The editor's own style text passed over when the letter is looked at | `data/session_manager.py:121` | ``The question `Restore Previous Session?` has not come`` |
+| 13 | `test_auto_save_every_three_minutes_but_not_during_a_run` | — | The timer saves during a run too | `data/session_manager.py:336` | During the run a session was saved |
+| 13 | `test_auto_save_every_three_minutes_but_not_during_a_run` | — | The timer joined to nothing | `data/session_manager.py:322` | `the timer has saved nothing` |
+| 13 | `test_auto_save_every_three_minutes_but_not_during_a_run` | — | Nothing saved at the close | `ui/main_window.py:678` | `the close has saved nothing` |
+| 13 | `test_auto_save_every_three_minutes_but_not_during_a_run` | — | The timer fires every eighteen seconds | `config.py:56` | `18000` instead of `180000` milliseconds |
+| 14 | `test_new_session_clears_the_first_four_tabs` | yes | The list left where it is | `ui/main_window.py:632` | The window still holds `clients_flow.xlsx`, its rows and its columns |
+| 14 | `test_new_session_clears_the_first_four_tabs` | no | Everything emptied whatever the answer | `ui/main_window.py:625` | After No the window is empty |
+| 14 | `test_new_session_clears_the_first_four_tabs` | yes | The letter left where it is | `ui/main_window.py:633` | The Compose tab still holds the letter and the Universal BCC |
+| 14 | `test_new_session_clears_the_first_four_tabs` | yes | The files left where they are | `ui/main_window.py:634` | The Attachments tab still holds the notice, the folder and its tick |
+| 14 | `test_new_session_clears_the_first_four_tabs` | yes | The Recipients tab left as it is | `ui/main_window.py:635` | `0 of 0 recipients selected` in the place of `No data loaded` |
+| 14 | `test_new_session_clears_the_first_four_tabs` | yes | The tab in front stays there | `ui/main_window.py:637` | The Send tab is still in front |
+| 14 | `test_new_session_clears_the_first_four_tabs` | yes | AND stays chosen | `ui/tab_excel.py:817` | Only `columns` differs, and that behind the four choices the report shows: AND is still chosen |
+| 14 | `test_new_session_clears_the_first_four_tabs` | yes | "Include subfolders" stays ticked | `ui/tab_attachments.py:524` | `{'subfolders': True} != {'subfolders': False}` |
+| 15 | `test_save_session_is_no_separate_copy` | new session | New Session keeps the saved file | `ui/main_window.py:626` | `['current_session.json'] == []` |
+| 15 | `test_save_session_is_no_separate_copy` | new session, next save | Save Session writes a second file of its own as well | `ui/main_window.py:645` | `Left contains one more item: 'saved_by_hand.json'` |
+| 15 | `test_save_session_is_no_separate_copy` | new session | New Session says that the saved session goes as well | `ui/main_window.py:622` | The question names the saved session |
+| 16 | `test_refresh_ticks_everyone_again` | — | The ticks kept when the same number of rows arrives | `ui/main_window.py:343` | `[0, 2] == [0, 1, 2, …]`: the two ticks have stayed |
+| 17 | `test_search_text_decides_who_is_ticked_after_a_reload` | refresh | Every row ticked, whatever the search shows | `ui/tab_recipients.py:296` | `[0, 1, 2, …] == [0]`: all eight are ticked |
+| 17 | `test_search_text_decides_who_is_ticked_after_a_reload` | another list | Every row ticked, whatever the search shows | `ui/tab_recipients.py:296` | `5 of 5 selected (showing 1)` instead of `1 of 5` |
+| 18 | `test_saved_list_ticks_every_row_with_that_address` | — | Only the first row with the address ticked | `data/recipient_lists.py:185` | `[0] == [0, 1]`: Asha alone is ticked |
+| 19 | `test_saved_list_looks_at_the_whole_to_cell` | — | The addresses of a cell compared one by one, in any order | `data/recipient_lists.py:175, 182` | `[0] == []`: Asha is found and ticked |
+| 20 | `test_old_list_without_addresses_ticks_by_row_number` | — | A list without addresses refused | `data/recipient_lists.py:169` | `[] == [0, 2]`: nobody is ticked |
+| 20 | `test_old_list_without_addresses_ticks_by_row_number` | — | A row that is not there any more ticked as well | `data/recipient_lists.py:171` | `[0, 2, 9] == [0, 2]` |
+| 21 | `test_names_that_share_one_file` | template-a sign | `_` put for a character that is not kept, in the name of a template | `data/template_storage.py:50` | `Left contains one more item: 'GST_Reminder.json'`: each name has a file |
+| 21 | `test_names_that_share_one_file` | template-50 characters | The name of a template cut at 60 characters | `data/template_storage.py:51` | Two files, one for each name: `… have not filed - June.json` |
+| 21 | `test_names_that_share_one_file` | template-50 characters | `_` not kept in the name of a template | `data/template_storage.py:50` | The file is called `GSTR-3B2026 letter …`, without the `_` |
+| 21 | `test_names_that_share_one_file` | saved list-a sign | `_` put for a character that is not kept, in the name of a saved list | `data/recipient_lists.py:50` | `Left contains one more item: 'GST_Reminder.json'`: each name has a file |
+| 21 | `test_names_that_share_one_file` | saved list-50 characters | The name of a saved list cut at 60 characters | `data/recipient_lists.py:51` | Two files, one for each name: `… have not filed - June.json` |
+| 21 | `test_names_that_share_one_file` | saved list-50 characters | `_` not kept in the name of a saved list | `data/recipient_lists.py:50` | The file is called `GSTR-3B2026 letter …`, without the `_` |
+| 22 | `test_template_save_load_delete` | — | Load does not set the letter | `ui/tab_compose.py:203` | `Second letter` still stands there under the first subject |
+| 22 | `test_template_save_load_delete` | — | Load empties the Universal BCC as well | `ui/tab_compose.py:204` | `'' == 'second@example.com'` |
+| 22 | `test_template_save_load_delete` | — | Delete says so, but keeps the file | `data/template_storage.py:160` | `['Monthly GST.json'] == []` |
+| 23 | `test_text_file_is_imported` | UTF-8 with BOM | `utf-8-sig` tried first (for the pin, G96) | `ui/tab_compose.py:528` | The invisible sign in front of `Dear` is gone |
+| 23 | `test_text_file_is_imported` | Windows | `cp1252` left out | `ui/tab_compose.py:528` | `'Dear Müller \x96 50 \x80'` instead of `Dear Müller – 50 €` |
+| 23 | `test_text_file_is_imported` | Latin-1 | `latin-1` left out | `ui/tab_compose.py:528` | The letter of before still stands there |
+| 23 | `test_text_file_is_imported` | UTF-8 | Both kinds of UTF-8 left out | `ui/tab_compose.py:528` | The signs come in as two or three others each: `Dear MÃ¼ller â€“ 50 â‚¬` |
+| 23 | `test_text_file_is_imported` | UTF-8 with BOM | Both kinds of UTF-8 left out | `ui/tab_compose.py:528` | The same, with `ï»¿` in front |
+| 24 | `test_picture_in_the_letter_is_kept` | all 3 | The pictures taken out of a letter that is put into the editor | `ui/components/rich_text_editor.py:439` | The first file of the email is no picture of the letter: `None == b'\x89PNG…'` |
+| 25 | `test_profile_round_trip` | — | The Universal BCC of the profile not taken over | `ui/main_window.py:861` | `{'universal_bcc': 'audit@example.com'} != {… 'records@example.com'}` |
+| 25 | `test_profile_round_trip` | — | Of the profile's columns `cc` left out | `ui/main_window.py:840` | The columns come back with `'cc': None` |
+| 25 | `test_profile_round_trip` | — | Of the profile's columns `bcc` left out | `ui/main_window.py:840` | The columns come back with `'bcc': None` |
+| 25 | `test_profile_round_trip` | — | Of the profile's columns `identifier2` left out | `ui/main_window.py:840` | Only `columns` differs, and that behind the four choices the report shows: Identifier 2 is missing |
+| 25 | `test_profile_round_trip` | — | The switch for the files for everyone left as it is | `ui/main_window.py:894` | `{'everyone_on': True} != {'everyone_on': False}` |
+| 25 | `test_profile_round_trip` | — | The switch for the client files left as it is | `ui/main_window.py:895` | `{'client_files_on': False} != {'client_files_on': True}` |
+| 25 | `test_profile_round_trip` | — | The subfolder tick of the profile not taken over | `ui/main_window.py:883` | `{'subfolders': False} != {'subfolders': True}` |
+| 25 | `test_profile_round_trip` | — | The name of the sheet saved in the profile (for the pin, G23) | `ui/main_window.py:714` | The part `excel` holds `'sheet': 'Clients'` as well |
+| 26 | `test_profile_keeps_earlier_files_and_folder` | none given, all missing | The files for everyone always replaced | `ui/main_window.py:869` | The list of the files for everyone is empty |
+| 26 | `test_profile_keeps_earlier_files_and_folder` | none given, all missing | The client folder always replaced | `ui/main_window.py:880` | The Folder box is empty |
+| 27 | `test_one_of_two_files_for_everyone_is_gone` | session | Only files that are there brought back | `ui/main_window.py:536` | `Gone.pdf` is missing from the list |
+| 27 | `test_one_of_two_files_for_everyone_is_gone` | profile | The files replaced only when every one of the profile is there | `ui/main_window.py:869` | The notice of before still stands in the list |
+| 27 | `test_one_of_two_files_for_everyone_is_gone` | session | A file that is gone shown like any other | `ui/components/file_list.py:296` | The line of `Gone.pdf` is not red |
+| 28 | `test_profile_without_its_workbook_keeps_the_old_list` | all 3 | The list and the ticks emptied before a profile is taken over | `ui/main_window.py:836` | The window holds no list any more |
+| 28 | `test_profile_without_its_workbook_keeps_the_old_list` | cannot be opened | A workbook that is no ZIP file told in the app's own words (for the pin G130) | `core/excel_handler.py:55` | `Invalid Excel file format` instead of `… File is not a zip file` |
+| 29 | `test_profile_with_its_workbook_gone_loses_its_columns` | — | The profile's columns kept, and put on the next list that arrives | `ui/main_window.py:349, 849` | After Browse… the columns are those of the profile |
+| 29 | `test_profile_with_its_workbook_gone_loses_its_columns` | — | After the box nothing of the profile taken over (for the pin G77) | `ui/main_window.py:856` | The letter and the folder are not there |
+| 30 | `test_profile_for_the_list_on_screen_ticks_everyone` | — | The ticks kept when the same number of rows arrives | `ui/main_window.py:343` | `[0, 1, 2] == [0, 1, 2, 3, …]`: the three ticks have stayed |
+| 31 | `test_files_that_are_no_profile` | other json | Any JSON file taken for a profile | `ui/main_window.py:792` | `Load Profile?` came in the place of `Invalid Profile` |
+| 31 | `test_files_that_are_no_profile` | broken json | No box for a file that is no JSON | `ui/main_window.py:819` | `Load Error` did not come |
+| 32 | `test_profile_that_breaks_off_leaves_half_of_itself` | — | Every part of the profile looked at before anything is changed | `ui/main_window.py:834` | The window still holds the eight flow clients |
+| 33 | `test_answer_no_changes_nothing` | load profile | The profile loaded whatever the answer | `ui/main_window.py:809` | The window holds the campaign of the profile |
+| 33 | `test_answer_no_changes_nothing` | replace template | The template replaced whatever the answer | `ui/tab_compose.py:244` | `Monthly GST.json` holds other bytes |
+| 33 | `test_answer_no_changes_nothing` | replace saved list | The saved list replaced whatever the answer | `ui/tab_recipients.py:210` | `Demand notices.json` holds other bytes |
+| 33 | `test_answer_no_changes_nothing` | delete template | The template deleted whatever the answer | `ui/tab_compose.py:273` | `Monthly GST.json` is gone |
+| 33 | `test_answer_no_changes_nothing` | delete saved list | The saved list deleted whatever the answer | `ui/tab_recipients.py:247` | `Demand notices.json` is gone |
+| 34 | `test_two_preference_writers_keep_each_others_keys` | — | The theme manager begins with an empty file | `utils/theme_manager.py:66` | The last folder is lost: `Right contains 1 more item: {'last_dir/excel': 'C:/one'}` |
+| 34 | `test_two_preference_writers_keep_each_others_keys` | — | The other writer begins with an empty file | `utils/file_utils.py:48` | The theme is lost: `Right contains 1 more item: {'theme': 'dark'}` |
+| 35 | `test_window_size_and_last_folders_are_remembered` | — | The size of the window saved, but not read | `ui/main_window.py:74` | `(1100, 750) == (1000, 700)` |
+| 35 | `test_window_size_and_last_folders_are_remembered` | — | The file windows open nowhere | `ui/components/dialogs.py:113` | `Select Excel File` opens in no folder |
+| 35 | `test_window_size_and_last_folders_are_remembered` | — | Of a chosen folder the folder above it remembered | `ui/components/dialogs.py:123` | `Select Attachments Folder` opens in the folder above |
+| 35 | `test_window_size_and_last_folders_are_remembered` | — | The window may be made smaller | `config.py:93` | `(800, 600) == (900, 600)` |
+| 36 | `test_app_data_lies_beside_the_code` | — | The data in a folder on the computer itself | `config.py:24` | All seven names lie in `C:/Users/Public/Advanced Email Tool` |
+| 37 | `test_two_windows_on_one_data_folder_share_everything` | — | A run offered only to the window that has started it | `ui/tab_send.py:464` | The second window does not offer Resume Previous |
+| 37 | `test_two_windows_on_one_data_folder_share_everything` | — | A session file of its own for a second window | `data/session_manager.py:36` | `[0, 1, 2, …] == [0]`: the first window's session is as it was |
+
+### Checks the plan does not name
+
+| Row | Check | Variants | The change | Where | What the check then said |
+|---|---|---|---|---|---|
+| own 1 | `test_save_that_fails_is_told` | session | No box when Save Session fails | `ui/main_window.py:647` | No box came: `Right contains one more item: 'Warning'` |
+| own 1 | `test_save_that_fails_is_told` | saved list | No box when the save of a list fails | `ui/tab_recipients.py:230` | The last box is `Overwrite?`: nobody was told |
+| own 1 | `test_save_that_fails_is_told` | session | Session and saved lists written straight into their files, not swapped in | `utils/file_utils.py:26, 29` | The save went through although the file was held, and no box came |
+| own 1 | `test_save_that_fails_is_told` | saved list | Session and saved lists written straight into their files, not swapped in | `utils/file_utils.py:26, 29` | The same: the last box is `Overwrite?` |
+| own 2 | `test_saved_list_can_be_deleted` | — | Delete says so, but keeps the file | `data/recipient_lists.py:222` | `Demand notices.json` is still there |
+| own 2 | `test_saved_list_can_be_deleted` | — | The box not filled anew after a Delete | `ui/tab_recipients.py:250` | The box still offers `Demand notices (2)` |
+| own 2 | `test_saved_list_can_be_deleted` | — | The oldest list first in the box | `data/recipient_lists.py:257` | `Quarterly filers (1)` stands in front of the newer `Demand notices (2)` |
+| own 2 | `test_saved_list_can_be_deleted` | — | Load goes on although no list is chosen | `ui/tab_recipients.py:133` | The box `Error` came |
+| own 2 | `test_saved_list_can_be_deleted` | — | Delete asks although no list is chosen | `ui/tab_recipients.py:235` | `Left contains one more item: 'Delete List?'` |
+| own 3 | `test_list_or_template_that_is_gone_is_told` | saved list | No box for a saved list whose file is gone | `ui/tab_recipients.py:171` | `Right contains one more item: ('Error', "Could not load list 'Demand notices'.")` |
+| own 3 | `test_list_or_template_that_is_gone_is_told` | template | No box for a template whose file is gone | `ui/tab_compose.py:207` | `Right contains one more item: ('Error', "Could not load template 'Monthly GST'.")` |
+| own 4 | `test_nobody_ticked_saves_no_list` | — | A name asked for although nobody is ticked | `ui/tab_recipients.py:191` | `Save Recipient List` came in the place of `Error` |
+| own 5 | `test_delete_and_save_while_no_template_is_chosen` | — | Delete asks also when no template is chosen | `ui/tab_compose.py:263` | `Delete Template?` came |
+| own 5 | `test_delete_and_save_while_no_template_is_chosen` | — | Save takes `-- New Template --` for a name | `ui/tab_compose.py:212` | Nobody was asked for a name: `Right contains one more item: 'Save Template'` |
+| own 5 | `test_delete_and_save_while_no_template_is_chosen` | — | New Session leaves the template chosen | `ui/tab_compose.py:297` | The box still shows `Monthly GST`: Save would write over it |
+| own 6 | `test_save_writes_over_the_chosen_template` | — | Save does not write | `ui/tab_compose.py:216` | The file still holds `GST return for {Client Name}` |
+| own 6 | `test_save_writes_over_the_chosen_template` | — | Save asks first (for the pin, G91) | `ui/tab_compose.py:215` | A box nobody had announced: `Overwrite?` |
+| own 6 | `test_save_writes_over_the_chosen_template` | — | The day on which it was made written anew | `data/template_storage.py:98` | Another time stands there |
+| own 7 | `test_new_session_empties_the_search_box` | — | New Session leaves the text in the search box | `ui/components/recipient_list.py:451` | `[1] == [0, 1, 2, 3, 4]`: only Jaya is ticked |
+| own 8 | `test_older_file_without_the_switches_turns_them_on` | session | A switch the session does not name taken for off | `ui/main_window.py:547` | `(False, True) == (True, True)` |
+| own 8 | `test_older_file_without_the_switches_turns_them_on` | profile | A switch the profile does not name taken for off | `ui/main_window.py:895` | `(True, False) == (True, True)` |
+| own 9 | `test_text_file_goes_behind_the_letter_or_nowhere` | no | No replaces the letter as well | `ui/tab_compose.py:491` | The letter of before is gone |
+| own 9 | `test_text_file_goes_behind_the_letter_or_nowhere` | cancel | Cancel puts the file behind the letter too | `ui/tab_compose.py:489` | The letter holds the lines of the file |
+| own 10 | `test_page_is_imported_and_a_pdf_refused` | html | Of an HTML file everything taken, not its body alone | `ui/tab_compose.py:562` | The title of the page stands in the letter too |
+| own 10 | `test_page_is_imported_and_a_pdf_refused` | pdf | A file of another kind passed over without a word | `ui/tab_compose.py:473` | `Right contains one more item: ('Unsupported', …)` |
+| own 11 | `test_profile_gets_its_ending` | — | The ending `.json` not added | `ui/main_window.py:749` | The file is called `monthly` |
+| own 12 | `test_damaged_session_does_not_disturb_the_start` | — | A session file that cannot be read stops the start | `data/session_manager.py:94` | `JSONDecodeError`: the error comes up in the app's start |
+| own 13 | `test_closed_while_the_saved_list_is_read_loses_it` | — | Nothing saved at the close while a list is being read | `ui/main_window.py:678` | The session still names `clients_flow.xlsx` and the rows [0, 2] |
+| own 14 | `test_save_without_outlook_forgets_the_mailbox` | — | The mailbox of the saved file kept as long as none is chosen | `ui/main_window.py:506` | `'second@example.com' == ''`: the mailbox is still there |

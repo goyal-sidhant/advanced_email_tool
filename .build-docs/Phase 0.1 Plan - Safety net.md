@@ -2687,3 +2687,261 @@ writes that part afresh, with the lines as they then stand, once the list has be
 app:** none came to light in this part. **Disputes:** none. **Size:** 19 checks, 47 with their variants, and one
 corrected test; with all others of that copy 373 passed (326 before). The three files together took 13 to 23 seconds
 (32 to 43 beside the two programs that only compute).
+
+### 16.12 Part D: reading Excel, T3 (28-12-2026, throwaway copies, this PC)
+
+This is Section 10.8: `tests/test_safety_net_excel_reading.py`. Its 32 rows stand there under the names and variants of the
+plan, and twelve checks more. All were green on version 1.8.0 as their rows are worded. No file of the app was changed, and
+none that belongs to all.
+
+**Rulings:** where the checks depart from this plan, correct it or decide what it left open
+
+| Place | Ruling | Why |
+|---|---|---|
+| 10.8, `test_start_past_the_end_gives_an_empty_list` | A third variant, `first row past the end`: Apply with 10 and 1, where the list ends in row 9 of Excel. All three also look at the table on the tab and at the words about valid addresses: nothing of the list is left there | 50 lies far beyond the end. A slip by one at the border ends in an error box, and nobody noticed it; nor did anybody notice the old lines left standing in the table (both planted) |
+| 10.8, `test_apply_reads_from_the_chosen_row_and_column` | It also looks that both boxes stand at 1 at first, and that they take 1 to 1000 and 1 to 100 | R10 names these numbers, and no row did |
+| 10.8, `test_sheet_names_ignore_capitals` | The workbook is that of 9.4 (b) with a third sheet, which is in view; and both functions by which the app reads a workbook are asked (`load_file` and `load_file_with_offset`) | The flow list has one sheet: a reader that takes no notice of the name would pass. Apply reads by the second function, and so does Refresh from a later row |
+| 10.8, `test_file_that_cannot_be_loaded` | "Only the text `8 rows` is gone" is taken at its word: all that the tab says of the list is compared with what stood there before, and every control can be used again. `clients.xls` is a good workbook, the other list, under that name. The file that another program holds is asked of Windows again and again until nobody else has it open | Not one of its variants noticed when the tab stayed greyed out after a failure (planted). The ending alone decides (R8), and what a slip lets through is then seen as other clients. A virus scanner may still be looking at a file that has just been written |
+| 10.8, "no message", "no warning", "the only word is …" | Such a check compares the boxes that have come since that step (exactly those the row names) and, where the app writes one, the line at the bottom of the window word for word. Where the row speaks of a warning, no line of the app's log may be a WARNING or an ERROR | The fence sees a box nobody answered, but not what the app says elsewhere |
+| 10.8, `test_validate_emails_button` | It also looks which addresses are marked in the table on the tab: that they have a hint and a colour of their own, not which colour | R4 says that the tab marks them. Colours themselves are left out on purpose (10.14) |
+| 10.8, `test_error_cell_is_taken_as_text` and `test_validate_emails_names_the_wrong_excel_row` | Each first looks into its own workbook: the cell really is an error of Excel's kind, and Bharat really stands in row 6 | Otherwise a slip in the small list, or another version of openpyxl, would leave the check green about something else |
+| 10.8, `test_blank_row_is_judged_by_the_columns_read`, its second break | "Take 0 and FALSE for empty" is seen at once, at `4 rows` after Browse…, before the kinds of the codes are compared. That comparison is shown able to fail by a break of its own: FALSE read as the number 0 | The break named in the row never gets there |
+| 10.8, `test_short_row_without_a_used_range_note_says_missing` | The letter is written first, once for both lists | So both get the very same letter |
+| 10.8, `test_new_session_during_a_load_brings_the_list_back` | As its row says, no list stands in the window before. So `No file selected` straight after New Session only says that the list was not there in between. That New Session empties the tab is shown by a check of its own (below) and by 10.10 | Otherwise somebody could take the check for more than it is |
+
+**Twelve checks beside the 32 of the plan.** Some 460 small changes were planted in `core/excel_handler.py`, `ui/tab_excel.py`
+and the two steps of `ui/main_window.py` that hand a list on: a border turned round, a call left out, a number one higher. Where
+nobody noticed one that matters to a client or to the person at the window, a check was added:
+
+- `test_cell_beside_the_list_does_not_stop_the_load`: a remark right of the last heading. The repairs of G25 and G68 touch this
+  place.
+- `test_every_word_of_the_guess_counts_in_its_order` (R14): the rows of 10.8 use five of the eleven words.
+- `test_refresh_reads_the_same_sheet_from_the_same_start` (R10, R13): what Changes 11 and 12 must not lose. The rows of 10.8 show
+  Refresh and Apply only where something goes wrong.
+- `test_number_typed_but_not_applied_counts_at_refresh`: the other route of G49, which the repair named in the row of G49 leaves as
+  it is. **Pin**: G49, Change 11, with the note `new question`, because neither Change 11 nor an answer says what Refresh
+  does with a number that was typed and never applied.
+- `test_worksheet_box_offers_the_sheets_of_this_workbook` (R13): those of the workbook before are gone.
+- `test_tab_is_greyed_out_while_a_list_is_loading` (feature F1, C11): the existing test of this, one of the six weak ones of
+  Section 15, looks at a window without a list, in which these buttons are greyed out anyway.
+- `test_column_chosen_by_hand_counts_for_the_emails` (feature F2): each of the six choices, made alone in its own box, straight after
+  Browse… and once more after a Refresh. The driver's `.load_list()` sets the columns by the app's function for restoring, so
+  nobody noticed when the boxes themselves were joined to nothing.
+- `test_refresh_keeps_every_column_choice` (feature F1), `-- None --` for Identifier 1 among them.
+- `test_blank_template_is_read_as_it_is_meant` (feature F4, which has no row in Section 10).
+- `test_new_session_leaves_nothing_on_the_excel_tab` (feature F20): all that the tab says is what it says in a new window. That Apply
+  and Validate Emails can still be clicked then is G111, which stays unwritten on purpose (10.14).
+- `test_headings_of_the_list_reach_the_compose_tab` (feature F5): the headings that are offered, and the line under the letter
+  (`⚠ Missing columns: …`), which is all that warns of a wrong `{variable}` today.
+- `test_recipients_tab_puts_the_chosen_columns_first` (features F2 and F13).
+
+**Technical choices made while the checks were written**
+
+- The small workbooks of 9.4 (b) and (c), the damaged one, and what stands on the Excel tab are helpers of this test file, because
+  no other file needs them.
+- `held_by_another_program()` asks Windows itself (`CreateFileW`, no sharing), through an object of its own, so that nothing is
+  changed for anybody else who uses `ctypes`.
+- The patterns that take a used-range note or a cell out of a sheet hold for both ways in which openpyxl writes it, with and
+  without the package `lxml` (tried both ways).
+- The small changes were made in one program, by exchanging the code of the loaded app's own functions, because a program for each
+  of them would have taken hours beside the other writers. The tool lies in `pieces\excel\quick_mutants`, for the coverage
+  pass if it is wanted; its head says what it cannot see.
+
+**Assumptions**
+
+- For Windows it is all the same whether the program that holds a file for itself alone is another one or this one.
+
+**Limits**
+
+- Every workbook here was written by openpyxl, some of them changed by hand afterwards; none was saved by Excel itself.
+- `Permission denied - file may be open in another program` comes for a file that is held for one program alone. A workbook
+  that is open in Excel is not held like that: the app reads it without a word (`test_excel_handler.py` shows the other
+  direction, that the app holds nothing).
+
+**What no check here would notice** (planted, each alone; most do no harm)
+
+- `core/excel_handler.py`: the reader not emptied before it reads from a later row (`:205`, the other half of G29); what the reader
+  notes for itself and nobody asks for (its own path and number of rows, the row numbers of wrong addresses); the copy in
+  memory not closed.
+- `ui/tab_excel.py`: the box of Validate Emails cut at another number than 20 lines (R46, left out on purpose); the words
+  `Showing first 100 of … rows` left standing when a smaller list comes; the colours of the dark theme, and the colour of the
+  letters of a wrong address; OR not put back where a session or a profile says OR (that is `test_c12_…[profile with OR]`); the
+  button Next, and the widths of the two halves of the tab.
+- `ui/main_window.py`: which codes are handed to the Attachments tab (that is 10.9); that the ticks stay when a column is chosen
+  (that is `test_c13_…`); one of the two calls that put the `✓` into the title of the tab.
+
+**Shown able to fail:** `Phase 0.1 shown able to fail.md`, part D: 128 breaks. **New faults of the app:** none; what these checks
+met has its number already. **Disputes:** none. **Size:** 44 checks, 73 with their variants (32 with 54 from the plan), in some 17
+seconds; on one busy processor about 40.
+
+### 16.13 Part D: matching (28-12-2026, throwaway copies, this PC)
+
+This is `tests/test_safety_net_matching.py` (T4): the 33 rows of 10.9 with their 54 variants, and 15 checks the plan does not
+name, with 21. No helper was changed, no name was added to `constants.py`, and no file of the app was touched. None of the
+spikes belongs to this part.
+
+**Rulings:** where the checks depart from this plan, correct it or decide what it left open
+
+| Place | Ruling | Why |
+|---|---|---|
+| 10.9, `test_folder_chosen_during_a_read_is_never_read` | The flow list is loaded first; the row names no list | Which files are in use shows only in what the clients get |
+| 10.9, `test_same_folder_chosen_again_during_a_read_…`, "`Found 5 files (…)`" | The whole line is compared. In its brackets stands the size of all eight files, not of the five | A new folder sets neither the number of files nor their size back ([Tabs], 3.1). It belongs to G63 and has no number of its own |
+| 10.9, "a drop event made by the test, handed to the list's own `dropEvent`" (two rows) | The list is asked first, by the event Qt sends while the file is still held over it, whether it takes files | When G60 is repaired as the bug hunt proposes, the list of Test Matching takes no files any more. Handed to `dropEvent` alone, a drop would still have worked there, and the check of G60 would have stayed green |
+| 10.9, `test_test_matching_box`, `test_remove_on_test_matching_…` | Enter is a press of the key, and the right click an event of the mouse on the line itself; no signal of the app is sent by the test | A key or a menu that is joined to nothing is noticed |
+| 10.9, `test_every_kind_of_file_is_taken[lock file]` | The file is marked as hidden too, as Office leaves it; one more break leaves hidden files out | The bug hunt names both ways to repair G86. With either the check turns red |
+| 10.9, `test_match_report[cannot be saved]` | "Another program" is the test itself, by Windows' own `CreateFileW` and without sharing; it asks again for up to 5 seconds. Afterwards the older report must still be there, unchanged | A virus scanner may have a file open that was written a moment ago |
+| 10.9, three rows that see more than they say | `test_client_folder_with_a_long_path[on a server]`: a path that has the sign already gets no second one. `test_static_file_edits_…`: after each step the list on the screen names the same files as the emails. `test_size_warnings`: the warning goes when the files go | Found by going through some 340 small slips of this code by eye: nobody would have noticed these |
+
+**The 15 checks the plan does not name.** The first eight write down what goes right today in an everyday story and could be
+lost when the faults of this part are repaired (they carry no marker). The next six go further ways into known faults: the
+entries of those faults mostly name these ways, but no row of the plan goes there, and a repair could forget them. The last
+one writes down a fault nobody had written down.
+
+| Check | What it holds |
+|---|---|
+| `test_another_folder_takes_the_place_of_the_first` | The folder of the next month, with the same codes: once it is chosen only its files go out, and a client who has no new file gets none |
+| `test_match_line_follows_the_list` | A list that comes after the folder is counted anew: each code once, an empty cell not at all; the red line comes and goes with it |
+| `test_client_file_gone_since_the_read_holds_its_email_back` | C1: a client whose own file was moved away since gets no email, never one without the file. A repair of G162 that only leaves missing files out would break this |
+| `test_browse_cancelled_changes_nothing` | Cancel in the folder window |
+| `test_folder_line_and_buttons_follow_the_reading` | What stands under the Folder box, and when Rescan and Generate Report can be clicked, before, during and after a reading; without a list the report says why it is not made |
+| `test_new_session_forgets_the_files` | The counterpart of G64, with no reading going on: the next list gets nothing out of the old folder |
+| `test_next_answer_of_test_matching_replaces_the_last` | No file of the code asked for before stays |
+| `test_switches_grey_out_their_half` | What the two switches for files grey out, and what they bring back |
+| `test_filler_beside_a_real_code[OR, AND]` | G59 in the second column. AND had not been run before (bug hunt): the client loses the own file as well, and the match line says 100% |
+| `test_retry_and_test_email_during_a_folder_read_…[retry, test email]` | G65 by the other two buttons that send: question 3 of 1.1 is about them too |
+| `test_a_look_during_a_rescan_takes_the_file_away[preview, test matching]` | G14 by one single look: whoever looks at a client in Preview, or asks Test Matching for its code, while the folder is read again takes the file away from this client alone. Holding back the Send tab during a reading would not cure these two |
+| `test_folder_of_a_profile_during_a_read_is_never_read` | G63 when the second folder comes from a profile: its list, letter and file for everyone arrive, but none of its clients gets the own file |
+| `test_closed_folder_keeps_the_old_files[browse, profile]` | G97 with a folder that is there, but closed to this person. From a profile it comes without any word (Change 4) |
+| `test_file_whose_size_cannot_be_read_is_left_out[not ticked, ticked]` | G69, the third way to a reading that is not complete |
+| `test_list_after_a_folder_without_files_is_not_counted[no list, another list]` | G207, new (Phase 0.1 test disputes) |
+
+**Technical choices**
+
+- What the clients get is compared for the whole list at once wherever a file could go to somebody else as well; only a few
+  rows look at no more than the client they name. What was handed over is compared by the client's address, and each email
+  must have gone out exactly once.
+- The line under the Folder box is compared whole; the size in it is read from the disk. The made-up files are so small that
+  it stays below 1 KB.
+- `held_by_another_program()` stands in this file. The row `test_file_that_cannot_be_loaded[locked]` of 10.8 needs the same
+  and is written at the same time by somebody else, so there may be two of them until somebody joins them.
+
+**Assumptions** (each stands in the code as well)
+
+- A folder that is closed to a person answers with a `PermissionError`, and a connection that is lost with an `OSError`: both
+  are played by a function in the place of `os.scandir`, `os.listdir` or `os.path.getsize`. (A checker of the bug hunt saw the
+  first come from a real rule of Windows: G97.)
+- The folder pytest gives a test has a path of at most 238 characters.
+
+**Limits**
+
+- Not tried: a real server, a folder closed by a real rule of Windows, a real drag from Explorer, a PC on which Windows' long
+  paths are switched off. The check with 241 characters writes and reads its file by the sign, so it should not matter there.
+- The checks look at the names of the files, and where two have the same name at their places, not at what is in them.
+- Not written down, because no file depends on it: the bar that moves during a reading, the words "… and N more" in View List
+  (above 100 codes), Open File Location and Copy Path in the menu, Cancel in the window Save Match Report, that a folder
+  dropped on Static Files is passed over, and what G119, G184, G204 and the new G208 leave on the tab (10.14; the checks go
+  round it).
+
+**What no check of this file would notice** (found by reading, not by planting):
+
+- In the lines and the report: a size of 1 KB or more, because the made-up files are smaller; and `Recursive Search` in the
+  report, which is compared only with subfolders left out.
+- Preview's own copy of the rule which files a client gets (`core/email_builder.py:420-450`). Only one check here goes through
+  it (`…_takes_the_file_away[preview]`); the rows of 10.6 and 10.7 compare it with the emails.
+- OR with a file that both codes find, which must go once, and AND with other capitals than in the list: `test_c7_…` and
+  `test_golden_emails` hold these two.
+- The words for an error during the reading (`ui/tab_attachments.py:317-323`). They cannot come today: whatever goes wrong
+  is swallowed before (G69). The change that repairs G69 must bring its own check of them.
+- Eight functions the app never uses: `match_all_identifiers`, `get_unmatched_files` and `get_total_attachment_size` in
+  `core/attachment_matcher.py`; `list_files_with_identifier`, `check_network_drive`, `is_valid_path`, and `check_path_length`
+  with `get_path_length`, in `utils/file_utils.py`.
+
+**Shown able to fail:** `Phase 0.1 shown able to fail.md`, part D, matching: 108 breaks, 142 results. **New faults of the
+app:** two, G207 and G208, both LOW. **Disputes:** none (`Phase 0.1 test disputes.md`). **Size:** 48 checks, 75 with their
+variants (33 with 54 from the plan); about 25 seconds alone on this PC, and about 100 on one processor beside two programs
+that only compute. Seen green eight times in a row: four times as the file stands, twice backwards, twice in a mixed order,
+two of the eight on that busy processor; and once more after three comments had been added. With the 326 tests that stood
+in the copy before: 401 passed.
+
+### 16.14 Part D: the saved state (28-12-2026, throwaway copies, this PC)
+
+This is Section 10.10: `tests/test_safety_net_state.py` (T5). All 37 rows are written, 63 variants, and each was green on
+version 1.8.0 exactly as its row says. 14 checks more (19 variants) stand beside them. No helper and no other file that
+belongs to all was changed, and no spike belongs to this step.
+
+**Rulings:** where these checks depart from the plan, correct it or decide what it left open
+
+| Place | Ruling | Why |
+|---|---|---|
+| 10.10, `test_new_session_clears_the_first_four_tabs` ("Office ready, with a Universal BCC"; "no list, subject, … are left") | CC, AND and "Include subfolders" are chosen as well. Before the click the check looks that every part of the set-up differs from that of an empty window, noted at the beginning; after Yes the whole set-up has to be that one. Only the two switches for files are the same in both: New Session does not touch them (G119, which 10.14 leaves out). The Recipients tab has to say `No data loaded` as well | What is empty already proves nothing (10.1, "Kept, put back, reset"): with the row's own start a New Session that leaves AND chosen, or the subfolder tick set, would have stayed green. But once AND goes back to OR the ticks vanish by themselves (tried), so that a Recipients tab nobody has emptied is seen by its words alone |
+| 10.10, `test_answer_no_leaves_the_file_until_the_next_save` ("nothing is brought back") | After No the whole set-up is compared with that of an empty window, not only the parts the row names | The same reason |
+| 10.10, `test_saved_list_looks_at_the_whole_to_cell` | Nobody is ticked while Refresh is clicked, and everybody afterwards, before the saved list is loaded | Today Refresh ticks everyone (G19); from Change 2 on it will name a ticked client who is missing. Such a box would turn a check red that is about something else. And that nobody is ticked at the end can then come from Load alone |
+| 10.10, `test_names_that_share_one_file[… 50 characters]` | The first 50 characters hold every kind of sign that is kept (letters, digits, spaces, `-`, `_`); the two names differ within the next ten | So a name that loses its `_` is noticed too, and the break "cut at 60" parts the two |
+| 10.10, `test_window_size_and_last_folders_are_remembered` | It also looks at the smallest size of the window, 900 x 600 | R44 names it, and no other row holds R44 |
+| 10.10, every "no box says so" | The titles of all boxes are compared one by one, in their order. Where boxes come anyway, their texts are searched as well for what they ought to speak of (`mailbox`, `account`, `@`; `subfolder` and the name of the file) | A box with the usual title and another text would otherwise go unnoticed |
+| 10.10, `test_text_file_is_imported` | The made-up files have Windows' line ends, as Notepad writes them | So the check goes the way of the office's files |
+| 10.10, the breaks | The break a row names was planted first, and it turned the check red each time. Where a row says more than its break touches (the time of a save, the three minutes of the timer, the red line of a missing file, the smallest size of the window), others stand beside it | Section 11: a check is worth what can turn it red |
+
+**14 checks the plan does not name.** Eleven hold sound behaviour of the features F7, F8, F12, F14, F20 and F21 which no row
+holds, in code that Changes 4, 8, 9 and 11 and the repairs of G56, G57, G105 and G106 will touch: nobody would notice if it
+were lost on the way.
+
+- `test_save_that_fails_is_told[session, saved list]`: another program holds the file; a box says that the save has failed.
+- `test_saved_list_can_be_deleted`; `test_list_or_template_that_is_gone_is_told[saved list, template]`;
+  `test_nobody_ticked_saves_no_list`; `test_delete_and_save_while_no_template_is_chosen`.
+- `test_new_session_empties_the_search_box`: a text left there would decide who is ticked in the next campaign (G55).
+- `test_older_file_without_the_switches_turns_them_on[session, profile]`: files from before the two switches existed.
+- `test_text_file_goes_behind_the_letter_or_nowhere[no, cancel]`; `test_page_is_imported_and_a_pdf_refused[html, pdf]`.
+- `test_profile_gets_its_ending`; `test_damaged_session_does_not_disturb_the_start`.
+
+Three write down faults and carry a marker:
+
+- `test_save_writes_over_the_chosen_template` (G91, not decided). 10.14 leaves G91 out; but Save on the Compose tab is a
+  daily click, and no row looks at a Save that goes well (10.7 only at one that is cut off).
+- `test_closed_while_the_saved_list_is_read_loses_it` (G53, Change 11). The bug hunt knew this way from reading alone.
+- `test_save_without_outlook_forgets_the_mailbox` (G209, not decided): new, see the disputes.
+
+That Load empties subject and letter without a question while no template is chosen (G127) is left out, as 10.14 says.
+
+**Tried against rough versions of the later repairs.** Five were written for this alone, a few lines each, every one in a
+throwaway copy of its own. They are not kept.
+
+| Version | Turned red | Stayed green |
+|---|---|---|
+| 1.1: a Start saves the session | none | all 82 |
+| Change 2: Refresh keeps the ticks, by address, and names who is missing | the two variants whose marker names Change 2 | the other 80 |
+| Change 4: a profile replaces all it covers, takes its mailbox over, and stops when its workbook cannot be read | seven of the eight variants whose marker names Change 4; the eighth (`test_one_of_two_files_for_everyone_is_gone[profile]`) waits for a box that names the missing file, which the rough version did not have | the other 75 |
+| Change 8: the last mailbox is remembered and chosen at the start | the one variant whose marker names Change 8 | the other 81 |
+| Change 11: session and profile hold sheet and row; saved columns wait for the next list | the seven variants whose marker names Change 11 | the other 75 |
+
+**Technical choices**
+
+- What several checks need stands at the top of the file as small functions (the full set-up, the search box, Save As…,
+  Import File…): no other part needs them, so nothing was added to the driver.
+- Python's own words in a message (a JSON file that breaks off, `null` in a profile) are asked of Python in the check
+  itself, so that another version of Python does not turn it red.
+- The breaks stand in one list, `pb_work/breaks_state.py`: rows 1 to 37 are those of 10.10, from 38 on the checks the plan
+  does not name, in the order of the file.
+- Where a break changes several parts of one set-up, its pattern takes any of them: pytest lists the differing parts of two
+  dictionaries in an order of chance, and cuts its report after 640 characters. A pattern for one certain part was right in
+  one run and wrong in the next.
+
+**Assumption** (it stands in the code as well)
+
+- Windows lets nobody put a file in the place of one that a program holds open (`test_save_that_fails_is_told`).
+
+**Limits**
+
+- `test_two_windows_on_one_data_folder_share_everything` has both windows in one program. Two programs, or two PCs, can come
+  to the files at other moments (G24, G36).
+- `test_closed_while_the_saved_list_is_read_loses_it`: in the real app the program ends at the close, with the reading still
+  going. What Windows shows then no check can say.
+- A box that speaks of the forgotten mailbox, or of the third file, in quite other words than those looked for would go
+  unnoticed in `test_restore_forgets_the_mailbox` and in `test_subfolder_tick_without_a_rescan_counts_after_the_next_load`,
+  if it had the title of a box that comes there anyway.
+
+**Shown able to fail:** 127 changes, looked at through 177 results: 147 red, and 30 green because they had to be. Every one
+of the 82 variants has been red at least once. **New faults of the app:** one, G209. **Disputes:** none.
+**Size:** 51 checks, 82 with their variants (37 with 63 from the plan), in 25 to 40 seconds.
+**Steady:** since its last check was written the file ran 18 times, always green: in a row, backwards, in four orders thrown
+at random, and four times on one processor beside two programs that only compute (there it takes 78 to 132 seconds).
