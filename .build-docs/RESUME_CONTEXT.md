@@ -137,7 +137,7 @@
      golden emails, whose two workings-out and the app agree in all 180 values (`Phase 0.1 fence proof.md`, `Phase 0.1
      golden re-count.md`). No disputes, so .4 is skipped.
    - **Steps .5 to .8 (28-12-2026):** Codex's one pass and the answers stand in `Phase 0.1 Codex code review.md`: eight
-     findings settled, eight new checks, no new fault of the app. An independent checker rebuilds the eight cases.
+     findings settled, eight new checks, no new fault of the app; an independent checker has rebuilt the eight cases.
    - **Then .9, the close:** the runs of the gate once more on the last saved state, and the sitting with the author: T7
      and the practice window. Tell them before T7: open Outlook first (points 191, 193 and 194 of the list).
    - **How a test writer is started:** always a new
@@ -233,7 +233,7 @@
   decoy refused; the golden emails agree. Step .4 is skipped: no disputes.
 - 28-12-2026 | 0.1.5 and .6, one pass by Codex | done | GPT-6.3-Astra at Ultra, as its session logs say: 8 findings (2 of
   them blocking), 8 new checks, all green.
-- 28-12-2026 | 0.1.7 and .8, answers | done but for the independent checker | All eight findings settled; 865 tests pass, 1 is
+- 28-12-2026 | 0.1.7 and .8, answers | done | All eight findings settled, and rebuilt by an independent checker; 865 tests pass, 1 is
   skipped; no new fault of the app; no app file changed.
 
 ## Hard-won lessons

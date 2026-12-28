@@ -1716,11 +1716,13 @@ The two lines of own 9 go with their check (point 207); the first two lines here
 
 ## Codex's one pass, steps .7 and .8 (28-12-2026)
 
-35 changes, each planted alone in a throwaway copy of the finished files, looked at through 69 results: 67 red, each for the reason its
+36 changes, each planted alone in a throwaway copy of the finished files, looked at through 70 results: 68 red, each for the reason its
 line gives, and 2 green because they had to be. The older changes of every check that was changed here, and of the practice window
 and the made-up office, were planted once more as well (168 changes, 203 results). All came out as their lines say, but for two lines of
 part E: own 3, "The guard set only after T7 has connected", turns both variants red now (before: `Outlook refuses` alone); and own
-11, "An email whose file is gone called unfinished", has another old text and place (below).
+11, "An email whose file is gone called unfinished", has another old text and place (below). After the one line that came later, on the
+word of the checker of step .7, the five other changes of `test_the_very_end_of_a_test_is_watched_too` (32a, 32h, 13e, 13f and the first
+own 2 of that check below) were planted again: all red.
 
 ### Part A: the fence
 
@@ -1732,6 +1734,7 @@ part E: own 3, "The guard set only after T7 has connected", turns both variants 
 | 9 | `test_unanswered_question_gets_no_and_fails_its_test` | — | The guard of a test raises an error where it should note a box | `tests/conftest.py:760` | The fence's words about the box are missing; its title alone stands in the lines of code of that error |
 | 15 | `test_what_is_left_for_the_end_is_done_before_the_look` | — | The guard of a test raises an error where it should note a box | `tests/conftest.py:760` | The fence's words about the box are missing; its title alone stands in the lines of code of that error |
 | own 2 | `test_the_very_end_of_a_test_is_watched_too` | — | The guard of a test raises an error where it should note a box | `tests/conftest.py:760` | The fence's words about the box are missing; its title alone stands in the lines of code of that error |
+| own 2 | `test_the_very_end_of_a_test_is_watched_too` | — | What is found at the very end of a test skips it, where it should fail it (`pytest.skip()` in the place of `pytest.fail()`) | `tests/conftest.py:780` | `['test_late_box', …] == []`: seven inner tests end as a skip that holds the fence's words. Before that line came, all 110 were green (found by the checker of step .7) |
 | 10 | `test_unanswered_file_chooser_fails_its_test` | — | The guard of a test raises an error where it should note a box | `tests/conftest.py:760` | The fence's words about the file window are missing |
 | 26 | `test_t7_switch_lifts_only_the_outlook_block` | on, off | The same for the box of the second inner test alone | `tests/conftest.py:760` | The fence's words about the box are missing; its title alone stands in the lines of code of that error |
 | 22 | `test_a_test_that_undoes_its_patches_still_has_a_guard` | — | The guard of the whole run raises an error where it should note a box | `tests/conftest.py:193` | The fence's words about the box are missing; its title alone stands in the lines of code of that error |

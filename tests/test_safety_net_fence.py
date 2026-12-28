@@ -44,7 +44,8 @@ CHANGE LOG:
 |            |         | three that see more               |
 | 28-12-2026 | Changed | What Codex found (step .7): one   |
 |            |         | more check; one sees more; seven  |
-|            |         | want the fence's words of a box   |
+|            |         | want the fence's words of a box,  |
+|            |         | in a failure and not in a skip    |
 """
 
 # Group 1: Python standard library
@@ -2208,6 +2209,8 @@ def misbehaving_fixtures(tmp_path_factory):
 def test_the_very_end_of_a_test_is_watched_too(misbehaving_fixtures):
     """F9: what was handed in is done when the set-up fails; a box before a skipped test, or after a body, is told."""
     outcomes = misbehaving_fixtures.outcomes
+    # For all that is read from this run: the reason of a skip could hold the fence's words too, and the run be green
+    assert [name for name, outcome in outcomes.items() if outcome.word == "skipped"] == []
     before = f"{constants.BODY_NEVER_RAN}Nobody answered this box: question `While it is loaded?`"
     assert before in outcomes["test_skipped_by_a_marker"].message
     assert outcomes["test_set_up_fails"].word == "failed"

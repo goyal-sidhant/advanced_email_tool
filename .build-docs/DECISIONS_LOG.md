@@ -842,7 +842,7 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
 - 28-12-2026 | 0.1.3 Code (here: the gate) | done | Three whole runs in a row and the run beside a decoy; the golden emails
   agree in all 180 values. Step .4 skipped: no disputes.
 - 28-12-2026 | 0.1.5 and .6, one pass by Codex | done | GPT-6.3-Astra at Ultra: 8 findings (2 blocking), 8 new checks.
-- 28-12-2026 | 0.1.7 and .8, answers | done but for the independent checker | 865 tests pass, 1 is skipped.
+- 28-12-2026 | 0.1.7 and .8, answers | done | An independent checker has rebuilt all eight cases; 865 tests pass, 1 is skipped.
 
 ### Exchanges
 
@@ -1190,4 +1190,6 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
 - **One more question for the author,** kept for 1.1: a document that is saved again under its name during a run goes out to those
   who are still waiting, and nothing says so. Should that stay? (Recommended: yes.)
 - 865 tests pass, 1 is skipped (T7). No app file changed.
-- **Open:** the independent checker of step .7; then .9: the runs of the gate once more, and the author's sitting.
+- **The independent checker of step .7** rebuilt the eight cases on the old and the new state: none happens any more. For the
+  one about reports it found a rest, which the test writer closed with one line (`Phase 0.1 Codex code review.md`, at its end).
+- **Open:** .9: the runs of the gate once more, and the author's sitting.
