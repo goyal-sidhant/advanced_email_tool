@@ -7,6 +7,7 @@
 > **Status: APPROVED FOR TESTS (26-12-2026).** Every check was tried on version 1.8.0 (16.2); Codex checked the
 > plan, and each of its 68 points is fixed or answered (16.3). **Corrected on 27-12-2026** wherever part A has
 > shown a sentence to be wrong or incomplete; each such place names its ruling in 16.4, or its point in 16.6.
+> **CLOSED on 28-12-2026:** all ten points of Section 14 are met (Decisions Log, Session 2, the session entry at its end).
 >
 > **For the author, in five lines.** Nothing in the app changes in 0.1. We add automatic checks that
 > write down how version 1.8.0 behaves today, faults included, on made-up clients. We add a fence so

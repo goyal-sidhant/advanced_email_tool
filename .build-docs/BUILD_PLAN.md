@@ -6,7 +6,7 @@
 > nine steps of the Build Loop in CLAUDE.md, one step per "next".
 >
 > **Status: approved by you on 21-11-2026 ("Go ahead"; Decisions Log, Decided 43). Sub-phase 0.1 is
-> at step .2; nothing in the app has been changed.**
+> closed (28-12-2026) and 1.1 comes next; nothing in the app has been changed.**
 > Your approval covers the order of the work and the new files listed in Section 4. It does
 > not approve any wording on screen or any of the questions in Section 3: each of those comes to you
 > at the first step of its sub-phase. The questions there are short previews: where one holds two
@@ -19,18 +19,15 @@
 
 | Sub-phase | .1 Plan | .2 Tests | .3 Code | .4 Disputes | .5 Break-it | .6 Review | .7 Answers | .7b | .8 Settle | .9 Close |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 0.1 The safety net | done 26-12-2026 | done 28-12-2026 | done 28-12-2026 (the gate) | skipped: no disputes | done 28-12-2026, one pass by Codex | with .5 | done 28-12-2026 | declined | with .7 | — |
+| 0.1 The safety net | done 26-12-2026 | done 28-12-2026 | done 28-12-2026 (the gate) | skipped: no disputes | done 28-12-2026, one pass by Codex | with .5 | done 28-12-2026 | declined | with .7 | done 28-12-2026 |
 | 1.1 Safe buttons | — | — | — | — | — | — | — | — | — | — |
 | 1.2 The record of a run | — | — | — | — | — | — | — | — | — | — |
 | 1.3 A failed save, a changed email | — | — | — | — | — | — | — | — | — | — |
 
-"—" means not started. **Now:** sub-phase 0.1, step .2, which has five parts, A to E, each with a
-commit and a stop. Part A, the fence, is done: a test run can no longer touch the office's data or the
-real Outlook. **Done in the night of 27 to 28-12-2026, at your word:** parts B to E, that is the pretend
-Outlook, the made-up office, the helper that drives the real window, all checks of the app, and your two
-tools: 852 checks pass. The final proof (.3) is made too. Codex has made one pass in the place of .5 and .6
-(your word of 28-12-2026: keep it lean), and its eight findings are settled: 865 checks pass. Next comes your
-sitting. Then 1.1 begins.
+"—" means not started. **0.1 is closed (28-12-2026):** a test run can no longer touch the office's data, the
+real Outlook or another program; 865 checks pass; you have run T7 and tried the practice window ("both parts
+worked, nothing odd"). Nothing in the app has changed. **Now:** 1.1, the first sub-phase that changes the app.
+It begins with its questions to you; its nine steps stand at the end of its block in Section 3.
 
 ---
 
@@ -266,6 +263,22 @@ tests; Assumption S):
   that somebody corrects while a run is going (G160). *Added 28-12-2026:* and a document that is saved again
   under its own name during a run: today it goes out to those who are still waiting, and nothing says
   so. Should that stay? (Recommended: yes; a corrected document then reaches everybody it still can.)
+  *Added at the close of 0.1:* Section 15 of `Phase 0.1 Plan - Safety net.md` says which checks 1.1 must bring
+  itself, what else turns red, and what changes in the helpers; `Phase 0.1 points left open.md` has the rows that
+  name 1.1 (point 238 is the button that loads the made-up list in the practice window).
+
+**1.1 step by step** (the nine steps of CLAUDE.md, broken down at the close of 0.1; not started):
+
+| Step | What happens in 1.1 |
+|---|---|
+| .1 Plan + plan check | First your questions, one at a time: the nine above, the two under *For its plan* (G160; a document that is saved again during a run), and what becomes of the failed clients when another list is opened. Then the plan, `Phase 1.1 Plan - Safe buttons.md`, with the word sheet, which you approve. Before anything else it settles how app code that nobody has reviewed yet stays out of your usual project folder, beside the real data and the real Outlook (P2). Codex checks it. |
+| .2 Tests first | A test writer writes the checks of the new rules, red because the code is missing, and rewrites the checks of today's behaviour that 1.1 replaces: the 53 lines under "1.1" in `Phase 0.1 marked checks.md` and the three tests that Section 15 of the plan of 0.1 names. The practice window gets its new button. |
+| .3 Code | The coder writes `ui/send_texts.py` and changes the files named above, in the order the plan fixes, until every check is green. The golden emails stay as they are: 1.1 changes when an email is put together, never what stands in it. No real client file is needed. |
+| .4 Disputes | Only if the coder holds a check for wrong: the test writer decides. |
+| .5 Break-it tests | Codex asks how the new code could fail without a word, and adds checks of its own (new files only). |
+| .6 Fixes + code review | The coder repairs what .5 has found; Codex reviews the code. You are asked whether you want the second, adversarial review. |
+| .7 Answers, .8 Settle | As in CLAUDE.md, with one independent checker. |
+| .9 Close | Your sitting with the practice window; version 1.9.0; `CHANGELOG.md`; the staff note brought up to date. You decide whether 1.1 goes to the office on its own. Before that: office-PC check 1, and the three facts from the server (Section 7). |
 
 #### 1.2 The record of a run: nobody falls out
 
@@ -563,3 +576,4 @@ app on one PC cannot see a run going on another PC, because all PCs share one da
 | 27-12-2026 | One new file in Section 4, `conftest.py` at the top of the project, and Section 7 says that a release leaves it out; part B of step .2 begun; no stop between the parts for now | Your "go ahead" and "keep running the phases" (Decisions Log, Session 2, Message 9, Decided 51 and 52) |
 | 28-12-2026 | The tracker and the note under it: parts B to E of step .2 written. Questions 2 and 3 of 1.1 made wider (a run during a test email, G206; Resume, Retry and the test email during a reading of the client folder) | Found while the checks were written (plan of 0.1, 16.9 and 16.13) |
 | 28-12-2026 | Step .2 of 0.1 done. For 0.1 one pass by Codex in the place of .5 and .6, and no second review | You: "Hope we aren't over-engineering things" and "okay shorten it" (Decisions Log, Decided 53 and 54) |
+| 28-12-2026 | 0.1 closed: the tracker, the note under it, a pointer in 1.1 to what 0.1 has found for it, and 1.1 broken into its nine steps | Your word after the sitting: "both parts worked, nothing odd, go ahead" (Decisions Log, Session 2, Message 13) |

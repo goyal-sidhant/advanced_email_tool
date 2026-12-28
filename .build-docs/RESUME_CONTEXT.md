@@ -20,10 +20,9 @@
   author's two tools, and 8 of Codex's, in about five minutes (two and a half in four parts side by side). With the fence the suite may run in
   the second working copy itself: `py -3.14 -B -m pytest` from its top.
 - **The Build Plan is approved** (`.build-docs/BUILD_PLAN.md`; the author's "Go ahead" on
-  21-11-2026, Decided 43) **and sub-phase 0.1 is at step .2**: its plan,
-  `.build-docs/Phase 0.1 Plan - Safety net.md`, is approved for tests (26-12-2026), and part A of
-  five, the fence, is done (27-12-2026). Next is part B, at the author's word
-  (Decisions Log, Session 2; *Exact next action*, step 2).
+  21-11-2026, Decided 43). **Sub-phase 0.1, the safety net, is closed (28-12-2026)**: its closing entry stands at
+  the end of Session 2 in the Decisions Log. **Next is 1.1, safe buttons, the first sub-phase that changes the
+  app** (*Exact next action*, step 2).
   The first repair is "the record of a run": Change 1 of the Brief, widened to points
   (a)-(l), 19 defects (G1-G3, G5, G43, G44-G48, G70, G71, G73-G76, G78, G116, G129), contracts
   C29-C33 added, the author's answers Q21-Q25. Four sub-phases: 0.1 the safety net (tests only), 1.1
@@ -116,46 +115,31 @@
 
 1. **The Build Plan is approved** (21-11-2026, Decided 43). If the author later asks for a change
    to it, change the plan, its change log and the Decisions Log, and commit.
-2. **Now: sub-phase 0.1 (the safety net), step .2 (tests first). Part A, the fence, is done
-   (27-12-2026); part B is in progress, at the author's word of 27-12-2026. The author has also asked Claude to go
-   on from part to part and step to step without a stop for now (Decided 52: what that does not cover stands
-   there).** The plan, `.build-docs/Phase 0.1 Plan -
-   Safety net.md`, is approved for tests; read its Section 13 for the steps and its 16.4 for what
-   part A has decided. The work is done in the second working copy,
-   `C:\Apps-dev\advanced_email_tool` (a git worktree of this repository, branch `record-of-a-run`:
-   P1). After every commit there, the project folder inside OneDrive is moved forward to the same
-   commit with `git merge --ff-only record-of-a-run` (P2). In this order:
-   - **Done in the night of 27 to 28-12-2026:** the file of 16.5 (the author's yes: Decided 51), and the 13 small
-     points that the last look at part A had left (plan, 16.6); then the pretend Outlook, the made-up office and
-     the driver of the window, with their checks (16.7).
-   - **Step .2 is done (28-12-2026):** all checks of parts B to E (plan, 16.9 to 16.15), the two tools of the author,
-     and what eleven fresh checkers found in them (16.8 and 16.16). 68 smaller points stay open on purpose, in
-     `Phase 0.1 points left open.md`: read there the rows that name the sub-phase you begin.
-   - **The author wants it lean (28-12-2026, Decided 53):** no rounds of checkers beyond the nine steps, and for 0.1
-     one pass by Codex in the place of .5 and .6 (Decided 54: GPT-6.3-Astra at Ultra).
-   - **Step .3, the gate, is passed (28-12-2026):** three whole runs in a clean copy, the run beside a decoy folder, and the
-     golden emails, whose two workings-out and the app agree in all 180 values (`Phase 0.1 fence proof.md`, `Phase 0.1
-     golden re-count.md`). No disputes, so .4 is skipped.
-   - **Steps .5 to .8 (28-12-2026):** Codex's one pass and the answers stand in `Phase 0.1 Codex code review.md`: eight
-     findings settled, eight new checks, no new fault of the app; an independent checker has rebuilt the eight cases.
-   - **Now .9, the close.** The runs of the gate on the last saved state are done (28-12-2026, commit a874af2: three times
-     865 passed, 1 skipped; `Phase 0.1 fence proof.md`). The sitting with the author has begun that evening: T7 was started at
-     21:25, and the author's word about its four things is still awaited. The practice window started too, but Claude's
-     instruction was wrong (Decisions Log, Message 12). The right steps, tried: Practice Window.bat; No to "Restore Previous
-     Session?", if it asks; Profile, Load Profile..., `audit.json`, Yes, OK; tab 6, Start Sending, Yes; then tick Indus Mills in the
-     small window and send again. After the author's answer: the close itself (plan, Section 14).
-   - **How a test writer is started:** always a new
-     sub-agent with a clean slate, on Opus 5.6 (state the model). The message that starts it names the step and
-     the files to read (CLAUDE.md, the plan, the Brief, the fact sheets the plan cites, the files of
-     part A) and retells nothing, also not the trials of the plan (P27). It works in a throwaway copy
-     with Outlook blocked (lesson 14) and shows each check able to fail (Section 11). Reports, cases and
-     tools for it lie in `C:\Apps-dev\_claude-scratch` until part B is closed (plan, 16.6).
-   - Then: independent checkers look at it (in part A they found what the writer could not see); the
-     test writer settles their points; the suite run by the coder; commit; the project folder moved
-     forward; the status lines; a plain-English report; STOP. Parts C to E follow, each at its own "next".
-   - No app file is changed in 0.1. Tests are run only in the second working copy or in a throwaway
-     copy, never in the project folder, and never more than about six test programs at once (lesson 21).
-3. Then 1.1, 1.2 and 1.3 in that order, each through the nine steps. At each step .1: read the full
+2. **Now: sub-phase 1.1 (safe buttons), step .1, plan + plan check.** 0.1 is closed (28-12-2026). The author has asked
+   Claude to go on from step to step without a stop for now (Decided 52: what that does not cover stands there) and
+   wants it lean: no rounds of checkers beyond the nine steps (Decided 53). In this order:
+   - **The questions of 1.1,** one at a time, in plain words, each with a recommended answer: the nine of the Build Plan,
+     Section 3, the two in its note *For its plan* (G160; a document that is saved again during a run), and what becomes
+     of the failed clients when another list is opened (plan of 0.1, Section 15). Each answer goes into the Brief
+     (Section 10) and the Decisions Log (Session 3) as it comes.
+   - **Then the plan,** `.build-docs/Phase 1.1 Plan - Safe buttons.md`. Read for it, to the last line: what step .1 names in
+     CLAUDE.md; the full entries of the nine defects in the bug hunt's details; `Phase 0.1 facts - Check of 26-12-2026.md`,
+     Section 2.3, points 12 to 17; Section 15 of the plan of 0.1; the rows that name 1.1 in `Phase 0.1 points left open.md`;
+     and `Phase 0.1 marked checks.md`, the 53 lines under "1.1".
+   - **It settles P2 before any app file changes:** after every commit the project folder is moved forward, and from 1.1
+     on that would bring app code nobody has reviewed beside the real data and the real Outlook.
+   - **Then .2 to .9** as the Build Plan breaks them down at the end of its block 1.1, with both steps of Codex (.5 and .6).
+   - **Where the work is done:** in the second working copy, `C:\Apps-dev\advanced_email_tool` (a git worktree of this
+     repository, branch `record-of-a-run`: P1). After every commit there, the project folder inside OneDrive is moved
+     forward to the same commit with `git merge --ff-only record-of-a-run` (P2). Tests run only there or in a throwaway copy,
+     never in the project folder, and never more than about six test programs at once (lesson 21).
+   - **How a test writer is started:** always a new sub-agent with a clean slate, on Opus 5.6 (state the model). The message
+     that starts it names the step and the files to read (CLAUDE.md, the plan, the Brief, the fact sheets the plan cites)
+     and retells nothing, also not the trials of the plan (P27). It works in a throwaway copy with Outlook blocked (lesson 14)
+     and shows each check able to fail.
+   - **Kept in `C:\Apps-dev\_claude-scratch`** (outside git): `for_1_1_to_1_3`, rough versions of 1.1 to 1.3 with planted
+     mistakes (for the coder, never for a test writer), and the coder's tools (`tools`, `coder`, `gentle.py`, `make_from_commit.py`).
+3. Then 1.2 and 1.3 in that order, each through the nine steps. At each step .1: read the full
    entries of that sub-phase's defects in `BUG_HUNT_details_advanced_email_tool.md` (their line
    numbers are for v1.8.0), and ask that sub-phase's questions from the Build Plan one at a time.
    Where a defect had a "Your call" question, the author's answer of 21-11-2026 is under it:
@@ -239,6 +223,9 @@
   them blocking), 8 new checks, all green.
 - 28-12-2026 | 0.1.7 and .8, answers | done | All eight findings settled, and rebuilt by an independent checker; 865 tests pass, 1 is
   skipped; no new fault of the app; no app file changed.
+- 28-12-2026 | 0.1.9 Close | done | The author ran T7 and tried the practice window ("both parts worked, nothing odd"); the ten points of
+  the exit gate are met; the marked checks are listed in `Phase 0.1 marked checks.md`; no app file changed; version 1.8.0. Next: 1.1, step
+  .1, its questions to the author.
 
 ## Hard-won lessons
 

@@ -83,20 +83,14 @@ Change 1 widened, 19 defects (G1-G3, G5, G43 and 14 of the bug hunt's).
 **Build Plan approved by me on 21-11-2026** (`.build-docs/BUILD_PLAN.md`:
 sub-phases 0.1, 1.1, 1.2, 1.3). No code changed. The office-PC checks (Decisions
 Log, Session 0) are still open.
-> **Sub-phase 0.1 The safety net · Step .2 Tests first, part A of five (the fence) ·
-> done (27-12-2026)**: a test run can no longer touch the office's data, the real
-> Outlook or another program. **Parts B to E** (the pretend Outlook, the made-up office, the
-> driver of the window, all checks of the app, my two tools) **are done since 28-12-2026**: step
-> .2 is closed, 852 tests pass, 1 is skipped (T7, which only I run). Five new faults of the app
-> came to light (G205-G209); nothing is repaired in 0.1. **Steps .3 to .8 are done
-> (28-12-2026)**, Codex's two steps in one pass (I want it lean: Decided 53 and 54); 865 tests pass now.
-> **Next: .9, my sitting** (T7 and the practice window). I said yes to one small
-> file at the top of the project, `conftest.py` (plan of 0.1, Section 16.5), and asked
-> Claude to go on from part to part without a stop for now (Decisions Log, Decided 51
-> and 52). A fresh check of the
-> whole app on 26-12-2026 listed 55 more points (G144-G198), and Codex's check of the
-> plan brought six more (G199-G204), all in
-> `.build-docs/Phase 0.1 facts - Check of 26-12-2026.md`; nothing in it is decided.
+> **Sub-phase 0.1 The safety net is closed (28-12-2026)**: a test run can no longer touch the
+> office's data, the real Outlook or another program; 865 tests pass and 1 is skipped (T7, which
+> only I run); I ran T7 and tried the practice window ("both parts worked, nothing odd"). No app
+> file has changed. **Now: sub-phase 1.1 Safe buttons · Step .1 Plan + plan check**: Claude asks
+> me its questions one at a time, then writes the plan. I asked Claude to go on from step to step
+> without a stop for now, and to keep it lean (Decisions Log, Decided 52 to 54). A fresh check of
+> the whole app on 26-12-2026, Codex's check of the plan and the new checks listed 66 more points
+> (G144-G209), all in `.build-docs/Phase 0.1 facts - Check of 26-12-2026.md`; nothing in it is decided.
 > Updated at the end of every step (Build Loop rule 1).
 
 ---

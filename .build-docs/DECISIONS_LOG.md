@@ -843,6 +843,8 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
   agree in all 180 values. Step .4 skipped: no disputes.
 - 28-12-2026 | 0.1.5 and .6, one pass by Codex | done | GPT-6.3-Astra at Ultra: 8 findings (2 blocking), 8 new checks.
 - 28-12-2026 | 0.1.7 and .8, answers | done | An independent checker has rebuilt all eight cases; 865 tests pass, 1 is skipped.
+- 28-12-2026 | 0.1.9 Close | done | The author ran T7 and tried the practice window: "both parts worked, nothing odd"; all ten points
+  of the exit gate are met. No app file changed; version 1.8.0; nothing released.
 
 ### Exchanges
 
@@ -1208,3 +1210,62 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
 - **Kept for 1.1:** a button in the small window that loads the made-up list, letter and files with one click, because the
   sittings of 1.1 to 1.3 use this window too (point 238 of `Phase 0.1 points left open.md`).
 - **Open:** the author's word about T7 (the four things in the email) and about the practice window; then the close of 0.1.
+
+#### 28-12-2026 | Session 2 | Message 13
+- **Discussed:** The author, at the end of the sitting: "both parts worked, nothing odd, go ahead". Claude had asked about the four
+  things in the email (the mailbox, nobody@example.com, the blue square, the attached file) and takes this as a yes to all four.
+- **Decided/Built:** Sub-phase 0.1 is closed; the session entry stands below. "Go ahead" is also the author's word for 1.1.
+- **Open:** the questions of 1.1, one at a time.
+
+### Session entry (written at 0.1.9 Close, 28-12-2026)
+- **Built:** a safety net, and nothing in the app. The fence (a test run cannot touch the office's data folder, the real Outlook,
+  another program or the screen); a pretend Outlook, a made-up office and a driver that uses the real window as a person does; the
+  checks of the whole app as version 1.8.0 behaves, faults included; the golden emails; T7; the practice window; `pytest.ini`,
+  `requirements-dev.txt` and the `conftest.py` at the top of the project.
+- **The exit gate** (plan of 0.1, Section 14), point by point:
+  1. three whole runs in a row on commit a874af2: each 865 passed, 1 skipped (T7); the 82 tests of version 1.8.0 are among them;
+  2. the decoy proof and the check of a fence with a hole are green; the run beside a made-up data folder refused, exit code 4, and
+     left the folder as it was; 3. nothing was left behind in the copy (points 1 to 3: `Phase 0.1 fence proof.md`);
+  4. each of the 424 new check functions has its line in `Phase 0.1 shown able to fail.md` (compared by a script);
+  5. both workings-out of the golden emails and the app agree in all 180 values (`Phase 0.1 golden re-count.md`);
+  6. the list of the marked checks is saved in `Phase 0.1 marked checks.md`; its numbers stand below;
+  7. each contract C1 to C14 has its check (plan of 0.1, 10.12; every name in that table exists);
+  8. no file of the app differs from version 1.8.0, and nothing lies there that git does not know;
+  9. the sitting, 28-12-2026: T7 at 21:25, with Outlook open; the practice window at 22:05: five emails `sent`, then four `sent`
+     and one refused, as its own log says too;
+  10. nothing was released; the version is 1.8.0.
+- **Decisions:** Decided 44 to 54.
+- **P-flags:** P1 and P2 (Message 2), P3 to P47 (plan of 0.1, Section 5).
+- **Assumptions:** AA to AL.
+- **Disputes:** none.
+- **Break-it tests and code review:** one pass by Codex in the place of both (Decided 53 and 54): 8 findings, 2 of them blocking, all
+  settled; 8 new checks, all green; an independent checker rebuilt the eight cases. **Adversarial review:** declined.
+- **New faults of the app,** written down and not repaired: G199 to G209 (`Phase 0.1 facts - Check of 26-12-2026.md`, Sections 7 and 9).
+- **Superseded:** Fable 5.2 as Claude's model (Decided 35, by Decided 48); steps .5 and .6 as two passes, for 0.1 alone (Decided 53).
+- **The marked checks, by what closes them:**
+
+  | Closed by | Lines | Faults |
+  |---|---|---|
+  | 1.1 | 53 | G2, G3, G10, G40, G43, G46, G47, G48, G65, G70, G73, G78, G103, G145, G146, G160, G206 |
+  | 1.2 | 40 | G1, G5, G7, G10, G44, G45, G74, G75, G76, G116, G129, G143, G145 |
+  | 1.3 | 12 | G71, G201 |
+  | Change 2 | 4 | G19, G55, G58 |
+  | Change 3 | 7 | G4, G61 |
+  | Change 4 | 9 | G7, G22, G77, G97 |
+  | Change 5 | 5 | G31, G52, G68 |
+  | Change 6 | 3 | G32 |
+  | Change 7 | 5 | G6, G89 |
+  | Change 8 | 8 | G7, G103, G104, G200, G205 |
+  | Change 9 | 3 | G24, G36, G112 |
+  | Change 10 | 2 | G26, G67 |
+  | Change 11 | 19 | G23, G49, G53, G54, G81 |
+  | Change 12 | 4 | G42 |
+  | decided (your answer BH… says how; no change of the Brief builds it yet) | 20 | G56, G57, G59, G69, G84, G93, G105, G106, G110 |
+  | accepted (you have accepted it (G11, G20)) | 4 | G11, G20 |
+  | not decided (nothing is decided yet) | 88 | G8, G9, G12, G14, G15, G16, G17, G21, G24, G25, G27, G28, G29, G33, G41, G50, G55, G60, G62, G63, G64, G66, G82, G83, G86, G90, G91, G96, G97, G98, G102, G109, G115, G118, G130, G144, G147, G148, G149, G152, G154, G155, G159, G161, G162, G164, G177, G178, G179, G181, G202, G203, G207, G209 |
+
+- **Open items, carried forward:** what 1.1, 1.2, 1.3 and the Changes must know (plan of 0.1, Section 15); the 69 points of `Phase 0.1
+  points left open.md`; P2, to be settled by the plan of 1.1 before any app file changes; office-PC check 1, after 1.1; the author's
+  two looks into Excel before the staff note is handed out; BH9 and BH22; which repair comes second; whether GPT-6.3-Astra becomes the
+  standard in the author's Codex settings; the push to GitHub, with the author's own button.
+- **Status:** 865 passed, 1 skipped · version 1.8.0, unchanged.
