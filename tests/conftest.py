@@ -8,8 +8,8 @@ CONTAINS:
 - code that runs when this file is loaded — the fence for the whole run (F2, F4 to F7, F15), the notes about worker
   threads (F9), and the one Qt application that all tests share
 - hooks of pytest:
-    pytest_configure                  — F1 and F13: runs that are refused; F11: the time limit holds while the
-                                        test files are loaded
+    pytest_configure                  — F1, F13 and F15: runs that are refused; F11: the time limit holds while
+                                        the test files are loaded
     pytest_keyboard_interrupt         — F9: the person has stopped the run, so nobody waits any more
     pytest_unconfigure                — F11: the time limit holds after the last test too
     pytest_exception_interact         — F11: ... and after a failure
@@ -66,6 +66,8 @@ CHANGE LOG:
 | 28-12-2026 | A stopped run has a time limit too, and ends | What a checker of the last repairs      |
 |            | with pytest's own line; an announced box may | found (16.8, points 103, 106 and 107)   |
 |            | come with a worker the window starts late    |                                         |
+| 28-12-2026 | A run in a program that has a Qt application | What Codex found (step .7): its windows |
+|            | of its own, not off-screen, is refused       | and its clipboard would be the PC's own |
 """
 
 # Group 1: Python standard library
@@ -203,9 +205,10 @@ NEW_OUTLOOK_CALLS = fence.install_detect_new_outlook_stand_in()
 def pytest_configure(config: pytest.Config) -> None:
     """
     WHAT:
-        Ends the run before a test file is loaded when it stands beside a real data folder (F1), or when
-        T7's switch is on and the command line asks for anything but T7 (F13). Then sets the time limit for
-        the loading of the test files (F11) and listens to what Qt says.
+        Ends the run before a test file is loaded when it stands beside a real data folder (F1), when T7's switch
+        is on and the command line asks for anything but T7 (F13), or when pytest was started by a program with a
+        Qt application of its own that is not drawn off-screen (F15). Then sets the time limit for the loading of
+        the test files (F11) and listens to what Qt says.
 
     WHY ADDED:
         Raised here, a refusal is one plain line and exit code 4; raised while this file is being loaded,
@@ -230,6 +233,8 @@ def pytest_configure(config: pytest.Config) -> None:
 
     if fence.T7_IS_SWITCHED_ON and not _asks_for_t7_alone(config):
         raise pytest.UsageError(constants.T7_SWITCH_REFUSAL)
+    if QApplication.platformName() != os.environ["QT_QPA_PLATFORM"]:
+        raise pytest.UsageError(constants.ON_SCREEN_REFUSAL.format(platform=QApplication.platformName()))
 
     RUN.error_output = os.dup(sys.__stderr__.fileno())
     RUN.config = config

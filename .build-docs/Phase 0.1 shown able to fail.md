@@ -1711,3 +1711,80 @@ The two lines of own 9 go with their check (point 207); the first two lines here
 | Row | Check | Variants | The change | Where | What the check then said |
 |---|---|---|---|---|---|
 | 8 | `test_practice_switches_do_what_they_say` | client fails | A file counts as refused until it has been read, and every reading lasts a quarter of a second | `tests/support/fake_outlook.py:473, 477` | `refused` in the place of `displayed` in the last line, in 15 of 20 runs; in none of 20 with the slow reading alone |
+
+---
+
+## Codex's one pass, steps .7 and .8 (28-12-2026)
+
+35 changes, each planted alone in a throwaway copy of the finished files, looked at through 69 results: 67 red, each for the reason its
+line gives, and 2 green because they had to be. The older changes of every check that was changed here, and of the practice window
+and the made-up office, were planted once more as well (168 changes, 203 results). All came out as their lines say, but for two lines of
+part E: own 3, "The guard set only after T7 has connected", turns both variants red now (before: `Outlook refuses` alone); and own
+11, "An email whose file is gone called unfinished", has another old text and place (below).
+
+### Part A: the fence
+
+| Row | Check | Variants | The change | Where | What the check then said |
+|---|---|---|---|---|---|
+| own 12 | `test_look_alikes_come_back_when_they_are_taken_out` | — | The fence can be loaded a second time | `tests/support/fence.py:87` | The refusal is missing: the inner test has loaded the fence anew (ten other results that hang on the same inner run are red as well) |
+| own 12 | `test_look_alikes_come_back_when_they_are_taken_out` | — | The second loading refused only at the end of the file, when everything has been reset | `tests/support/fence.py:87, 937` | `'passed' == 'failed'`: the next inner test does not get the look-alikes back, and nothing is noted |
+| own (Codex 3) | `test_run_that_would_not_be_drawn_off_screen_is_refused` | — | A run in a program with a Qt application of its own is not refused | `tests/conftest.py:236` | `a test file was loaded`: the run went on, drawn as that program had it |
+| 9 | `test_unanswered_question_gets_no_and_fails_its_test` | — | The guard of a test raises an error where it should note a box | `tests/conftest.py:760` | The fence's words about the box are missing; its title alone stands in the lines of code of that error |
+| 15 | `test_what_is_left_for_the_end_is_done_before_the_look` | — | The guard of a test raises an error where it should note a box | `tests/conftest.py:760` | The fence's words about the box are missing; its title alone stands in the lines of code of that error |
+| own 2 | `test_the_very_end_of_a_test_is_watched_too` | — | The guard of a test raises an error where it should note a box | `tests/conftest.py:760` | The fence's words about the box are missing; its title alone stands in the lines of code of that error |
+| 10 | `test_unanswered_file_chooser_fails_its_test` | — | The guard of a test raises an error where it should note a box | `tests/conftest.py:760` | The fence's words about the file window are missing |
+| 26 | `test_t7_switch_lifts_only_the_outlook_block` | on, off | The same for the box of the second inner test alone | `tests/conftest.py:760` | The fence's words about the box are missing; its title alone stands in the lines of code of that error |
+| 22 | `test_a_test_that_undoes_its_patches_still_has_a_guard` | — | The guard of the whole run raises an error where it should note a box | `tests/conftest.py:193` | The fence's words about the box are missing; its title alone stands in the lines of code of that error |
+| own 24 | `test_worker_nobody_waited_for_counts_for_its_own_test` | — | No worker can be started | `tests/support/fence.py:769` | The fence's words about the box `Who waited?` are missing; the title alone stands in the lines of code of the set-up |
+
+### Part B: the helpers
+
+| Row | Check | Variants | The change | Where | What the check then said |
+|---|---|---|---|---|---|
+| own (Codex 4) | `test_made_up_office_writes_nowhere_else` | — | Nobody looks where a path leads | `tests/support/dummy_office.py:298` | `DID NOT RAISE`: the file elsewhere is written over |
+| own (Codex 4) | `test_made_up_office_writes_nowhere_else` | — | A path with `..` is taken as it is written | `tests/support/dummy_office.py:298` | `DID NOT RAISE` for `../elsewhere.xlsx` |
+| own (Codex 4) | `test_made_up_office_writes_nowhere_else` | — | The look left out in one method, each alone: `write_list()`, `edit_workbook()`, `rewrite_sheet()`, `write_files()` for its folder and for its names, `write_profile()` | `tests/support/dummy_office.py:330, 350, 379, 417, 420, 487` | `DID NOT RAISE`; for the folder of `write_files()` `FileExistsError`: it was about to make a folder there |
+
+### Part B: the send flow
+
+| Row | Check | Variants | The change | Where | What the check then said |
+|---|---|---|---|---|---|
+| 22 | `test_letter_changed_after_start` | all 3 | Every email is only shown, never sent | `core/outlook_sender.py:363` | Sent 0 times and shown once, in the place of `1, 0` |
+| 23 | `test_setup_replaced_during_a_run` | all 3 | Every email is only shown, never sent | `core/outlook_sender.py:363` | Sent 0 times and shown once, in the place of `1, 0` |
+| own 1 | `test_only_ticked_clients_get_an_email` | in one go, cancelled and resumed | Every email is only shown, never sent | `core/outlook_sender.py:363` | Sent 0 times and shown once, in the place of `1, 0` |
+| own 7 | `test_mailbox_chosen_after_a_run_is_used` | resume, retry | Every email is only shown, never sent | `core/outlook_sender.py:363` | Sent 0 times and shown once, in the place of `1, 0` |
+| own 8 | `test_refresh_offers_a_new_mailbox` | — | Every email is only shown, never sent | `core/outlook_sender.py:363` | `[] == ['asha@example.com', …]`: nobody was sent anything |
+| 22 | `test_letter_changed_after_start` | all 3 | Every email is shown as well as sent | `core/outlook_sender.py:363` | Shown once besides: `1, 1` in the place of `1, 0` |
+| 23 | `test_setup_replaced_during_a_run` | all 3 | Every email is shown as well as sent | `core/outlook_sender.py:363` | Shown once besides: `1, 1` in the place of `1, 0` |
+| own 1 | `test_only_ticked_clients_get_an_email` | in one go, cancelled and resumed | Every email is shown as well as sent | `core/outlook_sender.py:363` | Shown once besides: `1, 1` in the place of `1, 0` |
+| own 7 | `test_mailbox_chosen_after_a_run_is_used` | resume, retry | Every email is shown as well as sent | `core/outlook_sender.py:363` | Shown once besides: `1, 1` in the place of `1, 0` |
+
+### Part E: the author's two tools
+
+| Row | Check | Variants | The change | Where | What the check then said |
+|---|---|---|---|---|---|
+| own (Codex 2) | `test_practice_folder_that_is_only_a_link_is_left_alone` | all 3 | No look at the start whether the folder is only a link | `tests/manual/practice_window.py:346` | `the practice window has started all the same`, and its files lie among those of the other folder |
+| own (Codex 2) | `test_practice_folder_that_is_only_a_link_is_left_alone` | all 3 | No look before the folder is emptied | `tests/manual/practice_window.py:279` | Other words than those about the link. With the whole folder the document behind it is deleted; `data` and `office` Python itself refuses to empty |
+| own (Codex 2) | `test_practice_folder_that_is_only_a_link_is_left_alone` | data, office | Only the practice folder itself is looked at, not the two in it | `tests/manual/practice_window.py:251` | `the practice window has started all the same` |
+| own (Codex 2) | `test_practice_folder_that_is_only_a_link_is_left_alone` | all 3 | Only symbolic links count, no junctions | `tests/manual/practice_window.py:252` | `the practice window has started all the same` |
+| own 3 | `test_t7_says_in_plain_words_why_it_fails` | Outlook refuses, no mailbox | The guard of Send set only when T7 has asked for the connection | `tests/test_office_pc_smoke.py:248, 255` | `DID NOT RAISE`: when T7 is about to connect, an email can still be sent |
+| own 3 | `test_t7_says_in_plain_words_why_it_fails` | Outlook refuses, no mailbox | Only what `Dispatch` hands out guarded | `tests/test_office_pc_smoke.py:181` | `DID NOT RAISE`, by the first way |
+| own 3 | `test_t7_says_in_plain_words_why_it_fails` | Outlook refuses, no mailbox | Only what `EnsureDispatch` hands out guarded | `tests/test_office_pc_smoke.py:181` | `DID NOT RAISE`, by the second way |
+| own 11 | `test_practice_list_tells_what_came_of_each_email` | — | Only the last step of an email counts, as before | `tests/manual/practice_window.py:456` | `…` instead of `refused` for the email with two files, whose second one was taken |
+| own 11 | `test_practice_list_tells_what_came_of_each_email` | — | An email whose file is gone called unfinished | `tests/manual/practice_window.py:456` | `…` instead of `refused` |
+
+## Codex's eight checks (`tests/test_breakit_0_1_client_mail.py`)
+
+Row 5 stays green when a saved row number is only looked at for lying beyond the end of the list: whoever repairs G82 looks at
+both ends.
+
+| Row | Check | Variants | The change | Where | What the check then said |
+|---|---|---|---|---|---|
+| 1 | `test_resume_uses_the_other_windows_progress_on_its_own_list` | — | Resume refuses when the saved run was one of another number of clients than the emails held now | `ui/tab_send.py:670` | `Complete` does not come: Resume has refused, with `Resume Failed` |
+| 2 | `test_last_refusal_is_counted_but_lost_when_its_own_save_fails` | — | The closing of a run writes down once more who has failed | `data/checkpoint.py:201` | `[7] == []`: the record names the client whose email was refused |
+| 3 | `test_retry_takes_the_corrected_file_even_when_its_name_is_unchanged` | — | Retry sends the failed emails as they were put together for the run | `ui/tab_send.py:780` | The file comes from the old folder, `flow_files`, not from `corrected` |
+| 4 | `test_document_replaced_under_the_same_name_during_a_run` | — | An email is held back when one of its files was saved again after the click on Start | `core/outlook_sender.py:477, 489` | `Complete with Errors` instead of `Complete`: Bharat's email was held back |
+| 5 | `test_negative_row_in_a_damaged_session_sends_the_last_clients_email_twice` | — | Only saved row numbers that stand in the list are ticked | `ui/components/recipient_list.py:404` | `Ready: 1 emails to send` instead of 2 |
+| 6 | `test_all_valid_even_when_copies_go_to_unchecked_names` | — | Validate Emails looks at the CC column as well | `ui/tab_excel.py:669` | `Email Validation Issues` comes instead of `Validation Complete` |
+| 7 | `test_hiding_html_after_load_profile_sends_the_previous_clients_letter` | — | The HTML box takes over a letter that is loaded while it is open | `ui/components/rich_text_editor.py:440` | The email holds the letter of the profile, not `Asha Traders owes Rs. 7500.` |
+| 8 | `test_refresh_preview_keeps_the_old_clients_after_a_profile_load` | — | A list that arrives fills Preview anew while it is in front | `ui/main_window.py:348` | Preview shows Indus Mills, the first client of the new list |

@@ -34,6 +34,8 @@ CHANGE LOG:
 |            |         | more seen by the earlier ones; seven  |
 |            |         | go round what 1.1, 1.2 or Change 2    |
 |            |         | will repair                           |
+| 28-12-2026 | Changed | What Codex found (step .7): one more  |
+|            |         | check, for the made-up office         |
 """
 
 # Group 1: Python standard library
@@ -42,6 +44,7 @@ import contextlib
 import json
 import os
 import re
+import shutil
 import threading
 import time
 import zipfile
@@ -1506,6 +1509,26 @@ def test_made_up_office_writes_more_files(office):
     namesake = office.write_files("another", ["201_GSTR3B.pdf"]) / "201_GSTR3B.pdf"
     assert namesake.read_bytes() != (office.flow_folder / "201_GSTR3B.pdf").read_bytes()
     assert list(office.write_files("empty", []).iterdir()) == []
+
+
+def test_made_up_office_writes_nowhere_else(office, tmp_path):
+    """8.5: a whole path, or one with `..`, may name somebody's real document: refused before anything is opened."""
+    elsewhere = tmp_path / "elsewhere.xlsx"
+    shutil.copyfile(office.flow_list, elsewhere)  # a good workbook: nothing is wrong with it but its place
+    before = fingerprint(tmp_path)
+
+    for name in (str(elsewhere), "../elsewhere.xlsx"):
+        for write in (
+            lambda: office.write_list(name, ["Code"], []),
+            lambda: office.edit_workbook(name, lambda book: book.active.delete_rows(2)),
+            lambda: office.rewrite_sheet(name, lambda xml: xml.replace("201", "202")),
+            lambda: office.write_files(name, []),
+            lambda: office.write_files(".", [name]),
+            lambda: office.write_profile(name),
+        ):
+            with pytest.raises(AssertionError, match="This does not lie in the made-up office: "):
+                write()
+    assert fingerprint(tmp_path) == before
 
 
 def test_made_up_office_keeps_what_is_there(tmp_path):

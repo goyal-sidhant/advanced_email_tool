@@ -10,6 +10,7 @@ CONTAINS:
 - say_why_it_does_not_start() — in a box, because no black window is open; printed with --check
 - Practice           — what one start has put up: prepare(), show(), report(), put_away()
 - NextStart, empty() — the two wishes of the switches window that hold for the next start; "Start afresh"
+- refuse_a_link()    — no start in a practice folder that is only a link to another one
 - PracticeSwitches   — the small second window: what shall fail, and what the pretend Outlook has taken
 - clients_by_address(), what_came_of() — whom its ticks name, and the last word of each line of its list
 
@@ -37,6 +38,8 @@ CHANGE LOG:
 | Date       | Change  | Why                                                                                 |
 |------------|---------|-------------------------------------------------------------------------------------|
 | 28-12-2026 | Created | Sub-phase 0.1, part E: the author's sittings need the real window with nothing sent |
+| 28-12-2026 | Changed | What Codex found (step .7): it refuses a practice folder that is only a link; an    |
+|            |         | email is `refused` also when files were added behind the one that is not there      |
 """
 
 # Group 1: Python standard library
@@ -222,6 +225,37 @@ class NextStart:
         self.file.write_text(json.dumps(self._wishes), encoding="utf-8")
 
 
+def refuse_a_link(folder: Path) -> None:
+    """
+    WHAT:
+        Raises RuntimeError when the practice folder, or one of the two in it, is only a link to another one.
+
+    WHY ADDED:
+        Behind such a link may lie real documents: every start would write among them, and "Start afresh next time"
+        deleted them all (tried with made-up ones).
+
+    CALLED BY:
+        → self → Practice.prepare(), before anything is written there; empty(), before anything is deleted
+
+    EDGE CASES HANDLED:
+        - Windows has two kinds of such links to a folder, symbolic links and junctions → both
+        - The folder is not there yet → no link
+        - The PC's temporary folder is a link itself → no matter: the practice folder in it is a genuine one
+
+    PARAMETERS:
+        folder (Path): the practice folder.
+
+    RETURNS:
+        None
+    """
+    for place in (folder, folder / constants.PRACTICE_DATA_FOLDER, folder / constants.PRACTICE_OFFICE_FOLDER):
+        if place.is_symlink() or place.is_junction():
+            raise RuntimeError(
+                "The practice folder is only a link to another one, so nothing was written or deleted there.\n\n"
+                f"The link: {place}\nIt leads to: {place.resolve()}\n\nGive the link another name, then start again."
+            )
+
+
 def empty(folder: Path, last: Path) -> None:
     """
     WHAT:
@@ -233,6 +267,7 @@ def empty(folder: Path, last: Path) -> None:
     EDGE CASES HANDLED:
         - Something is still in use (a workbook open in Excel, a second practice window) → says so. The file with the
           wish is still there then, so the next start goes on with it
+        - The folder is only a link to another one → nothing is deleted there (refuse_a_link)
 
     PARAMETERS:
         folder (Path): the practice folder, and never another one.
@@ -241,6 +276,7 @@ def empty(folder: Path, last: Path) -> None:
     RETURNS:
         None. Raises RuntimeError with words for the person.
     """
+    refuse_a_link(folder)
     try:
         for entry in list(folder.iterdir()):
             if entry.is_dir():
@@ -288,7 +324,7 @@ class Practice:
 
         CALLS:
             → tests/support/fence.py → apply_practice_fence(), first of all: it alone asks whether this may start (F1)
-            → self → NextStart, empty(), PracticeSwitches
+            → self → refuse_a_link(), NextStart, empty(), PracticeSwitches
             → utils/logger.py, utils/theme_manager.py, ui/main_window.py → as in main.py
 
         EDGE CASES HANDLED:
@@ -307,6 +343,7 @@ class Practice:
         """
         folder = Path(tempfile.gettempdir()) / constants.PRACTICE_FOLDER_NAME
         gate = fence.apply_practice_fence(folder / constants.PRACTICE_DATA_FOLDER)
+        refuse_a_link(folder)
         next_start = NextStart(folder)
         if next_start.is_wished(START_AFRESH):
             empty(folder, last=next_start.file)
@@ -405,15 +442,19 @@ def what_came_of(item: FakeMailItem) -> str:
     """
     WHAT: sent, displayed or refused; "…" while the app is still putting the email together.
     CALLED BY: PracticeSwitches.look()
-    EDGE CASES HANDLED: Outlook has refused a file, or the file is not there → the app hands the email over no more, so
-                        that is its end: refused
+    EDGE CASES HANDLED: Outlook has refused a file, or the file is not there → the app adds the others behind it, but
+                        hands the email over no more, so that is its end: refused. (Not so for a picture of the letter,
+                        which it adds before it sets the letter.)
     RETURNS: The word.
     """
     if item.send_count:
         return "sent"
     if item.display_count:
         return "displayed"
-    return "refused" if item.events and item.events[-1].endswith(" refused") else "…"
+    steps = item.events
+    behind_the_letter = steps[steps.index("html_body"):] if "html_body" in steps else []
+    is_over = "file refused" in behind_the_letter or (steps and steps[-1].endswith(" refused"))
+    return "refused" if is_over else "…"
 
 
 class PracticeSwitches(QWidget):

@@ -22,6 +22,7 @@ USED BY:
 
 RULES FOR THIS FILE:
 - Made-up clients only: addresses of example.com, example.org and example.net, which no mail can reach.
+- Nothing is written outside the office's folder: every method asks _inside() for its path first.
 - Written the ordinary way, never openpyxl's write-only way: that leaves out the empty cells at the end of a row, and
   the app then says {MISSING} for them.
 - tests/test_safety_net_support.py holds the tables of Section 9 a second time, typed anew. A change here needs one
@@ -33,6 +34,7 @@ CHANGE LOG:
 | 27-12-2026 | Created | Sub-phase 0.1, part B: every check works on the same made-up clients    |
 | 28-12-2026 | Changed | A file also holds the name of its folder; one description (plan of 0.1, |
 |            |         | 16.8, point 124)                                                        |
+| 28-12-2026 | Changed | What Codex found (step .7): nothing is written outside its folder       |
 """
 
 # Group 1: Python standard library
@@ -285,6 +287,18 @@ class DummyOffice:
     # -------------------------------------------------------------------------
     # What a check adds to it
     # -------------------------------------------------------------------------
+    def _inside(self, path: Path | str) -> Path:
+        """
+        WHAT: A path in the office's folder.
+        WHY ADDED: A whole path, or one with "..", may name a real document, and the methods below would write over it.
+        CALLED BY: every method below, before it opens or makes anything
+        RETURNS: The path. Raises AssertionError when it leads out of the folder.
+        """
+        place = self.folder / path
+        if not place.resolve().is_relative_to(self.folder):
+            raise AssertionError(f"This does not lie in the made-up office: {place}")
+        return place
+
     def write_list(
         self, name: str, headings: Iterable[Any], rows: Iterable[Iterable[Any] | None], sheet: str = "Clients"
     ) -> Path:
@@ -313,13 +327,13 @@ class DummyOffice:
         """
         import openpyxl
 
+        path = self._inside(name)
         book = openpyxl.Workbook()
         book.active.title = sheet
         for row_number, row in enumerate([headings, *rows], start=1):
             for column_number, value in enumerate(row or (), start=1):
                 if value is not None:
                     book.active.cell(row_number, column_number, value)
-        path = self.folder / name
         book.save(path)
         return path
 
@@ -333,10 +347,11 @@ class DummyOffice:
         """
         import openpyxl
 
+        workbook = self._inside(workbook)
         book = openpyxl.load_workbook(workbook)
         change(book)
         book.save(workbook)
-        return Path(workbook)
+        return workbook
 
     def rewrite_sheet(self, workbook: Path, change: Callable[[str], str]) -> Path:
         """
@@ -361,7 +376,7 @@ class DummyOffice:
         RETURNS:
             Path: the copy, with `_rewritten` added to its name.
         """
-        workbook = Path(workbook)
+        workbook = self._inside(workbook)
         copy = workbook.with_stem(workbook.stem + constants.REWRITTEN)
         with zipfile.ZipFile(workbook) as old, zipfile.ZipFile(copy, "w", zipfile.ZIP_DEFLATED) as new:
             for part in old.infolist():
@@ -399,10 +414,10 @@ class DummyOffice:
         RETURNS:
             Path: the folder.
         """
-        folder = self.folder / folder_name
+        folder = self._inside(folder_name)
         folder.mkdir(parents=True, exist_ok=True)
         for name in names:
-            path = folder / name
+            path = self._inside(folder / name)
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(f"Made-up file of the made-up office: {folder_name}/{name}\n", encoding="utf-8")
         return folder
@@ -469,7 +484,7 @@ class DummyOffice:
             },
             "send": {"selected_account": account},
         }
-        path = self.folder / name
+        path = self._inside(name)
         if path.suffix.lower() != ".json":
             path = path.with_name(path.name + ".json")
         path.write_text(json.dumps(profile, indent=2, ensure_ascii=False), encoding="utf-8")

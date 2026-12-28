@@ -36,6 +36,8 @@ CHANGE LOG:
 | 28-12-2026 | Created | Sub-phase 0.1, part B: a later change of the Send tab must show up as a difference |
 |            |         | with a name                                                                        |
 | 28-12-2026 | Changed | What the checkers of these rows found (points 174, 197, 198, 204, 205 and 207)     |
+| 28-12-2026 | Changed | What Codex found (step .7): five checks look closer whether, and how often, each   |
+|            |         | email was really sent                                                              |
 """
 
 # Group 1: Python standard library
@@ -154,15 +156,16 @@ def progress_file(app, began):
 
 
 def as_handed(item):
-    """An email as Outlook was handed it: to whom, subject, letter, the names of its files."""
-    return item.to, item.subject, item.body_text, [file["name"] for file in item.attachments]
+    """An email as Outlook was handed it: to whom, subject, letter, its files; how often it was sent, and only shown."""
+    files = [file["name"] for file in item.attachments]
+    return item.to, item.subject, item.body_text, files, item.send_count, item.display_count
 
 
 def flow_email(row):
-    """What the client of this row must be handed by the flow campaign (plan of 0.1, 9.1)."""
+    """What the client of this row must be handed by the flow campaign, once (plan of 0.1, 9.1); as as_handed()."""
     address, name, code = CLIENTS[row]
     letter = f"Dear {name},\nYour return is attached. Client code: {code}."
-    return address, f"GST return for {name}", letter, ["Office_Notice.pdf", f"{code}_GSTR3B.pdf"]
+    return address, f"GST return for {name}", letter, ["Office_Notice.pdf", f"{code}_GSTR3B.pdf"], 1, 0
 
 
 def mailboxes_used(outlook):
@@ -839,7 +842,7 @@ def new_email(row):
     """What the client of this row must be handed once letter, subject and file for everyone are other ones."""
     address, name, code = CLIENTS[row]
     letter = f"Dear {name},\nYour papers are attached. Client code: {code}."
-    return address, f"GST papers for {name}", letter, ["Audit_Checklist.pdf", f"{code}_GSTR3B.pdf"]
+    return address, f"GST papers for {name}", letter, ["Audit_Checklist.pdf", f"{code}_GSTR3B.pdf"], 1, 0
 
 
 @pytest.mark.parametrize(
@@ -892,7 +895,7 @@ def test_letter_changed_after_start(when, app, office, outlook, dialogs):
         first, waiting = [0, 2, 3, 5, 6, 7], [1, 4]
         app.click_retry()
     app.wait_run_end()
-    handed = [as_handed(item) for item in outlook.items if item.send_count]
+    handed = [as_handed(item) for item in outlook.items if item.handed_at]  # without those Outlook has refused
     assert handed == [flow_email(row) for row in first] + [new_email(row) for row in waiting]
     assert [line for line in app.progress_history()[lines_before:] if not line.startswith(USUAL_LINES)] == []
     assert [text for _, _, text in boxes(dialogs, boxes_before) if WORDS_OF_A_CHANGE.search(text)] == []
@@ -1455,7 +1458,7 @@ def test_mailbox_chosen_after_a_run_is_used(button, app, outlook):
     app.wait_run_end()
 
     waiting = [2, 3, 4, 5, 6, 7] if button == "resume" else [1, 4]
-    assert [item.to for item in outlook.items[handed_before:]] == [ADDRESSES[row] for row in waiting]
+    assert [as_handed(item) for item in outlook.items[handed_before:]] == [flow_email(row) for row in waiting]
     assert mailboxes_used(outlook) == [OFFICE_ADDRESS] * handed_before + [SECOND_ADDRESS] * len(waiting)
 
 
@@ -1468,6 +1471,7 @@ def test_refresh_offers_a_new_mailbox(app, outlook):
     app.choose_mailbox(SECOND_ADDRESS)
     app.click_start()
     app.wait_run_end()
+    assert outlook.sent_to() == ADDRESSES
     assert mailboxes_used(outlook) == [SECOND_ADDRESS] * 8
 
 

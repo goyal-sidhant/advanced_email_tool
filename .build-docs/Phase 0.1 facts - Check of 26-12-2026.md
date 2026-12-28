@@ -1947,7 +1947,9 @@ counts in Sections 1 and 2.4. Nothing about them is decided, and none is repaire
 | G208 | With the client files switched off, Rescan and Generate Report can be clicked again after every reading of the folder | LOW | now and then | Right files (suggested), with G119 | none (plan, 10.14) | Part D, matching |
 | G209 | A save while Outlook is not connected empties the mailbox in the saved session; no harm today, because nobody reads it (G7) | LOW | now and then | Change 8 | `test_save_without_outlook_forgets_the_mailbox` | Part D, the saved state |
 
-**Known faults that were seen by running them for the first time, or by a way nobody had named:** G53 (a window closed before
+**Known faults that were seen by running them for the first time, or by a way nobody had named:** G82 by a row number below 0 in
+a session file that was damaged or changed by hand (then the last client gets the email twice, so "sending is safe" does not
+hold there; found by Codex), G53 (a window closed before
 the restored list has been read), G59 with AND, G65 by Retry Failed and by Send Test Email First, G14 by one look in Preview
 or Test Matching, G63 with a folder from a profile, G97 with a folder closed to this person, and G69 when Windows does not
 tell a file's size. Each has a check, or is part of one; the words stand in the same disputes file.

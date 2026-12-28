@@ -19,7 +19,7 @@
 
 | Sub-phase | .1 Plan | .2 Tests | .3 Code | .4 Disputes | .5 Break-it | .6 Review | .7 Answers | .7b | .8 Settle | .9 Close |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 0.1 The safety net | done 26-12-2026 | done 28-12-2026 | done 28-12-2026 (the gate) | skipped: no disputes | one pass by Codex, in progress | with .5 | — | — | — | — |
+| 0.1 The safety net | done 26-12-2026 | done 28-12-2026 | done 28-12-2026 (the gate) | skipped: no disputes | done 28-12-2026, one pass by Codex | with .5 | done 28-12-2026 | declined | with .7 | — |
 | 1.1 Safe buttons | — | — | — | — | — | — | — | — | — | — |
 | 1.2 The record of a run | — | — | — | — | — | — | — | — | — | — |
 | 1.3 A failed save, a changed email | — | — | — | — | — | — | — | — | — | — |
@@ -28,8 +28,9 @@
 commit and a stop. Part A, the fence, is done: a test run can no longer touch the office's data or the
 real Outlook. **Done in the night of 27 to 28-12-2026, at your word:** parts B to E, that is the pretend
 Outlook, the made-up office, the helper that drives the real window, all checks of the app, and your two
-tools: 852 checks pass. The final proof (.3) is made too. Codex makes one pass now, in the place of .5 and .6
-(your word of 28-12-2026: keep it lean); then comes your sitting. Then 1.1 begins.
+tools: 852 checks pass. The final proof (.3) is made too. Codex has made one pass in the place of .5 and .6
+(your word of 28-12-2026: keep it lean), and its eight findings are settled: 865 checks pass. Next comes your
+sitting. Then 1.1 begins.
 
 ---
 
@@ -262,7 +263,9 @@ tests; Assumption S):
   of Section 2.3 in `Phase 0.1 facts - Check of 26-12-2026.md`. Point 12 matters most: clearing the
   Send tab's leftovers when another list is opened would lose failed clients sooner than today.
   Point 15 is one more question for you, beside question 1: what happens to a letter, files or ticks
-  that somebody corrects while a run is going (G160).
+  that somebody corrects while a run is going (G160). *Added 28-12-2026:* and a document that is saved again
+  under its own name during a run: today it goes out to those who are still waiting, and nothing says
+  so. Should that stay? (Recommended: yes; a corrected document then reaches everybody it still can.)
 
 #### 1.2 The record of a run: nobody falls out
 

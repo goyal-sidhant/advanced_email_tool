@@ -50,6 +50,8 @@ CHANGE LOG:
 |            |         | head names part B                    |
 | 28-12-2026 | Changed | Four values more (points 134, 137    |
 |            |         | and 138)                             |
+| 28-12-2026 | Changed | What Codex found (step .7): what two |
+|            |         | more refusals say                    |
 """
 
 # =============================================================================
@@ -143,6 +145,11 @@ T7_SWITCH_REFUSAL = (
     "Name that file and nothing else, or take the switch away."
 )
 PROGRAM_REFUSAL = "No test starts another program: {command}"
+FENCE_LOADED_AGAIN = "The fence is loaded once in a run: loaded again, it would forget what it keeps away"
+ON_SCREEN_REFUSAL = (
+    "Not started: this program has a Qt application of its own already, drawn by `{platform}`. The tests would show "
+    "their windows there and wipe the clipboard. Start them on their own: py -3.14 -B -m pytest"
+)
 
 BEFORE_THIS_TEST = "Before this test began: "  # stands in front of what no test, or an earlier one, has caused
 BODY_NEVER_RAN = "Not by this test, whose body never ran: "  # in front of what is found around such a test

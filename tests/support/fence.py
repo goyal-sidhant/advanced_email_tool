@@ -58,6 +58,8 @@ CHANGE LOG:
 | 27-12-2026 | Changed | Only a description, that of the noted workers (point 90) |
 | 28-12-2026 | Changed | A worker thread that has not called CoInitialize() gets  |
 |            |         | no Outlook, as from the real one (16.8, point 111)       |
+| 28-12-2026 | Changed | What Codex found (step .7): it is never loaded a second  |
+|            |         | time in a run                                            |
 """
 
 # Group 1: Python standard library
@@ -79,6 +81,11 @@ from typing import Any, ContextManager
 # Group 3: This project's modules
 import config
 from support import constants
+
+# After importlib.reload() the finder of the look-alikes knew none of them any more, refused programs were noted where
+# nobody looks, and a test could switch T7 on (tried). Refused here, before anything is reset, all of it stands on
+if "_look_alikes" in globals():
+    raise ImportError(constants.FENCE_LOADED_AGAIN)
 
 PROJECT_FOLDER = Path(__file__).resolve().parents[2]
 

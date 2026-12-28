@@ -15,9 +15,9 @@
   03-11-2026. Also 82 passed on the author's own PC on 13-11-2026 (Windows 11, Python 3.14.10,
   PyQt5 5.15.11 off-screen), in a throwaway copy with Outlook blocked, and again on 26-12-2026. Not
   yet run on an office PC. They do not notice even grave faults
-  (`Phase 0.1 facts - Check of 26-12-2026.md`, Section 2.1). **Since 28-12-2026: 852 passed, 1 skipped**
-  (T7, which only the author runs): the 82, 109 of the fence, 193 of the helpers and 468 of the app itself
-  (sub-phase 0.1, step .2 done), in three to four minutes. With the fence the suite may run in
+  (`Phase 0.1 facts - Check of 26-12-2026.md`, Section 2.1). **Since 28-12-2026: 865 passed, 1 skipped**
+  (T7, which only the author runs): the 82, 110 of the fence, 194 of the helpers, 471 of the app and of the
+  author's two tools, and 8 of Codex's, in about five minutes (two and a half in four parts side by side). With the fence the suite may run in
   the second working copy itself: `py -3.14 -B -m pytest` from its top.
 - **The Build Plan is approved** (`.build-docs/BUILD_PLAN.md`; the author's "Go ahead" on
   21-11-2026, Decided 43) **and sub-phase 0.1 is at step .2**: its plan,
@@ -136,9 +136,10 @@
    - **Step .3, the gate, is passed (28-12-2026):** three whole runs in a clean copy, the run beside a decoy folder, and the
      golden emails, whose two workings-out and the app agree in all 180 values (`Phase 0.1 fence proof.md`, `Phase 0.1
      golden re-count.md`). No disputes, so .4 is skipped.
-   - **At work:** Codex's one pass (brief and report in `C:\Apps-dev\_claude-scratch`, `coder\codex_one_pass.md` and
-     `codex\`). **Then:** its answers (.7, .8), and the sitting of .9 with the author: T7 and the
-     practice window. Tell them before T7: open Outlook first (points 191, 193 and 194 of the list).
+   - **Steps .5 to .8 (28-12-2026):** Codex's one pass and the answers stand in `Phase 0.1 Codex code review.md`: eight
+     findings settled, eight new checks, no new fault of the app. An independent checker rebuilds the eight cases.
+   - **Then .9, the close:** the runs of the gate once more on the last saved state, and the sitting with the author: T7
+     and the practice window. Tell them before T7: open Outlook first (points 191, 193 and 194 of the list).
    - **How a test writer is started:** always a new
      sub-agent with a clean slate, on Opus 5.6 (state the model). The message that starts it names the step and
      the files to read (CLAUDE.md, the plan, the Brief, the fact sheets the plan cites, the files of
@@ -230,7 +231,10 @@
   points); 852 tests pass, 1 is skipped (T7); no app file changed. Next: .3, the gate.
 - 28-12-2026 | 0.1.3 Code (here: the gate) | done | Three whole runs in a row, each 852 passed and 1 skipped; the run beside a
   decoy refused; the golden emails agree. Step .4 is skipped: no disputes.
-- 28-12-2026 | 0.1.5 and .6, one pass by Codex | in progress | GPT-6.3-Astra at Ultra, as its session log says.
+- 28-12-2026 | 0.1.5 and .6, one pass by Codex | done | GPT-6.3-Astra at Ultra, as its session logs say: 8 findings (2 of
+  them blocking), 8 new checks, all green.
+- 28-12-2026 | 0.1.7 and .8, answers | done but for the independent checker | All eight findings settled; 865 tests pass, 1 is
+  skipped; no new fault of the app; no app file changed.
 
 ## Hard-won lessons
 

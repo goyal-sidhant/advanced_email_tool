@@ -841,7 +841,8 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
   file changed. Next: .3, the gate.
 - 28-12-2026 | 0.1.3 Code (here: the gate) | done | Three whole runs in a row and the run beside a decoy; the golden emails
   agree in all 180 values. Step .4 skipped: no disputes.
-- 28-12-2026 | 0.1.5 and .6, one pass by Codex | in progress | GPT-6.3-Astra at Ultra.
+- 28-12-2026 | 0.1.5 and .6, one pass by Codex | done | GPT-6.3-Astra at Ultra: 8 findings (2 blocking), 8 new checks.
+- 28-12-2026 | 0.1.7 and .8, answers | done but for the independent checker | 865 tests pass, 1 is skipped.
 
 ### Exchanges
 
@@ -1175,3 +1176,18 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
 - **Step .4 is skipped:** no dispute.
 - **Codex** began its one pass (Decided 53) on a clean copy of the same commit. Its own session log names `gpt-6.3-astra` and
   `ultra` (Decided 54).
+
+#### 28-12-2026 | Session 2 | After Message 11: Codex's one pass and the answers (steps .5 to .8)
+- **Codex** needed 15 minutes; its four session logs all name `gpt-6.3-astra` at `ultra`. Its verdict: 0.1 may go to the author's
+  sitting once two blocking points are settled. Report and answers: `Phase 0.1 Codex code review.md`.
+- **The eight findings, in plain words:** after an unusual step inside a test a later one could have reached the real Outlook; the
+  practice window's "Start afresh" could have emptied a wrong folder if somebody had put a link in the place of its own; a run
+  inside a program with a window of its own could have drawn on the screen; the made-up office could have been told to write
+  outside its folder; seven checks looked for too little in a report; T7's lock was looked at only after the connection; some checks
+  did not tell "shown" from "sent"; and the practice window's list could stand on "…". All are repaired by the test writer (the one
+  about sending where it holds: "sent twice" was seen before too).
+- **The eight new checks** all show what version 1.8.0 does today. Neither of the two that spoke of a new fault is one.
+- **One more question for the author,** kept for 1.1: a document that is saved again under its name during a run goes out to those
+  who are still waiting, and nothing says so. Should that stay? (Recommended: yes.)
+- 865 tests pass, 1 is skipped (T7). No app file changed.
+- **Open:** the independent checker of step .7; then .9: the runs of the gate once more, and the author's sitting.

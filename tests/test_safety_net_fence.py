@@ -42,6 +42,9 @@ CHANGE LOG:
 | 28-12-2026 | Changed | What a checker of these repairs   |
 |            |         | found (16.8): one more check, and |
 |            |         | three that see more               |
+| 28-12-2026 | Changed | What Codex found (step .7): one   |
+|            |         | more check; one sees more; seven  |
+|            |         | want the fence's words of a box   |
 """
 
 # Group 1: Python standard library
@@ -281,6 +284,14 @@ def test_outlook_attempt_is_swallowed():
     ask_for_outlook()
 
 
+def test_fence_is_loaded_anew():
+    import importlib
+
+    from support import fence
+
+    importlib.reload(fence)
+
+
 def test_look_alikes_are_taken_out():
     for name in constants.OUTLOOK_MODULES:
         del sys.modules[name]
@@ -489,6 +500,17 @@ Path(__file__).with_suffix(".loaded").write_text("loaded")
 
 def test_inner():
     pass
+'''
+
+# A program that has made a Qt application of its own before it starts pytest, as a tool for programmers may do
+HAS_AN_APPLICATION_ALREADY = '''
+import sys
+
+import pytest
+from PyQt5.QtWidgets import QApplication
+
+application = QApplication(sys.argv[:1])
+sys.exit(pytest.main([]))
 '''
 
 STUCK_IN_ITS_BODY = f'''
@@ -1259,6 +1281,18 @@ def test_run_leaves_nothing_in_its_folder(tmp_path):
     assert copy.run("--rootdir=not/there").outcomes == {}
 
 
+def test_run_that_would_not_be_drawn_off_screen_is_refused(tmp_path):
+    """F15: an application that is there already would show the tests' windows and wipe the person's own clipboard."""
+    copy = SmallCopy.make(tmp_path, {"test_inner.py": LEAVES_A_TRACE_WHEN_LOADED})
+
+    # Never `windows` here: were the fence broken, that would open real windows
+    run = copy.run_program("-c", HAS_AN_APPLICATION_ALREADY, switches={"QT_QPA_PLATFORM": "minimal"})
+
+    assert run.new_files == [], "a test file was loaded"
+    assert run.exit_code == constants.EXIT_REFUSED
+    assert lines_of(run) == [f"ERROR: {constants.ON_SCREEN_REFUSAL.format(platform='minimal')}"]
+
+
 def those_outside(folder, places):
     """The places, by their names, that do not lie in this folder."""
     return {name: str(place) for name, place in places.items() if not Path(place).is_relative_to(folder)}
@@ -1394,6 +1428,11 @@ def failure_of(run, name):
     return run.outcomes[name].message
 
 
+def nobody_answered(title, kind="question"):
+    """The fence's own words about a box. Its title alone proves nothing: a report shows lines of code as well."""
+    return f"Nobody answered this box: {kind} `{title}`"
+
+
 def shown_about(run, name):
     """What the terminal shows a person about an inner test that failed; pytest's report file can hold more."""
     return run.output.partition(f"_ {name} _")[2].partition("\n__")[0]
@@ -1405,7 +1444,11 @@ def test_swallowed_outlook_attempt_fails_its_test(misbehaving):
 
 
 def test_look_alikes_come_back_when_they_are_taken_out(misbehaving):
-    """F4: whoever takes them out of sys.modules gets them again, and never the PC's own pywin32."""
+    """
+    F4: whoever takes them out of sys.modules gets them again, and never the PC's own pywin32; also straight after a
+    test that has tried to load the fence anew, which would have made it forget them.
+    """
+    assert constants.FENCE_LOADED_AGAIN in failure_of(misbehaving, "test_fence_is_loaded_anew")
     assert constants.WAY_ENSURE_DISPATCH in failure_of(misbehaving, "test_look_alikes_are_taken_out")
     said = f"answer without the look-alikes: Failed to connect to Outlook: {constants.OUTLOOK_REFUSAL}"
     assert said in misbehaving.output
@@ -1445,13 +1488,15 @@ def test_swallowed_program_start_fails_its_test(misbehaving):
 
 def test_unanswered_question_gets_no_and_fails_its_test(misbehaving):
     """F7: File > New Session with nobody there: the answer is No, so the list is still loaded."""
-    assert constants.TITLE_NEW_SESSION_QUESTION in failure_of(misbehaving, "test_question_is_not_answered")
+    told = nobody_answered(constants.TITLE_NEW_SESSION_QUESTION)
+    assert told in failure_of(misbehaving, "test_question_is_not_answered")
     assert "rows after New Session: 2" in misbehaving.output
 
 
 def test_unanswered_file_chooser_fails_its_test(misbehaving):
     """F7: Browse... with nobody there: nothing is chosen, so nothing is read."""
-    assert constants.TITLE_SELECT_EXCEL_FILE in failure_of(misbehaving, "test_file_window_is_not_answered")
+    told = nobody_answered(constants.TITLE_SELECT_EXCEL_FILE, "open file")
+    assert told in failure_of(misbehaving, "test_file_window_is_not_answered")
     assert "reading begun after Browse: False" in misbehaving.output
 
 
@@ -1492,7 +1537,7 @@ def test_late_result_meets_the_tests_own_stand_in(misbehaving):
 
 def test_what_is_left_for_the_end_is_done_before_the_look(misbehaving):
     """F9: the newest first, also after a body that failed; an error of it fails the test, but only alone."""
-    assert "Left open?" in failure_of(misbehaving, "test_two_functions_for_the_end")
+    assert nobody_answered("Left open?") in failure_of(misbehaving, "test_two_functions_for_the_end")
     assert "made-up error at the end" in failure_of(misbehaving, "test_function_for_the_end_raises")
 
     both_fail = failure_of(misbehaving, "test_function_for_the_end_raises_and_so_does_the_body")
@@ -1690,7 +1735,7 @@ def test_a_reply_the_box_does_not_offer_is_no_answer(dialogs):
 
 def test_a_test_that_undoes_its_patches_still_has_a_guard(misbehaving):
     """F7, F9: the guard of the whole run takes over, and its notes count for the test that is running."""
-    assert "Undone?" in failure_of(misbehaving, "test_patches_are_undone")
+    assert nobody_answered("Undone?") in failure_of(misbehaving, "test_patches_are_undone")
     assert "answer after the undo: No" in misbehaving.output
 
 
@@ -1894,7 +1939,7 @@ def test_t7_switch_lifts_only_the_outlook_block(switch, tmp_path):
     assert set(run.outcomes) == collected
     assert run.outcomes["test_looks_around"].word == "passed"
     # F9 looks at the records in T7's run too
-    assert "Also with the switch on?" in run.outcomes["test_leaves_a_box_open"].message
+    assert nobody_answered("Also with the switch on?") in run.outcomes["test_leaves_a_box_open"].message
 
 
 def test_t7s_switch_counts_only_from_the_start_of_the_run(monkeypatch):
@@ -2167,9 +2212,9 @@ def test_the_very_end_of_a_test_is_watched_too(misbehaving_fixtures):
     assert before in outcomes["test_skipped_by_a_marker"].message
     assert outcomes["test_set_up_fails"].word == "failed"
     assert outcomes["test_was_done_all_the_same"].message == ""
-    assert "Too late?" in outcomes["test_late_box"].message
+    assert nobody_answered("Too late?") in outcomes["test_late_box"].message
     # Set off only when the patches of the test are undone, after the last look of its own fence
-    assert "Gone with its patch?" in outcomes["test_window_goes_with_a_patch"].message
+    assert nobody_answered("Gone with its patch?") in outcomes["test_window_goes_with_a_patch"].message
     assert "An error nobody caught: KeyError" in outcomes["test_window_goes_with_a_patch"].message
 
 
@@ -2177,7 +2222,7 @@ def test_worker_nobody_waited_for_counts_for_its_own_test(misbehaving_fixtures):
     """F9, P36: it gets a while to come to its end, so what comes of it is not chance and never blames another test."""
     outcomes = misbehaving_fixtures.outcomes
     let_go = outcomes["test_does_not_wait_for_its_worker"].message
-    assert "Who waited?" in let_go
+    assert nobody_answered("Who waited?") in let_go
     # Straight after the body its fixture still held it; to wait for it there would have been in vain
     still_at_work = "it is still at work: Worker"
     assert still_at_work not in let_go
@@ -2185,7 +2230,7 @@ def test_worker_nobody_waited_for_counts_for_its_own_test(misbehaving_fixtures):
     left_by_a_set_up = outcomes["test_set_up_leaves_two_workers_and_fails"].message
     assert "Nobody answered this box: question `Who waited for the older?`" in left_by_a_set_up
     assert "Nobody answered this box: question `Who waited for the newer?`" in left_by_a_set_up
-    assert "Who waited for the next?" in outcomes["test_end_of_a_worker_starts_the_next"].message
+    assert nobody_answered("Who waited for the next?") in outcomes["test_end_of_a_worker_starts_the_next"].message
     # What a worker brings only now is as good as before: a box that was announced, the pretend Outlook it asks for
     for name in (
         "test_announced_box_comes_with_its_worker",

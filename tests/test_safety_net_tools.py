@@ -28,9 +28,12 @@ CHANGE LOG:
 | Date       | Change  | Why                                                      |
 |------------|---------|----------------------------------------------------------|
 | 28-12-2026 | Created | Sub-phase 0.1, part E: the author's two tools            |
+| 28-12-2026 | Changed | What Codex found (step .7): one more check, and two that |
+|            |         | see more                                                 |
 """
 
 # Group 1: Python standard library
+import _winapi
 import contextlib
 import importlib.util
 import json
@@ -691,13 +694,25 @@ def test_t7s_guard_bears_the_way_pywin32_works(knows_outlook, qapp, monkeypatch)
 
 @pytest.mark.parametrize("why", ["Outlook refuses", "no mailbox"])
 def test_t7_says_in_plain_words_why_it_fails(why, qapp, gate, monkeypatch):
-    """10.11: the author reads this in the black window; nothing was opened then."""
+    """10.11: the author reads this in the black window; nothing was opened then. Nor can anything be sent before."""
     import test_office_pc_smoke as t7
+    from core.outlook_sender import OutlookSender
 
     outlook = FakeOutlook([] if why == "no mailbox" else None)
-    if why == "Outlook refuses":
-        outlook.refuse_connection()
     gate.use(outlook)
+    connect = OutlookSender.initialize
+
+    def try_to_send_and_connect(sender):
+        """When T7 is about to connect, no email that is made by either way to Outlook can be sent any more."""
+        client = sys.modules["win32com.client"]
+        for way in (client.gencache.EnsureDispatch, client.Dispatch):
+            with pytest.raises(t7.SendRefused):
+                way(constants.OUTLOOK_PROGRAM).CreateItem(0).Send()
+        if why == "Outlook refuses":
+            outlook.refuse_connection()
+        return connect(sender)
+
+    monkeypatch.setattr(OutlookSender, "initialize", try_to_send_and_connect)
     words = {
         "Outlook refuses": "Outlook could not be reached. .* The app says: .*made-up connection refusal",
         "no mailbox": "Outlook was reached, but no mailbox",
@@ -706,11 +721,8 @@ def test_t7_says_in_plain_words_why_it_fails(why, qapp, gate, monkeypatch):
     with pytest.raises(AssertionError, match=words[why]):
         t7.open_one_made_up_email(monkeypatch)
 
-    assert outlook.items == []
-    # The guard stood already before T7 has tried to connect
-    outlook.allow_connection()
-    with pytest.raises(t7.SendRefused):
-        sys.modules["win32com.client"].Dispatch(constants.OUTLOOK_PROGRAM).CreateItem(0).Send()
+    assert len(outlook.items) == 2  # the two tries; T7 itself has made none
+    assert (outlook.sent_to(), outlook.displayed_to()) == ([], [])
 
 
 # =============================================================================
@@ -869,6 +881,27 @@ def test_practice_folder_in_use_is_emptied_at_a_later_start(tool, start_practice
     assert not tool.NextStart(folder).is_wished(tool.START_AFRESH)
 
 
+@pytest.mark.parametrize("which", ["the whole folder", "data", "office"])
+def test_practice_folder_that_is_only_a_link_is_left_alone(which, tool, qapp, dialogs, monkeypatch, tmp_path):
+    """10.11: behind the link may lie real documents: no start writes among them, and "Start afresh" deletes none."""
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    document = elsewhere / "202_GSTR3B.pdf"
+    document.write_text("made up, but it could be a client's")
+    link = practice_folder() if which == "the whole folder" else practice_folder() / which
+    link.parent.mkdir(exist_ok=True)
+    _winapi.CreateJunction(str(elsewhere), str(link))  # Windows' own `mklink` would be another program (F6)
+    dialogs.answer(constants.TITLE_PRACTICE_WINDOW, "ok")
+    bar_the_way_into_the_loop(tool, monkeypatch)
+
+    assert tool.main([]) == constants.EXIT_FAILED
+
+    assert f"\nThe link: {link}\n" in dialogs.shown[0].text
+    with pytest.raises(RuntimeError, match="only a link"):  # and once more just before anything is deleted
+        tool.empty(practice_folder(), last=practice_folder() / constants.PRACTICE_KEPT_FILE)
+    assert list(elsewhere.rglob("*")) == [document]  # and not even an empty folder more
+
+
 def test_practice_goes_on_where_it_was_left(start_practice, dialogs):
     """10.11: closed and opened again, it offers the last session, as the real app does: some stories need that."""
     practice, app = start_practice()
@@ -896,7 +929,10 @@ def test_practice_switches_name_every_client_of_the_made_up_office(app, office, 
 
 
 def test_practice_list_tells_what_came_of_each_email(start_practice):
-    """10.11: also of a test email, of one that is still in hand, of one whose file is gone, and of a picture."""
+    """
+    10.11: also of a test email, of one that is still in hand, of one whose file is gone, alone or with another file
+    behind it, and of a picture.
+    """
     import test_office_pc_smoke as t7
     from core.email_builder import Email
 
@@ -918,6 +954,8 @@ def test_practice_list_tells_what_came_of_each_email(start_practice):
     sender = practice.window.tab_send.outlook_sender
     letter = Email(to=[ASHA], subject="A picture", embedded_images=[t7.a_blue_square()])
     assert sender.send_email(letter)[0]
+    gone, there = "C:/made-up/gone.pdf", str(practice.office.notice_file)
+    assert not sender.send_email(Email(to=[ASHA], subject="Two files", attachments=[gone, there]))[0]
     practice.outlook.items.append(FakeMailItem(connection=1, thread_id=1))  # only just begun: nothing was set yet
 
     practice.switches.look()
@@ -926,7 +964,11 @@ def test_practice_list_tells_what_came_of_each_email(start_practice):
     assert [(line[0], line[2], line[3]) for line in lines[1:4]] == [
         (address, "Office_Notice.pdf", "refused") for address in (ASHA, BHARAT, CHANDRA)
     ]
-    assert lines[4:] == [[ASHA, "A picture", "a picture in the letter", "sent"], ["", "", "", "…"]]
+    assert lines[4:] == [
+        [ASHA, "A picture", "a picture in the letter", "sent"],
+        [ASHA, "Two files", "gone.pdf, Office_Notice.pdf", "refused"],
+        ["", "", "", "…"],
+    ]
 
 
 def test_practice_list_never_calls_an_unfinished_line_sent(start_practice):
