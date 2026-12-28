@@ -356,12 +356,12 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
        Windows, Python, PyQt5, pywin32 and openpyxl versions (`py -m pip list`). **Changed
        21-11-2026: do not run the tests in the live shared folder.** Until sub-phase 0.1 of the Build
        Plan is closed, a test run writes into the office's real log and reads the real saved lists
-       (bug hunt, weak-test note T1). Run this check only after 0.1 is closed, and in a copy of the
-       project's tracked files as they stand after 0.1, in a folder of its own on that PC's own
+       (bug hunt, weak-test note T1). Run this check only after sub-phase 1.1 is closed (Decided 46), and in a
+       copy of the project's tracked files as they stand then, in a folder of its own on that PC's own
        disk, outside the shared folder and outside OneDrive (not a copy of the server's app folder:
        that copy has no fence, would carry the real `.app_data`, and 0.1's tests are never released
        there). That PC needs the test tool (`requirements-dev.txt`), which the author installs.
-       Expect the count recorded at the close of 0.1, no longer 82. Noting the versions
+       Expect the count recorded at the close of 1.1, no longer 82. Noting the versions
        (`py -m pip list`) can be done at any time.
     2. Start the app the usual way: Send tab shows "✓ Online"; every mailbox is in "Send from".
     3. With dummy data and Preview mode on, open one email in Outlook and check From, To, CC, BCC
@@ -1231,8 +1231,10 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
   6. the list of the marked checks is saved in `Phase 0.1 marked checks.md`; its numbers stand below;
   7. each contract C1 to C14 has its check (plan of 0.1, 10.12; every name in that table exists);
   8. no file of the app differs from version 1.8.0, and nothing lies there that git does not know;
-  9. the sitting, 28-12-2026: T7 at 21:25, with Outlook open; the practice window at 22:05: five emails `sent`, then four `sent`
-     and one refused, as its own log says too;
+  9. the sitting, 28-12-2026: T7 at 21:25, with Outlook open. The four things (mailbox, address, blue square, attached file) were as they
+     should be, and the steps, the last of which is to close the email without sending it, were followed: so Claude reads the
+     author's answer (Message 13). The practice window at 22:05: five emails `sent`, then four `sent` and one refused, as its own
+     log says too;
   10. nothing was released; the version is 1.8.0.
 - **Decisions:** Decided 44 to 54.
 - **P-flags:** P1 and P2 (Message 2), P3 to P47 (plan of 0.1, Section 5).
@@ -1269,3 +1271,48 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
   two looks into Excel before the staff note is handed out; BH9 and BH22; which repair comes second; whether GPT-6.3-Astra becomes the
   standard in the author's Codex settings; the push to GitHub, with the author's own button.
 - **Status:** 865 passed, 1 skipped · version 1.8.0, unchanged.
+
+---
+
+## Session 3 — Sub-phase 1.1 Safe buttons — 28-12-2026
+
+### Step status
+
+- 28-12-2026 | 1.1.1 Plan + plan check | in progress | The twelve questions are answered (Decided 55 to 66); the words for the screen
+  come next, then the plan and Codex's check of it.
+
+### Exchanges
+
+#### 28-12-2026 | Session 3 | Message 1
+- **Discussed:** The questions of 1.1, asked one at a time on question cards: those of the Build Plan, and three that the check of
+  26-12-2026 and the checks of 0.1 had added. The author took the recommended answer to each.
+- **Decided:** (numbers continue; in the Brief they are Q26 to Q37)
+  55. **Another list during a run (Q26):** New Session, Load Profile, another Excel file and another worksheet are held back until the
+      run has ended, with a short message.
+  56. **Corrections during a run (Q27; G160):** one line on tabs 1 to 5 says that this run does not use them, and how to correct it.
+      Nothing is locked.
+  57. **A document saved again during a run (Q28):** it goes out as it is then, as today.
+  58. **One thing at a time on tab 6 (Q29; G40, G103, G206):** during a run only Cancel can be clicked; while a test email is going out
+      Start Sending, Resume Previous and Retry Failed wait.
+  59. **The client folder (Q30; G65, G14, G50):** the four send buttons wait until it has been read to the end, and nothing that was
+      looked up during a reading is remembered.
+  60. **The Universal BCC box (Q31; G4, G61):** it is read at the click, now, with 1.1. Preview's CC and BCC stay in Change 3.
+  61. **Closing during a run (Q32; G10):** the email in hand is finished and noted first, then the app closes.
+  62. **The session cannot be saved when a run starts (Q33):** the run does not start, and the app says why.
+  63. **Clients whose emails failed, and another list is opened (Q34):** the app says how many have no email yet, and asks first.
+  64. **Another worksheet (Q35)** counts as another list; a Refresh of the same sheet keeps everything.
+  65. **After Load Profile (Q36)** the app goes back to tab 1.
+  66. **The question before a Preview-mode run (Q37)** says that emails sent by hand from Outlook's windows are not noted.
+  67. **The pace of 1.1:** "Go on, with three stops". Claude goes on from step to step without a "next" and stops for what only the
+      author can decide: the words on the screen, whether a second Codex review is wanted (.7b), and the sitting at the end. Decided
+      52 had covered 0.1 only. Claude's promise with it: nothing reaches the office or the author's usual project folder without them.
+- **Kept as today, and told to the author:** with Preview mode ticked, Resume Previous and Retry Failed also only open their emails.
+- **P-flag P48** (settles P2, which the plan of 0.1 had handed on): as long as only documents and tests change, the project folder is moved
+  forward after every commit, as before. From the first change of an app file until the author's yes at the close of 1.1 it stays where
+  it is, and its CLAUDE.md says that the current documents stand in the second working copy. So no code that nobody has reviewed lies
+  beside the real data and the real Outlook. The commits themselves lie in the same history, which OneDrive keeps.
+- **The consistency critic of the close of 0.1** (step .9) found ten contradictions, all real, all corrected: the pace of 1.1 (now
+  Decided 67); office-PC check 1 comes after 1.1; where the faults G2, G3 and G43 stand in full; what the closing entry says about the four things
+  of T7; a time in the proof of the fence; 66 new points, not 61; which questions hold two points; ten marked checks of G71, not nine;
+  what a run leaves in the temporary folder; two rows of the open points that were settled already.
+- **Open:** the words for the screen, for the author's yes; then the plan.

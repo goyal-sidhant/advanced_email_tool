@@ -10,8 +10,9 @@
 > Your approval covers the order of the work and the new files listed in Section 4. It does
 > not approve any wording on screen or any of the questions in Section 3: each of those comes to you
 > at the first step of its sub-phase. The questions there are short previews: where one holds two
-> points (question 2 of 0.1, question 5 of 1.1, questions 13 and 14 of 1.2, question 1 of 1.3), each
-> point is asked on its own, with what a Yes and a No lead to (Build Loop rule 3).
+> points (question 2 of 0.1, questions 2, 3 and 5 of 1.1, questions 13 and 14 of 1.2, question 1 of 1.3), each
+> point is asked on its own, with what a Yes and a No lead to (Build Loop rule 3). The questions of 0.1 and
+> 1.1 are answered.
 
 ---
 
@@ -20,7 +21,7 @@
 | Sub-phase | .1 Plan | .2 Tests | .3 Code | .4 Disputes | .5 Break-it | .6 Review | .7 Answers | .7b | .8 Settle | .9 Close |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 0.1 The safety net | done 26-12-2026 | done 28-12-2026 | done 28-12-2026 (the gate) | skipped: no disputes | done 28-12-2026, one pass by Codex | with .5 | done 28-12-2026 | declined | with .7 | done 28-12-2026 |
-| 1.1 Safe buttons | — | — | — | — | — | — | — | — | — | — |
+| 1.1 Safe buttons | in progress | — | — | — | — | — | — | — | — | — |
 | 1.2 The record of a run | — | — | — | — | — | — | — | — | — | — |
 | 1.3 A failed save, a changed email | — | — | — | — | — | — | — | — | — | — |
 
@@ -201,22 +202,32 @@ tests; Assumption S):
   loading, these buttons do not start anything, and say why. New Session, another Excel file or a
   loaded profile clears the Send tab's leftover buttons and progress lines. A Preview-mode run is
   no longer counted, or described, as sent. The session is saved when a run starts and when it ends.
-- **Closes:** G2, G3, G43, G46, G47, G48, G70, G73, G78 — nine defects, seven of them HIGH.
+  **By your answers of 28-12-2026** the buttons also wait until the client folder has been read, so that
+  nobody's own files are missing; the Universal BCC box counts as it stands at the click; only one thing
+  goes out at a time, a test email included; during a run the list is held back, and tabs 1 to 5 say that
+  changes do not reach the run; closing the app finishes the email in hand first; and the app asks before
+  clients whose emails failed are left behind.
+- **Closes:** G2, G3, G43, G46, G47, G48, G70, G73, G78 — nine defects, seven of them HIGH. **By your answers
+  of 28-12-2026 also** G65, G14, G50 and G61 (HIGH), G4, G10, G40, G103, G160 and G206; and with them G146 and
+  the Preview-mode case of G145.
 - **Builds:** Change 1 (a), (c), (f), (g), the first half of (h) (a changed email is sent as it is
   now), (k) and the Preview-mode part of (l); contracts C4 (extended), C16, the first half of C30,
-  C31 (sent as on screen) and C33.
+  C31 (sent as on screen), C33, and C18 (the first half of Change 3).
 - **Why it comes first:** it does not change the form of any saved file, so it can go to the office
   on its own, even while a run is unfinished, and it is the quickest protection. One thing the new
   version cannot mend: a run left unfinished by version 1.8.0 that was started with Preview mode
   ticked still has its displayed emails noted as sent, and nothing in the file says so. The staff
   note for 1.1 says: do not continue such a run with Resume Previous; start it again.
 - **Files touched:** `ui/tab_send.py`, `ui/main_window.py`, `ui/tab_excel.py` (one small addition,
-  so that the Send tab can tell whether a workbook is still loading),
-  `ui/components/progress_log.py`, `core/outlook_sender.py`, `config.py`, `CHANGELOG.md`.
-  **New:** `ui/send_texts.py`.
+  so that the Send tab can tell whether a workbook is still loading, and the list held back during a run),
+  `ui/tab_attachments.py` and `core/attachment_matcher.py` (is the client folder still being read? and nothing
+  remembered from a half-read folder: Q30), `ui/components/progress_log.py`, `core/outlook_sender.py`,
+  `config.py`, `CHANGELOG.md`. **New:** `ui/send_texts.py`.
 - **Depends on:** 0.1. **Size:** medium. **Version when closed:** 1.9.0.
 - **Live sitting at its close:** yes (words and buttons change).
-- **Questions for you at its step .1:**
+- **Questions for you at its step .1. All answered on 28-12-2026, each with the recommended answer**
+  (Decisions Log, Session 3, Decided 55 to 66; in the Brief they are Q26 to Q37; the exact words, number 9,
+  come to you as a list):
   1. While emails are going out, should New Session, Load Profile and choosing another Excel file
      be held back with a short message? (Recommended: yes.)
   2. Should "Send Test Email First" and the Refresh beside "Send from" also be switched off during a
@@ -258,7 +269,8 @@ tests; Assumption S):
   list, Refresh and Apply during a run. The plan says how the wait is shown while the emails are
   put together at the click (G95, Section 8). *Added 26-12-2026:* it also settles points 12 to 17
   of Section 2.3 in `Phase 0.1 facts - Check of 26-12-2026.md`. Point 12 matters most: clearing the
-  Send tab's leftovers when another list is opened would lose failed clients sooner than today.
+  Send tab's leftovers when another list is opened would lose failed clients sooner than today (answered: the
+  app asks first, Q34).
   Point 15 is one more question for you, beside question 1: what happens to a letter, files or ticks
   that somebody corrects while a run is going (G160). *Added 28-12-2026:* and a document that is saved again
   under its own name during a run: today it goes out to those who are still waiting, and nothing says
@@ -514,8 +526,8 @@ and its live sitting is done. 0.1 is never released. You decide at each close wh
 
 | Item | What is done now |
 |---|---|
-| G10 (closing the window during a run), G40 (test email during a run), G65 (emails put together while the client folder is being read), G103 (Refresh during a run) | Outside the 19. Each is one of the questions of 1.1, recommended yes; nothing is built unless you say so. |
-| Change 3, G4 (Universal BCC typed last is ignored) | Not slipped in. Today's way of putting an email together is kept exactly; Change 3 becomes small once 1.1 is in. |
+| G10 (closing the window during a run), G40 (test email during a run), G65 (emails put together while the client folder is being read), G103 (Refresh during a run) | Outside the 19. You answered yes to each on 28-12-2026, and to G14, G50, G160 and G206 beside them: they are built with 1.1. |
+| Change 3, G4 and G61 (the Universal BCC box) | Your yes of 28-12-2026: 1.1 reads the box at the click. What stays for Change 3 is Preview showing CC and BCC. Otherwise today's way of putting an email together is kept exactly. |
 | Change 7, G6 (blank or invalid addresses) | No address rule is changed. 1.2 makes dropping a client easy, and leaves a place for "left out before the run". |
 | Change 8, G7, G104 (the "Send from" account) | The account is stored in the record and shown in the question (if you agree in 1.2). Remembering and enforcing it is Change 8. |
 | Change 9, G24, G36 (the shared data folder) | Every path is reached through `config.py`, so Change 9 moves the record with the rest. Nothing is built now that stops two PCs sending at the same moment: the app on one PC cannot see a run going on another. |
@@ -524,7 +536,7 @@ and its live sitting is done. 0.1 is never released. You decide at each close wh
 | G9 (the same address on two ticked rows) | Both rows still get their email, as today; no duplicate check is added. |
 | G95 (a large picture in the body freezes the window) | Not repaired here. Putting the emails together at each click adds that wait once more per run when the body holds a large picture and the list is long (it still happens when the tab is opened, for the Pre-Send Summary). The plan of 1.1 says how the wait is shown. |
 | The other six weak tests (bug hunt, weak-test note T2) | Carried forward, to be repaired before or with Changes 4, 9 and 11. |
-| Office-PC check 1 (run the tests on an office PC) | Reworded in the Decisions Log: never in the live shared folder; only after 0.1 is closed, in a copy of the project's files as they stand after 0.1, in a folder of its own on that PC. That PC needs the test tool. |
+| Office-PC check 1 (run the tests on an office PC) | Reworded in the Decisions Log: never in the live shared folder; once, after 1.1 is closed and before the first release (Decided 46), in a copy of the project's files as they stand then, in a folder of its own on that PC. That PC needs the test tool. |
 | Office-PC check 13 (two copies in Sent) | Worth doing again after 1.1 is released: with G43 closed, a "2" that remains points at Outlook and Gmail, not the app. |
 
 ---
@@ -576,4 +588,5 @@ app on one PC cannot see a run going on another PC, because all PCs share one da
 | 27-12-2026 | One new file in Section 4, `conftest.py` at the top of the project, and Section 7 says that a release leaves it out; part B of step .2 begun; no stop between the parts for now | Your "go ahead" and "keep running the phases" (Decisions Log, Session 2, Message 9, Decided 51 and 52) |
 | 28-12-2026 | The tracker and the note under it: parts B to E of step .2 written. Questions 2 and 3 of 1.1 made wider (a run during a test email, G206; Resume, Retry and the test email during a reading of the client folder) | Found while the checks were written (plan of 0.1, 16.9 and 16.13) |
 | 28-12-2026 | Step .2 of 0.1 done. For 0.1 one pass by Codex in the place of .5 and .6, and no second review | You: "Hope we aren't over-engineering things" and "okay shorten it" (Decisions Log, Decided 53 and 54) |
+| 28-12-2026 | The twelve questions of 1.1 answered: its block says what it closes on top and which files are touched; Section 8 follows | Decisions Log, Session 3, Decided 55 to 66 |
 | 28-12-2026 | 0.1 closed: the tracker, the note under it, a pointer in 1.1 to what 0.1 has found for it, and 1.1 broken into its nine steps | Your word after the sitting: "both parts worked, nothing odd, go ahead" (Decisions Log, Session 2, Message 13) |

@@ -1649,8 +1649,8 @@ Codex's checks (.5) and the repairs (.7, .8). `Phase 0.1 fence proof.md` names t
   - 1.2: `test_full_run_from_start_to_complete` and the checks that know the progress file (P30); of the older tests
     `test_aborted_batch_stays_resumable`, `test_cancel_leaves_checkpoint_resumable`, `test_full_run_completes_checkpoint` and, if the
     words "3 consecutive" go, `test_circuit_breaker_stops_after_three_consecutive_failures`. The checks of C8 and
-    `test_checkpoint.py` then guard a file that no run uses any more: 1.2 points them at the new record. And 1.2 writes the nine
-    variants of G71 anew for its own record and shows them green; none is dropped before 1.3 has repaired G71.
+    `test_checkpoint.py` then guard a file that no run uses any more: 1.2 points them at the new record. And 1.2 writes the ten
+    marked checks of G71 (Codex's came last) anew for its own record and shows them green; none is dropped before 1.3 has repaired G71.
   The coder changes none of these: they go to the test writer of that sub-phase.
 - **For Change 9:** the fence refuses to start beside the folder that `config` names (F1). Once that folder is
   `C:\Users\Public\Advanced Email Tool`, it is there on every PC on which the app has been used, and no second working copy helps:

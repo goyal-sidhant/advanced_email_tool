@@ -86,11 +86,13 @@ Log, Session 0) are still open.
 > **Sub-phase 0.1 The safety net is closed (28-12-2026)**: a test run can no longer touch the
 > office's data, the real Outlook or another program; 865 tests pass and 1 is skipped (T7, which
 > only I run); I ran T7 and tried the practice window ("both parts worked, nothing odd"). No app
-> file has changed. **Now: sub-phase 1.1 Safe buttons · Step .1 Plan + plan check**: Claude asks
-> me its questions one at a time, then writes the plan. I asked Claude to go on from step to step
-> without a stop for now, and to keep it lean (Decisions Log, Decided 52 to 54). A fresh check of
-> the whole app on 26-12-2026, Codex's check of the plan and the new checks listed 66 more points
-> (G144-G209), all in `.build-docs/Phase 0.1 facts - Check of 26-12-2026.md`; nothing in it is decided.
+> file has changed. **Now: sub-phase 1.1 Safe buttons · Step .1 Plan + plan check · in progress**:
+> I have answered its twelve questions (28-12-2026; Decided 55 to 66; Q26 to Q37 in the Brief). Next:
+> the words for the screen, for my yes; then the plan and Codex's check of it. In 1.1 Claude goes on
+> from step to step and stops for three things: those words, whether I want a second Codex review, and
+> my sitting (Decided 67); I want it lean (Decided 53). A fresh check of the whole app on 26-12-2026,
+> Codex's check of the plan and the new checks listed 66 more points (G144-G209), all in
+> `.build-docs/Phase 0.1 facts - Check of 26-12-2026.md`; of these only G160, G201 and G206 are decided.
 > Updated at the end of every step (Build Loop rule 1).
 
 ---

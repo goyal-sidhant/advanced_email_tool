@@ -31,8 +31,9 @@
   and for the next step). `.build-docs/Phase 0.1 facts - Check of 26-12-2026.md` holds 55 new points,
   G144 to G198 (5 HIGH), 21 points for the plans of 0.1, 1.1 and 1.2 (its Section 2), the known ways
   something can reach the wrong person, and habits that hold until the repairs are in. Its Section 7
-  holds six more, G199 to G204 (none HIGH), from Codex's check of the plan. Nothing in it
-  is decided, and the bug hunt's index does not list these points.
+  holds six more, G199 to G204 (none HIGH), from Codex's check of the plan, and its Section 9 five more,
+  G205 to G209, found while the checks were written. Decided so far: G160 and G206 (with the questions of
+  1.1), and G201, which Change 1 (h) covers. The bug hunt's index does not list these points.
 - **The staff note is written (26-12-2026):** one page,
   `.build-docs/Staff note - sending client emails.docx`: how to send safely with version 1.8.0 until
   the repairs are in. The author hands it out. What the office in-charge answers when staff ask stands
@@ -81,7 +82,7 @@
   Section 3, are asked at each sub-phase's step .1. The office-PC checks (Decisions Log, Session 0, *Open*:
   checks 1-13; check 8 answered, check 7 answered by Q1 except OneDrive); the "to confirm when
   planned" points in the Brief, asked when their change is planned;
-  which of the bug hunt's other 86 defects and of the 61 new points to fix after the first
+  which of the bug hunt's other 86 defects and of the 66 new points to fix after the first
   repair, and in what order (its 29 questions were
   answered on 21-11-2026: see below); two facts the author still has to give for those answers
   (BH9: the length of the shortest client code; BH22: whether any email uses a picture from the
@@ -115,19 +116,20 @@
 
 1. **The Build Plan is approved** (21-11-2026, Decided 43). If the author later asks for a change
    to it, change the plan, its change log and the Decisions Log, and commit.
-2. **Now: sub-phase 1.1 (safe buttons), step .1, plan + plan check.** 0.1 is closed (28-12-2026). The author has asked
-   Claude to go on from step to step without a stop for now (Decided 52: what that does not cover stands there) and
-   wants it lean: no rounds of checkers beyond the nine steps (Decided 53). In this order:
-   - **The questions of 1.1,** one at a time, in plain words, each with a recommended answer: the nine of the Build Plan,
-     Section 3, the two in its note *For its plan* (G160; a document that is saved again during a run), and what becomes
-     of the failed clients when another list is opened (plan of 0.1, Section 15). Each answer goes into the Brief
-     (Section 10) and the Decisions Log (Session 3) as it comes.
+2. **Now: sub-phase 1.1 (safe buttons), step .1, plan + plan check.** 0.1 is closed (28-12-2026). In 1.1 Claude goes on from
+   step to step without a "next" and stops for three things only: the words on the screen, whether a second Codex review
+   is wanted, and the author's sitting (Decided 67). The author wants it lean: no rounds of checkers beyond the nine
+   steps (Decided 53). In this order:
+   - **The questions of 1.1 are answered** (28-12-2026, Decided 55 to 66; Brief, Q26 to Q37), each as recommended.
+   - **The words for the screen** go to the author as a list, for their yes.
    - **Then the plan,** `.build-docs/Phase 1.1 Plan - Safe buttons.md`. Read for it, to the last line: what step .1 names in
-     CLAUDE.md; the full entries of the nine defects in the bug hunt's details; `Phase 0.1 facts - Check of 26-12-2026.md`,
-     Section 2.3, points 12 to 17; Section 15 of the plan of 0.1; the rows that name 1.1 in `Phase 0.1 points left open.md`;
-     and `Phase 0.1 marked checks.md`, the 53 lines under "1.1".
-   - **It settles P2 before any app file changes:** after every commit the project folder is moved forward, and from 1.1
-     on that would bring app code nobody has reviewed beside the real data and the real Outlook.
+     CLAUDE.md; the full entries of its defects (G2, G3, G4, G10, G14, G40 and G43 in the audit, Section 7; those from G44 on in the
+     bug hunt's details; G145, G146, G160 and G206 in the check of 26-12-2026); that check's Section 2.3, points 12 to 17;
+     Section 15 of the plan of 0.1; the rows that name 1.1 in `Phase 0.1 points left open.md`; and `Phase 0.1 marked checks.md`,
+     the 53 lines under "1.1".
+   - **P48 settles P2:** while only documents and tests change, the project folder is moved forward after every commit. From
+     the first change of an app file until the author's yes at the close of 1.1 it stays where it is, and its CLAUDE.md
+     points to the second working copy.
    - **Then .2 to .9** as the Build Plan breaks them down at the end of its block 1.1, with both steps of Codex (.5 and .6).
    - **Where the work is done:** in the second working copy, `C:\Apps-dev\advanced_email_tool` (a git worktree of this
      repository, branch `record-of-a-run`: P1). After every commit there, the project folder inside OneDrive is moved
@@ -140,16 +142,17 @@
    - **Kept in `C:\Apps-dev\_claude-scratch`** (outside git): `for_1_1_to_1_3`, rough versions of 1.1 to 1.3 with planted
      mistakes (for the coder, never for a test writer), and the coder's tools (`tools`, `coder`, `gentle.py`, `make_from_commit.py`).
 3. Then 1.2 and 1.3 in that order, each through the nine steps. At each step .1: read the full
-   entries of that sub-phase's defects in `BUG_HUNT_details_advanced_email_tool.md` (their line
-   numbers are for v1.8.0), and ask that sub-phase's questions from the Build Plan one at a time.
+   entries of that sub-phase's defects (G1 and G5 in the audit, Section 7; the others in
+   `BUG_HUNT_details_advanced_email_tool.md`; their line numbers are for v1.8.0), and ask that sub-phase's
+   questions from the Build Plan one at a time.
    Where a defect had a "Your call" question, the author's answer of 21-11-2026 is under it:
    confirm that answer with the author before that sub-phase's plan depends on it (BH1, BH2, BH13
    and BH14 at 1.2; BH12 at 1.3). Each sub-phase in the Build Plan also has a "For its plan" note
    with points the check of the plan found: read it before writing that plan.
 4. Whenever the author is at an office PC: the office-PC checks listed in Session 0; write each
    result into the Brief and Session 0 of the Decisions Log. Check 1 has changed: the tests are run
-   only after sub-phase 0.1 is closed, in a copy of the project on that PC's own disk, never in the
-   live shared folder. Before the first release, three facts are needed from the server (Build
+   once, after sub-phase 1.1 is closed and before the first release (Decided 46), in a copy of the project on
+   that PC's own disk, never in the live shared folder. Before the first release, three facts are needed from the server (Build
    Plan, Section 7).
 5. A later change (another group of the bug hunt, or Changes 2-12) starts with a Change Request:
    first update the Brief, asking its "to confirm when planned" points, confirming the bug hunt
@@ -226,6 +229,8 @@
 - 28-12-2026 | 0.1.9 Close | done | The author ran T7 and tried the practice window ("both parts worked, nothing odd"); the ten points of
   the exit gate are met; the marked checks are listed in `Phase 0.1 marked checks.md`; no app file changed; version 1.8.0. Next: 1.1, step
   .1, its questions to the author.
+- 28-12-2026 | 1.1.1 Plan + plan check | in progress | The twelve questions are answered, each as recommended (Decided 55 to 66); the
+  words for the screen come next, then the plan and Codex's check of it.
 
 ## Hard-won lessons
 

@@ -9,7 +9,7 @@ refused to start and left that folder as it was.
 
 ## For the close (.9): on the last state of the tests
 
-**Made on:** commit a874af2, nothing unsaved, on the same PC and by the same command, 10:52 to 11:11.
+**Made on:** commit a874af2, nothing unsaved, on the same PC and by the same command, 10:57 to 11:11.
 
 | Run | Exit code | Last line | New, gone or changed files in the copy | `.app_data`, `.pytest_cache` |
 |---|---|---|---|---|
@@ -20,7 +20,8 @@ refused to start and left that folder as it was.
 
 - 865 are the 82 tests of version 1.8.0, 110 of the fence, 194 of the helpers, 471 of the app and of the author's two tools, and 8
   that Codex wrote. The one skipped is T7.
-- No folder of a test run was left in the PC's temporary folder, and no file of the app differs from version 1.8.0.
+- No folder of the fence (`aet_test_run_...`) was left in the PC's temporary folder (what pytest itself keeps there is point 217 of the
+  points left open), and no file of the app differs from version 1.8.0.
 
 ## At step .3
 
@@ -36,6 +37,6 @@ documented command `py -3.14 -B -m pytest`, everything in one program, while oth
 
 - The one skipped is T7: it opens a made-up email in the real Outlook, and only the author runs it.
 - 852 are the 82 tests of version 1.8.0, 109 of the fence, 193 of the helpers and 468 of the app itself.
-- No folder of a test run was left in the PC's temporary folder.
+- No folder of the fence (`aet_test_run_...`) was left in the PC's temporary folder; what pytest itself keeps there is point 217.
 - **No file of the app differs from version 1.8.0** (`git diff f5b9511 -- core data ui utils resources config.py main.py
   requirements.txt` is empty), and nothing lies there that git does not know.

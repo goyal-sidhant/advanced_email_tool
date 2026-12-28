@@ -290,8 +290,29 @@ The full list (R1-R46, including window sizes and message limits) is in audit Se
       sent or dropped by you; Resume Previous is on offer only while a client is still waiting, and
       says so if it is ever clicked with nobody waiting; the end message and the Retry button count
       the same clients (G44, G73, G76, G116, G129).
+  - **Your answers of 28-12-2026 for sub-phase 1.1 (Q26 to Q37) widen these points:**
+    - **(f)** During a run New Session, Load Profile, another Excel file and another worksheet are held
+      back, with a short message (Q26). On the Send tab only one thing goes out at a time: during a run
+      only Cancel can be clicked, and while a test email is going out Start Sending, Resume Previous and
+      Retry Failed wait (Q29; G40, G103, G206). The letter, the files and the ticks can still be changed
+      during a run; tabs 1 to 5 then say in one line that this run does not use the change, and how to
+      correct it (Q27; G160). A document that is saved again under its own name during a run goes out as
+      it is then, as today (Q28). Closing the app during a run first finishes and notes the email in hand
+      (Q32; G10).
+    - **(g)** The four send buttons also wait while the client folder is still being read, and what was
+      looked up during a reading is never remembered (Q30; G65, G14, G50). The Universal BCC box is read
+      at the click as well: the first half of Change 3 is built here (Q31; G4, G61). Another worksheet
+      counts as another list, a Refresh of the same sheet does not (Q35). When clients whose emails
+      failed are left and another list is opened, the app asks first (Q34). After Load Profile the app
+      goes back to tab 1 (Q36).
+    - **(k)** When the session cannot be saved at the start of a run, the run does not start, and the app
+      says why (Q33).
+    - **(c), (l)** The question before a Preview-mode run says that nothing is sent, and that emails you
+      send yourself from Outlook's windows are not noted by the app (Q37). As today, Resume Previous and
+      Retry Failed then only open their emails too.
   - **Still to settle, each asked at the first step of its sub-phase, before that plan depends on
-    it:** the questions listed under sub-phases 1.1, 1.2 and 1.3 in `BUILD_PLAN.md` (Section 3).
+    it:** the questions listed under sub-phases 1.2 and 1.3 in `BUILD_PLAN.md` (Section 3), and the exact
+    words of 1.1, which come to you as a list.
     Among them: what happens to an unfinished run saved by version 1.8.0 or 1.9.0; how you dismiss
     failed clients; what counts as "the same Excel file" and as "a changed email"; and the exact
     words of each question and message. Each answer is written back here.
@@ -318,6 +339,8 @@ The full list (R1-R46, including window sizes and message limits) is in audit Se
     (unless that row's own BCC already has it), and the Preview tab shows each email's To, CC and BCC
     exactly as they will be sent.
   - **Why:** G4 reproduced on dummy data — emails were built with no BCC copy.
+  - **Since 28-12-2026 (Q31):** the first half, the box as it stands at the click (C18), is built with
+    sub-phase 1.1 of the first repair. What stays here is Preview showing To, CC and BCC (C19).
 
 - **Change 4 — Loading a profile replaces everything it covers** (your answer to Q7, 03-11-2026:
   "Replace everything")
@@ -499,7 +522,7 @@ contract only after you approve it here first.*
   `core/email_builder.py:257-289`; no end-to-end test yet) — *Q3: "contains" stays; identifiers
   are chosen so that none hits another client's file. Not kept today after a Rescan (G14): files
   looked up for a client while the scan is still running are remembered after it ends, so that client
-  can miss some or all of their own files.*
+  can miss some or all of their own files. To change with sub-phase 1.1 (Q30).*
 - **C8** — The session, the send checkpoint, saved recipient lists and preferences are written so a
   crash never leaves them half-written. (`utils/file_utils.py:16-29`; test `test_persistence.py`)
 - **C9** — A saved recipient list selects the same clients by email after rows move in Excel, and
@@ -541,15 +564,18 @@ until then the safety-net tests pin today's behaviour, and the Change Request re
   *(Change 1 (b), (d), (e); BH1, BH2, BH13, BH14.)*
 - **C30** — Only one run goes at a time: no second run can start while one is going, and opening the
   Send tab again during a run changes nothing. With C3, each planned client gets at most one email
-  per run, however often it is stopped, resumed or retried. *(Change 1 (f).)* *One limit: the single
-  email in hand at the moment the app dies or is closed cannot be known to have gone or not; what
-  Resume does about that one client is asked in the plan of sub-phase 1.2.* *A second limit, until
+  per run, however often it is stopped, resumed or retried. On the Send tab a test email counts as well:
+  only one thing goes out at a time (Q29). *(Change 1 (f).)* *One limit: the single
+  email in hand at the moment the app dies cannot be known to have gone or not; what
+  Resume does about that one client is asked in the plan of sub-phase 1.2. (Closing the app during a run
+  finishes and notes that email first: Q32.)* *A second limit, until
   Change 9: the promise holds inside one open window of the app; it cannot see a run that is going
   on another PC, because all PCs share one data folder (G24).*
 - **C31** — Start Sending, Resume Previous and Retry Failed send what is on screen at the click — the
   list, ticks, subject, body and attachments as they stand then — never emails put together earlier
   or for another campaign. Send Test Email First puts its one email together the same way. While a
-  workbook is still loading, none of these buttons starts anything. When the subject, body or
+  workbook is still loading, or the client folder is still being read (Q30), none of these buttons
+  starts anything. When the subject, body or
   attachments were changed after a run stopped, the question before Resume Previous, Retry Failed
   or "continue it" under Start Sending says that the email differs from the one the first clients
   received. *(Change 1 (g), (h); Q24, Q25.)*
@@ -558,11 +584,12 @@ until then the safety-net tests pin today's behaviour, and the Change Request re
   another run's record. After such a stop, Resume Previous and Retry Failed go by what the app
   itself knows, saved again first, never by the older saved file. *(Change 1 (j); BH12.)*
 - **C33** — The saved session matches a run in progress: it is saved when a run starts and when it
-  ends. *(Change 1 (k).)*
+  ends, and a run whose session cannot be saved at the start does not start (Q33). *(Change 1 (k).)* *One
+  limit, until Change 9: all PCs share one saved session, so another PC's automatic save can replace it.*
 - **C17** — Excel Refresh never changes which clients are ticked: the same clients stay ticked, matched
   by email address, and any ticked client no longer in the file is listed. *(Change 2.)*
 - **C18** — Every email carries the Universal BCC exactly as it stands in the box when the emails are
-  built (unless that row's own BCC already has it). *(Change 3.)*
+  built (unless that row's own BCC already has it). *(Change 3; built with sub-phase 1.1: Q31.)*
 - **C19** — Preview shows each email's To, CC and BCC exactly as they will be sent. *(Change 3.)*
 - **C20** — After a profile is loaded, the static attachments and the attachments folder are exactly
   the profile's (an empty list or no folder clears them); nothing is kept from the previous campaign,
@@ -629,8 +656,10 @@ for you to decide.*
   the consistency check and reproduced (dummy data, fake Outlook: 3 of 5 clients got two emails). It
   breaks contract C3. **Decided 21-11-2026: it goes in with Change 1** (point (f): no second run may
   start while one is going; contract C30), not yet built.
-- G4 — Universal BCC typed last is ignored — **decided: Change 3 (Q6)**, not yet built.
-- G14, G41 — stale "no files" after a Rescan; missing client files hidden by static files.
+- G4 — Universal BCC typed last is ignored — **decided: Change 3 (Q6)**; this half comes with sub-phase
+  1.1 (Q31), not yet built.
+- G14 — stale "no files" after a Rescan — **decided: sub-phase 1.1 (Q30)**, not yet built. G41 —
+  missing client files hidden by static files.
 - G19 — Refresh re-selects everyone — **decided: Change 2 (Q5)**, not yet built.
 - G22 — a profile keeps the previous campaign's static files — **decided: Change 4 (Q7)**, not yet
   built.
@@ -672,6 +701,10 @@ for you to decide.*
   (2 MEDIUM, 4 LOW): among them a Refresh beside "Send from" that fails and leaves the wrong mailbox
   in use (G200), and a faulty profile file that is taken over by half (G202). None is decided, but
   G201 is covered by Change 1 (h). Same file, Section 7.
+- G205-G209 — five more, found on 28-12-2026 while the checks of 0.1 were written (1 MEDIUM, 4 LOW). Same
+  file, Section 9.
+- **Decided on 28-12-2026 with the questions of sub-phase 1.1, not yet built:** G10 (Q32), G14, G50 and
+  G65 (Q30), G40, G103 and G206 (Q29), G61 (Q31), G160 (Q27); and G146 closes with Change 1 (c).
 
 *Seen in use (Q16, 03-11-2026) — not one of the audit's gaps, and probably not the app:*
 - **Emails sent with client files show twice in Sent.** A "2" appears beside each one, and opening
@@ -773,7 +806,8 @@ rule 3). Each answer is written back into this Brief — as a rule, a contract o
 into the Decisions Log. **Asked first:** Q1-Q4 — answered on 03-11-2026; Q5-Q20 were answered the
 same day (Q18 and Q19 came from the answer to Q13; Q20 was found while checking Q19). The bug hunt's
 29 questions, BH1-BH29, were answered on 21-11-2026 (after the table), and so were Q21-Q25, asked that
-day when you chose the first repair. **No question asked so far is open**; two
+day when you chose the first repair. Q26-Q37 are the questions of sub-phase 1.1, answered on 28-12-2026.
+**No question asked so far is open**; two
 facts are still to come from you, for BH9 and BH22. The questions of the first repair that are
 still to be asked are listed in `BUILD_PLAN.md`, Section 3, under each sub-phase; each is asked at
 that sub-phase's first step. The points marked "to confirm when planned" in Section 5 are asked when that change is
@@ -807,6 +841,18 @@ answer until a change touches them, or until you want them fixed.
 | Q23 | For Resume Previous and Retry Failed, what recognises "the same client": the email address alone, or the address together with the client code (Identifier 1)? | Two rows can share one address; by the address alone the app could not say which of them was already sent | **Answered 21-11-2026 (recommended answer):** address plus client code; the address alone when no identifier column is chosen → Change 1 (b), C15 |
 | Q24 | The subject, body or attachments were changed after a run stopped. What should the clients still waiting receive? | Correcting a mistake is a common reason to stop a run | **Answered 21-11-2026 (recommended answer):** the email as it is now, and the question before sending says that it differs from the one the first clients received → Change 1 (h), C31 |
 | Q25 | Should the first repair also close G48 (after Load Profile with the Send tab open, Start Sending sends the previous campaign again)? | Putting the emails together afresh at the click, which this repair needs anyway, closes it | **Answered 21-11-2026 (recommended answer):** yes → Change 1 (g), C31 |
+| Q26 | While emails are going out, should New Session, Load Profile and opening another Excel file or worksheet be held back? | The list on the screen could change under a run that goes on with the old one | **Answered 28-12-2026 (recommended answer):** yes, with a short message → Change 1 (f) |
+| Q27 | While emails are going out somebody corrects the letter, the files or the ticks. What should the app do? | The remaining clients still get the old version, and nothing says so (G160) | **Answered 28-12-2026 (recommended answer):** say so in one line on tabs 1 to 5; nothing is locked → Change 1 (f) |
+| Q28 | A document is saved again under its own name during a run: the clients still waiting get the new version. Should that stay? | Nothing says so today | **Answered 28-12-2026 (recommended answer):** yes, it stays as it is |
+| Q29 | Should only one thing go out at a time on tab 6? | A test email can go out in the middle of a run, a run can start during a test email, and Refresh can move the rest of a run to another mailbox (G40, G206, G103) | **Answered 28-12-2026 (recommended answer):** yes; during a run only Cancel can be clicked → Change 1 (f), C30 |
+| Q30 | Should the app wait until the client folder has been read to the end before it sends? | Clients can go without their own files, and nothing warns of it (G65; after a Rescan G14; after a profile G50) | **Answered 28-12-2026 (recommended answer):** yes, and G14 and G50 are closed with it → Change 1 (g), C31, C7 |
+| Q31 | May the Universal BCC box be repaired now, with the safe buttons? | An address that was removed or changed still gets every email (G4, G61); the repair was decided for Change 3 | **Answered 28-12-2026 (recommended answer):** yes, now; Preview's CC and BCC stay in Change 3 → C18 |
+| Q32 | Closing the app during a run: should it first finish and note the email in hand? | Otherwise that client may get the email a second time later (G10) | **Answered 28-12-2026 (recommended answer):** yes, then it closes → Change 1 (f), C30 |
+| Q33 | The session cannot be saved when a run starts. What then? | After a crash an older campaign would come back (G70) | **Answered 28-12-2026 (recommended answer):** the run does not start, and the app says why → Change 1 (k), C33 |
+| Q34 | Emails of a run failed, and another list, a profile or a new session is opened. Should the app ask first? | The Retry button has to go then, and until 1.2 the failed clients are noted nowhere else | **Answered 28-12-2026 (recommended answer):** yes, it says how many clients have no email yet and asks → Change 1 (g) |
+| Q35 | Does another worksheet of the same Excel file count as another list? | Retry Failed could reach other clients (G47) | **Answered 28-12-2026 (recommended answer):** yes; a Refresh of the same sheet keeps everything → Change 1 (g) |
+| Q36 | After Load Profile, back to tab 1? | Otherwise you stand on tab 6 with a campaign you have not looked at (G48) | **Answered 28-12-2026 (recommended answer):** yes, as after New Session → Change 1 (g) |
+| Q37 | Should the question before a Preview-mode run say that emails you send yourself from Outlook's windows are not noted? | The app cannot notice them | **Answered 28-12-2026 (recommended answer):** yes → Change 1 (c), (l) |
 
 **The bug hunt's questions BH1-BH29 — answered 21-11-2026: "Agree all".** The bug hunt of 13-11-2026 asked 29 questions (`BUG_HUNT_advanced_email_tool.md`, Section 5, where they are numbered 1-29; here BH1-BH29, so they are not mixed up with Q1-Q25). You took the recommended answer to each, with the four points Claude added (Decisions Log, Session 0, Message 25; Decided 36): BH7 refuses old lists instead of asking, BH8 finds the ticks by address plus Identifier 1, and BH9 and BH22 each wait for one fact from you. They decide *how* each defect is repaired, not *whether* or *when*: nothing is built until you ask for the change, and each answer is written into its change's rule and contract when that change is planned.
 
