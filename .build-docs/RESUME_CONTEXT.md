@@ -138,8 +138,12 @@
      golden re-count.md`). No disputes, so .4 is skipped.
    - **Steps .5 to .8 (28-12-2026):** Codex's one pass and the answers stand in `Phase 0.1 Codex code review.md`: eight
      findings settled, eight new checks, no new fault of the app; an independent checker has rebuilt the eight cases.
-   - **Then .9, the close:** the runs of the gate once more on the last saved state, and the sitting with the author: T7
-     and the practice window. Tell them before T7: open Outlook first (points 191, 193 and 194 of the list).
+   - **Now .9, the close.** The runs of the gate on the last saved state are done (28-12-2026, commit a874af2: three times
+     865 passed, 1 skipped; `Phase 0.1 fence proof.md`). The sitting with the author has begun that evening: T7 was started at
+     21:25, and the author's word about its four things is still awaited. The practice window started too, but Claude's
+     instruction was wrong (Decisions Log, Message 12). The right steps, tried: Practice Window.bat; No to "Restore Previous
+     Session?", if it asks; Profile, Load Profile..., `audit.json`, Yes, OK; tab 6, Start Sending, Yes; then tick Indus Mills in the
+     small window and send again. After the author's answer: the close itself (plan, Section 14).
    - **How a test writer is started:** always a new
      sub-agent with a clean slate, on Opus 5.6 (state the model). The message that starts it names the step and
      the files to read (CLAUDE.md, the plan, the Brief, the fact sheets the plan cites, the files of
@@ -319,3 +323,7 @@ From the git history (each was a real failure in use) and from the adoption audi
     one question and a copy of their own, let the writer settle the joined list and take a repair back where
     it opens more than it closes, and let somebody new look at the repairs alone. Stop when a round finds
     nothing that lets a test reach something real or be green for nothing; write the rest down for the next part.
+24. **Go through every step you ask the author to do, before you ask it,** and name the buttons as they stand on the screen.
+    "Load one of the lists it offers" cost the author a useless try: there was no such list. A window can be tried without
+    showing anything on the author's screen: on a second Windows desktop, with the real windows and file windows
+    (`C:\Apps-dev\_claude-scratch\coder\hidden_desktop.py`, with `sitting_drive.py` as an example).

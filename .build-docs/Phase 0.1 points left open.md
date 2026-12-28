@@ -3,7 +3,8 @@
 > **What this file is.** On 28-12-2026 seven fresh checkers went through all checks of the safety net. They found none that is
 > green for nothing, and 93 places where a check could look at a little more. The five that matter, and three small ones, are
 > settled. The author wants 0.1 kept lean ("Hope we aren't over-engineering things"; Decisions Log, Decided 53), so the rest
-> stands here: 68 points. Nothing here is a fault of the app, unless its row says so.
+> stands here: 68 points. Nothing here is a fault of the app, unless its row says so. Point 238 came later, from the author's
+> sitting.
 >
 > **How it is used.** The coder of a sub-phase or a Change reads the rows that name it in the column "When", and the test
 > writer takes over what still fits. "Right files" is the group of repairs about the files of the clients. "T7" is told to the
@@ -11,6 +12,7 @@
 
 | Point | What was found | Weight | When | The cure the checker proposes |
 |---|---|---|---|---|
+| 238 | The practice window does not say how to begin: the author could not load a list, because it has to be fetched with Profile, Load Profile..., `audit.json` (the sitting of 28-12-2026; Decisions Log, Message 12) | should | 1.1, before its sitting | A button in the small window, for instance `Load a made-up list, letter and files`, that lets the app load `audit.json` in its own way, with one line beside it that says what comes next: tab 6, Start Sending. |
 | 139 | finish() says that nobody has waited, although the window has handled the end of the run and only its thread is still ending | minor | when a check is red by chance | In _nobody_waited_for(), first give a run that is_sending() no longer counts, and a test email whose button is on again, the same moment by _wait_for_a_worker(). Tried: both are green beside the delay, and the 140 checks stay green. |
 | 145 | Three pins of G71 turn red already in 1.2 although the harm is untouched; afterwards nothing shows whether 1.3 has repaired it | should | 1.2, 1.3 | Give the three the note `1.2 may turn it red first`. Let line 1088 ask `failed_saves(app) != []` (tried: green on 1.8.0 and in both forms of rough 1.2, red in 1.3 because the run stops). One sentence in Section 15: 1.2 rewrites all nine variants of G71 for its own record and shows them green; none is dropped before 1.3. |
 | 146 (also 165) | test_c8[progress] is marked G71, 1.3, but cannot turn red there: from 1.2 on no run uses the class it asks | should | 1.2 | Marker: `closes_in="1.3", note="1.2 points it at the new record first"`. In Section 15: 1.2 lets `saves_of("progress")` use the class that saves the new record, and corrects the rows C3 and C8 of 10.12. |

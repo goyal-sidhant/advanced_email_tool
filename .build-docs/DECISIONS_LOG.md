@@ -1193,3 +1193,18 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
 - **The independent checker of step .7** rebuilt the eight cases on the old and the new state: none happens any more. For the
   one about reports it found a rest, which the test writer closed with one line (`Phase 0.1 Codex code review.md`, at its end).
 - **Open:** .9: the runs of the gate once more, and the author's sitting.
+
+#### 28-12-2026 | Session 2 | Message 12
+- **Discussed:** The author, in the evening, at the sitting: "I am not able to do the Part 2 test..." (the practice window).
+  The window had started and connected (its own log, 21:29 to 21:35), but no list was ever loaded. The mistake was Claude's:
+  the instruction said "Load one of the lists it offers", and the window offers none. The made-up lists lie in the practice
+  folder; tab 4 even has a box "Select Saved List", which is empty there.
+- **Done:** Claude went through the right way click by click, on a second, invisible Windows desktop, from the state the
+  author's window had left and with the real file window: Profile, Load Profile..., `audit.json`, Yes, OK; tab 6, Start Sending,
+  Yes: five emails `sent`; then a tick at Indus Mills in the small window and Start Sending again: 4 sent, 1 failed, `refused`
+  in the list. These steps went to the author.
+- **The runs of the gate for .9** were made on commit a874af2: three times 865 passed and 1 skipped (T7), nothing new, gone or
+  changed; the run beside a made-up data folder refused with exit code 4 (`Phase 0.1 fence proof.md`).
+- **Kept for 1.1:** a button in the small window that loads the made-up list, letter and files with one click, because the
+  sittings of 1.1 to 1.3 use this window too (point 238 of `Phase 0.1 points left open.md`).
+- **Open:** the author's word about T7 (the four things in the email) and about the practice window; then the close of 0.1.
