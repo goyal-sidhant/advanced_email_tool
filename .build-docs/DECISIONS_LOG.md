@@ -837,6 +837,8 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
   of the window; 326 tests pass, no app file changed.
 - 28-12-2026 | 0.1.2 Tests first, parts B to E, the checks | written | 794 tests pass, 1 is skipped (T7); fresh checkers
   and the last settling still to come; no app file changed.
+- 28-12-2026 | 0.1.2 Tests first | done | 852 tests pass, 1 is skipped (T7); 68 small points left open on purpose; no app
+  file changed. Next: .3, the gate.
 
 ### Exchanges
 
@@ -1134,3 +1136,28 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
   - **AL.** The app makes an email by one single way (`CreateItem`), as today; whoever changes that changes T7's guard with it.
 - **Open:** seven fresh checkers go through the new checks row by row; their points and what is left of the 46 are settled; then
   every planted fault is planted once more in the finished files.
+
+#### 28-12-2026 | Session 2 | Message 10
+- **Discussed:** The author, back in the morning: "what's the status? I saw that we haven't got any forward from last
+  night... Hope we aren't over-engineering things". Claude: the app has not changed, because 0.1 only builds the safety net;
+  the net was finished at about 4:15; and yes, towards the end it was too much: the checks are twice as long as the app, and
+  Claude had just set six helpers on 93 points of which five matter. Claude stopped that round before it had changed a file.
+- **Done in the night, after the checks were written:** seven fresh checkers went through them and four through the helpers
+  and the fence (plan of 0.1, 16.8 and 16.16). No check is green for nothing. Two test writers settled the 46 points about the
+  helpers; the most important: the pretend Outlook now refuses a worker that has forgotten a step the real one insists on, and a
+  run whose test computes without end is ended by its time limit. The two had worked in the same files at the same time; the
+  coder joined them line by line, and no word was made up.
+- **Settled in the morning, by one test writer:** the five points that matter and three small ones (16.16). 852 tests pass, 1 is
+  skipped (T7). The other 68 are listed in `Phase 0.1 points left open.md`, sorted by the repair that needs them. What the
+  plans of 1.1 to 1.3 must bring themselves stands in the plan of 0.1, Section 15.
+- **Open:** the answer to: one pass by Codex in the place of two?
+
+#### 28-12-2026 | Session 2 | Message 11
+- **Discussed:** "okay shorten it. but use GPT 6.3 Astra at Ultra mode or the highest mode available".
+- **Decided:** (numbers continue)
+  53. **Lean (author, 28-12-2026).** For 0.1, whose app files do not change, Codex makes one pass in the place of steps .5 and .6:
+      a review and at most ten new checks; no second review (.7b). For the real repairs both steps stay as they are. Claude's own
+      reading, told to the author: no more rounds of checkers beyond the nine steps.
+  54. **Codex on GPT-6.3-Astra at Ultra (author, 28-12-2026)** for this pass. The author's Codex settings name GPT-6.2-Astra at
+      Ultra; Claude asks for 6.3 in this one job and leaves the settings alone. So the rule "never pass `--model`" (CLAUDE.md,
+      *Roles*) has this one exception, at the author's word. Whether 6.3 becomes the standard is the author's to say.

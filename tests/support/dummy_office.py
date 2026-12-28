@@ -31,6 +31,8 @@ CHANGE LOG:
 | Date       | Change  | Why                                                                     |
 |------------|---------|-------------------------------------------------------------------------|
 | 27-12-2026 | Created | Sub-phase 0.1, part B: every check works on the same made-up clients    |
+| 28-12-2026 | Changed | A file also holds the name of its folder; one description (plan of 0.1, |
+|            |         | 16.8, point 124)                                                        |
 """
 
 # Group 1: Python standard library
@@ -43,8 +45,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-# Group 2: Third-party libraries. openpyxl takes half a second to load, and tests/conftest.py loads this file in every
-# small copy of the project: so it is loaded only where a workbook is written.
+# Group 2: Third-party libraries. openpyxl is loaded only where a workbook is written. In a test run that spares
+# nothing: the app's own core/excel_handler.py loads it as soon as tests/conftest.py loads the app.
 if TYPE_CHECKING:
     import openpyxl
 
@@ -386,8 +388,9 @@ class DummyOffice:
             - The folder is there already → the files are added to it
 
         ASSUMPTIONS:
-            - No file is empty, and none is a real document: the app never looks into one. Each holds its own name, so
-              two of them never have the same bytes. No check may count on a size: it reads it from the disk.
+            - No file is empty, and none is a real document: the app never looks into one. Each holds the name of its
+              folder and its own, so no two of them have the same bytes. No check may count on a size: it reads it from
+              the disk.
 
         PARAMETERS:
             folder_name (str): inside the office's folder.
@@ -401,7 +404,7 @@ class DummyOffice:
         for name in names:
             path = folder / name
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(f"Made-up file of the made-up office: {name}\n", encoding="utf-8")
+            path.write_text(f"Made-up file of the made-up office: {folder_name}/{name}\n", encoding="utf-8")
         return folder
 
     def write_profile(

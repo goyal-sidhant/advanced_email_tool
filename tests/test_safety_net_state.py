@@ -32,6 +32,7 @@ CHANGE LOG:
 | Date       | Change  | Why                                        |
 |------------|---------|--------------------------------------------|
 | 28-12-2026 | Created | Sub-phase 0.1, part D: the saved state, T5 |
+| 28-12-2026 | Changed | A list saved twice is loaded (point 185)   |
 """
 
 # Group 1: Python standard library
@@ -786,6 +787,12 @@ def test_names_that_share_one_file(what, first, second, file_name, app, dialogs,
     saved = json.loads((folder / file_name).read_text(encoding="utf-8"))
     assert (saved["name"], saved[key]) == (second, of_the_second)
     assert entries(box) == offered
+    if what == "saved list":  # Load finds the clients by their addresses, not by the rows compared above
+        put_a_client_on_top(app.office)
+        app.load_list(app.office.flow_list)
+        app.tick([])
+        app.load_saved_list(second)
+        assert app.ticked() == [2, 3]
 
 
 def test_template_save_load_delete(app, dialogs, data_folder):

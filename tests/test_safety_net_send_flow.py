@@ -12,7 +12,7 @@ CONTAINS:
     Cancel and an email in hand; what a person changes while a run is going or stands still
     the connection to Outlook, and what the app says about Outlook's errors
     the test email; Refresh beside "Send from"; closing during a run; the log
-- twelve checks the plan does not name, two of them for faults that nobody had written down
+- eleven checks the plan does not name, two of them for faults that nobody had written down
 
 DEPENDS ON:
 - tests/conftest.py → the fixtures `app`, `office`, `outlook`, `dialogs`, `programs`, `new_outlook_calls`
@@ -35,6 +35,7 @@ CHANGE LOG:
 |------------|---------|------------------------------------------------------------------------------------|
 | 28-12-2026 | Created | Sub-phase 0.1, part B: a later change of the Send tab must show up as a difference |
 |            |         | with a name                                                                        |
+| 28-12-2026 | Changed | What the checkers of these rows found (points 174, 197, 198, 204, 205 and 207)     |
 """
 
 # Group 1: Python standard library
@@ -42,7 +43,6 @@ import importlib.util
 import re
 import subprocess
 import sys
-import threading
 import time
 from datetime import datetime
 from types import SimpleNamespace
@@ -371,6 +371,18 @@ MOMENTS = {
     "worker error": (READY, ONLINE),
 }
 CAN_BE_CLICKED_DURING_A_RUN = pins_today(gap="G40", closes_in="1.1", note="question 2")
+
+
+def check_that_only_cancel_can_be_used(app):
+    """
+    [Send] 3, C5: whatever else has happened in the middle of a run, nobody can start a second one, this one can be
+    stopped, and the app knows that it is sending, so that the X still asks. Resume, Retry and the test button are left
+    out: 1.1 changes what they do during a run (G43, G40).
+    """
+    buttons = app.buttons()
+    five = "start", "cancel", "mailbox", "delay", "preview"
+    assert [name for name in five if buttons[name]["shown"] and buttons[name]["enabled"]] == ["cancel"]
+    assert app.send_tab.is_sending()
 
 
 def raise_a_made_up_error(*_arguments, **_named):
@@ -865,6 +877,7 @@ def test_letter_changed_after_start(when, app, office, outlook, dialogs):
     assert boxes(dialogs, boxes_before) == []
 
     if when == "during the run":
+        check_that_only_cancel_can_be_used(app)
         park.release()
         app.wait_run_end()
         assert [as_handed(item) for item in outlook.items] == [flow_email(row) for row in ALL_EIGHT]
@@ -924,6 +937,7 @@ def test_setup_replaced_during_a_run(by, app, office, outlook, dialogs):
         differs = other_list
     assert [title for _, title, _ in boxes(dialogs, boxes_before)] == its_boxes
     assert app.set_up() == flow_campaign | differs
+    check_that_only_cancel_can_be_used(app)
 
     park.release()
     assert app.wait_run_end().text == "Successfully sent 8 emails!"
@@ -1160,6 +1174,7 @@ def test_test_email_during_a_run(app, outlook, dialogs):
     assert outlook.sent_to() == [*ADDRESSES[:2], OFFICE_ADDRESS]
     assert app.status_text() == "Ready: 8 emails to send"
     assert app.worker.isRunning()
+    check_that_only_cancel_can_be_used(app)
 
     park.release()
     app.wait_run_end()
@@ -1208,11 +1223,14 @@ def test_refresh_during_a_run_moves_the_rest_to_the_first_mailbox(app, outlook):
     app.click_start()
     park.wait_until_reached()
     app.refresh_mailboxes()
+    check_that_only_cancel_can_be_used(app)
     park.release()
     app.wait_run_end()
 
     assert outlook.sent_to() == ADDRESSES
     assert mailboxes_used(outlook) == [SECOND_ADDRESS] * 2 + [OFFICE_ADDRESS] * 6
+    record = app.run_record()
+    assert (record["open"], record["sent"]) == (False, ALL_EIGHT)
 
 
 @pins_today(gap="G103", closes_in="Change 8")
@@ -1267,6 +1285,7 @@ def test_closing_during_a_run(answer, app, office, outlook, dialogs):
     session = app.session()
     if stays_open:
         assert session is None
+        check_that_only_cancel_can_be_used(app)
     else:
         assert session is not None, "no session was saved at the close"
         assert session["excel_file_path"] == office.flow_list.as_posix()
@@ -1276,6 +1295,8 @@ def test_closing_during_a_run(answer, app, office, outlook, dialogs):
     park.release()
     app.wait_run_end()
     assert outlook.sent_to() == ADDRESSES
+    record = app.run_record()
+    assert (record["open"], record["sent"]) == (False, ALL_EIGHT)
 
 
 @pins_today(gap="G112", closes_in="Change 9")
@@ -1301,7 +1322,7 @@ def test_log_lines_of_a_run(app):
 
 # =============================================================================
 # CHECKS THE PLAN DOES NOT NAME
-# Ten hold sound behaviour of the Send tab that no row of Sections 10.4 and 10.5 holds: every later version must keep
+# Nine hold sound behaviour of the Send tab that no row of Sections 10.4 and 10.5 holds: every later version must keep
 # it. The last two pin faults that came to light while this file was written: G205 and G206
 # =============================================================================
 @pytest.mark.parametrize("how", ["in one go", "cancelled and resumed"])
@@ -1450,37 +1471,6 @@ def test_refresh_offers_a_new_mailbox(app, outlook):
     assert mailboxes_used(outlook) == [SECOND_ADDRESS] * 8
 
 
-def test_every_thread_prepares_itself_for_outlook(app, outlook, monkeypatch):
-    """
-    Feature F16: the real Outlook answers a thread only when that thread has called CoInitialize() itself. The pretend
-    one does not mind: without this check a worker that forgets it, as the app once did (its commit a56ea66), would be
-    green here and send nothing in the office.
-    """
-    import pythoncom  # the look-alike of the fence
-
-    is_prepared, forgetful = threading.local(), []
-    genuine_connect = outlook.connect
-
-    def prepare():
-        is_prepared.here = True
-
-    def connect(how):
-        if not getattr(is_prepared, "here", False):
-            forgetful.append(how)
-        return genuine_connect(how)
-
-    monkeypatch.setattr(pythoncom, "CoInitialize", prepare)
-    monkeypatch.setattr(outlook, "connect", connect)
-    app.ready_to_send()
-    app.refresh_mailboxes()
-    app.click_test_email()
-    app.wait_test_email_end()
-    app.click_start()
-    app.wait_run_end()
-    assert outlook.sent_to() == [OFFICE_ADDRESS, *ADDRESSES]
-    assert forgetful == []
-
-
 def test_finished_run_is_not_offered_again(app):
     """R33: when everybody has the email nothing is left to resume or retry, now, at a new visit or after a restart."""
     app.ready_to_send()
@@ -1488,6 +1478,7 @@ def test_finished_run_is_not_offered_again(app):
     app.click_start()
     park.wait_until_reached()
     app.open_send_tab()  # version 1.8.0 offers Resume here, in the middle of the run (G43); the end takes it away
+    check_that_only_cancel_can_be_used(app)
     park.release()
     app.wait_run_end()
     assert what_a_person_sees(app) == READY
@@ -1498,7 +1489,8 @@ def test_finished_run_is_not_offered_again(app):
     app.open_send_tab()
     assert what_a_person_sees(app) == READY
     assert app.status_text() == "Ready: 8 emails to send"
-    assert app.progress_lines() == [CONNECTED_LINE]
+    # From 1.1 on a list that arrives empties the progress list; whether before the connection or after it is chance
+    assert [line for line in app.progress_lines() if line != CONNECTED_LINE] == []
 
 
 @pins_today(gap="G205", closes_in="Change 8")
@@ -1523,7 +1515,7 @@ def test_mailbox_without_an_address_is_passed_over(app, outlook, dialogs):
     assert warnings_in_the_log(app) == []
 
 
-@pins_today(gap="G206", closes_in="not decided")
+@pins_today(gap="G206", closes_in="1.1", note="question 2")
 def test_run_begun_during_a_test_email(app, outlook):
     """
     Pins today's behaviour — G206; change only through the Brief: while a test email is still going out, only its own
@@ -1545,6 +1537,7 @@ def test_run_begun_during_a_test_email(app, outlook):
     app.wait_test_email_end()
     assert app.status_text() == "Ready: 8 emails to send"
     assert app.worker.isRunning()
+    check_that_only_cancel_can_be_used(app)
     park.release()
     app.wait_run_end()
     assert outlook.sent_to() == [OFFICE_ADDRESS, *ADDRESSES]

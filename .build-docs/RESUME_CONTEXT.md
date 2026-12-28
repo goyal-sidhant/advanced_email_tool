@@ -15,9 +15,9 @@
   03-11-2026. Also 82 passed on the author's own PC on 13-11-2026 (Windows 11, Python 3.14.10,
   PyQt5 5.15.11 off-screen), in a throwaway copy with Outlook blocked, and again on 26-12-2026. Not
   yet run on an office PC. They do not notice even grave faults
-  (`Phase 0.1 facts - Check of 26-12-2026.md`, Section 2.1). **Since 28-12-2026: 794 passed, 1 skipped**
-  (T7, which only the author runs): the 82, 104 of the fence, 140 of the helpers and 468 checks of the app itself
-  (sub-phase 0.1, parts A to E as written), in three to four minutes. With the fence the suite may run in
+  (`Phase 0.1 facts - Check of 26-12-2026.md`, Section 2.1). **Since 28-12-2026: 852 passed, 1 skipped**
+  (T7, which only the author runs): the 82, 109 of the fence, 193 of the helpers and 468 of the app itself
+  (sub-phase 0.1, step .2 done), in three to four minutes. With the fence the suite may run in
   the second working copy itself: `py -3.14 -B -m pytest` from its top.
 - **The Build Plan is approved** (`.build-docs/BUILD_PLAN.md`; the author's "Go ahead" on
   21-11-2026, Decided 43) **and sub-phase 0.1 is at step .2**: its plan,
@@ -128,12 +128,14 @@
    - **Done in the night of 27 to 28-12-2026:** the file of 16.5 (the author's yes: Decided 51), and the 13 small
      points that the last look at part A had left (plan, 16.6); then the pretend Outlook, the made-up office and
      the driver of the window, with their checks (16.7).
-   - **Written since then:** all checks of parts B to E (plan, 16.9 to 16.15), each seen red with a planted fault; the
-     two tools of the author. Nobody but their writers has looked at them yet.
-   - **At work now** (what runs stands in `C:\Apps-dev\_claude-scratch\night_log.md`): test writers settle what four
-     fresh checkers have found in the helpers (points 99 to 144; their words lie in `findings` there); seven fresh
-     checkers go through the new checks row by row. Then their points are settled, every planted fault is planted once
-     more in the finished files, and the evidence file gets its last line numbers.
+   - **Step .2 is done (28-12-2026):** all checks of parts B to E (plan, 16.9 to 16.15), the two tools of the author,
+     and what eleven fresh checkers found in them (16.8 and 16.16). 68 smaller points stay open on purpose, in
+     `Phase 0.1 points left open.md`: read there the rows that name the sub-phase you begin.
+   - **The author wants it lean (28-12-2026, Decided 53):** no rounds of checkers beyond the nine steps, and for 0.1
+     one pass by Codex in the place of .5 and .6 (Decided 54: GPT-6.3-Astra at Ultra).
+   - **Next:** .3, the gate (three whole runs in a clean copy, the run beside a decoy folder, the golden emails
+     compared); then Codex's one pass, its answers (.7, .8), and the sitting of .9 with the author: T7 and the
+     practice window. Tell them before T7: open Outlook first (points 191, 193 and 194 of the list).
    - **How a test writer is started:** always a new
      sub-agent with a clean slate, on Opus 5.6 (state the model). The message that starts it names the step and
      the files to read (CLAUDE.md, the plan, the Brief, the fact sheets the plan cites, the files of
@@ -221,6 +223,8 @@
 - 28-12-2026 | 0.1.2 Tests first, parts B to E, the checks | written, not yet looked at by fresh eyes | 283 checks (468
   with their variants) of the plan's Sections 10.4 to 10.11, two corrected tests, T7 and the practice window; 794 tests
   pass, 1 is skipped (T7); five new faults of the app written down (G205 to G209); no app file changed.
+- 28-12-2026 | 0.1.2 Tests first | done | What eleven fresh checkers found is settled or left open on purpose (68 small
+  points); 852 tests pass, 1 is skipped (T7); no app file changed. Next: .3, the gate.
 
 ## Hard-won lessons
 

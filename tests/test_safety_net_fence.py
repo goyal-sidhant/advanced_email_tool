@@ -36,6 +36,12 @@ CHANGE LOG:
 | 27-12-2026 | Changed | The beginning of part B (16.5 and |
 |            |         | 16.6): three more checks, and two |
 |            |         | that see more                     |
+| 28-12-2026 | Changed | What a checker for steadiness     |
+|            |         | found (point 134): two more       |
+|            |         | checks, and four that see more    |
+| 28-12-2026 | Changed | What a checker of these repairs   |
+|            |         | found (16.8): one more check, and |
+|            |         | three that see more               |
 """
 
 # Group 1: Python standard library
@@ -515,6 +521,22 @@ def test_stuck(slow_to_end):
     pytest.fail("the end of the fixture comes after this", pytrace=False)
 '''
 
+STUCK_AFTER_A_STOP = f'''
+import time
+
+import pytest
+
+
+@pytest.fixture
+def slow_to_end():
+    yield
+    time.sleep({STUCK_SLEEP_SECONDS})
+
+
+def test_stuck(slow_to_end):
+    pytest.exit("this goes the same way as a Ctrl+C")
+'''
+
 STUCK_WHILE_LOADED = f'''
 import time
 
@@ -533,6 +555,54 @@ def wait_for_nothing():
 def test_leaves_a_thread():
     threading.Thread(target=wait_for_nothing).start()
 '''
+
+# The tests above only wait. These compute, so somebody has Python's lock when their time is over
+COMPUTES_FOR_EVER = {
+    "in Python": '''
+def test_quick(qapp):
+    pass
+
+
+def test_computes(qapp):
+    while True:
+        pass
+''',
+    "in C": '''
+import collections
+import itertools
+
+from support import constants
+
+constants.SECOND_LIMIT_SECONDS = 1  # so much later than the fence's own limit comes that of Python
+
+
+def test_quick(qapp):
+    pass
+
+
+def test_computes(qapp):
+    qapp.clipboard().clear()  # Qt cannot clear up what lies there without the lock: a limit of the fence
+    collections.deque(itertools.repeat(0), maxlen=0)  # written in C, and never gives the lock back
+''',
+    "while it prints": '''
+import sys
+
+from PyQt5.QtCore import QMimeData
+
+
+def test_quick(qapp):
+    pass
+
+
+def test_computes(qapp):
+    copied = QMimeData()
+    copied.destroyed.connect(lambda: None)  # with this Qt has something to say when it clears up
+    qapp.clipboard().setMimeData(copied)
+    qapp.processEvents()
+    while True:
+        print(file=sys.stderr)  # an empty line. Whoever else prints waits until this one is through
+''',
+}
 
 # In each of these files test_deadly ends the whole program, so the last test never runs. In the last one nothing dies
 # before Python itself comes to its end
@@ -906,10 +976,19 @@ def test_announced_box_comes_with_its_worker(qapp, dialogs):
     Worker("Not yet?").is_let_go.set()
 
 
-def test_worker_asks_for_the_pretend_outlook(qapp, gate):
+def test_window_starts_its_worker_after_the_body(qapp, dialogs):
+    dialogs.answer("Later still?", "yes")
+    QTimer.singleShot(0, lambda: Worker("Later still?").is_let_go.set())  # as the app connects when it has started
+
+
+def test_announced_box_never_comes_beside_a_worker(qapp, dialogs):
+    dialogs.answer("Never?", "yes")
+    Worker().is_let_go.set()
+
+
+def test_worker_asks_for_the_pretend_outlook(qapp, outlook):
     from core.outlook_sender import OutlookSender
 
-    gate.use(object())
     worker = Worker()
     worker.has_ended.connect(lambda: OutlookSender().initialize())
     worker.is_let_go.set()
@@ -964,12 +1043,14 @@ from PyQt5.QtCore import QThread
 from PyQt5.QtWidgets import QMessageBox
 
 from support.fence import at_end_of_test
+from utils import get_logger
 
 WORKERS = []
 
 
 def leave_a_trace(name):
     Path(__file__).with_suffix(f".{name}").write_text(name)
+    get_logger().info(name)  # as a window says something when it ends
 
 
 class Worker(QThread):
@@ -983,6 +1064,7 @@ def test_red_before():
 
 
 def test_stopped(qapp):
+    get_logger().info("the log is open")
     at_end_of_test(lambda: leave_a_trace("ended"))
     WORKERS.append(Worker())
     WORKERS[0].start()
@@ -1135,6 +1217,7 @@ def test_run_outside_the_folder_tests_is_refused(tmp_path):
 
     for asked_for, outside in (
         (["test_try.py"], quick_try),
+        (["tests/../test_try.py"], quick_try),
         (["tests/test_inner.py", "test_try.py::test_inner"], quick_try),
         (["."], copy.folder),
     ):
@@ -1636,16 +1719,17 @@ def test_temporary_files_and_theme_do_not_leak(turn, qapp, data_folder, tmp_path
 # =============================================================================
 # F11: A TEST THAT IS STUCK
 # =============================================================================
-def assert_run_ends_by_itself(folder, inner_test):
+def assert_run_ends_by_itself(folder, inner_test, *options):
     """The run is over with exit code 1, and its list of threads names the inner file. Returns the run."""
     copy = SmallCopy.make(folder, {"test_inner_stuck.py": inner_test})
 
-    run = copy.run("-o", f"faulthandler_timeout={STUCK_LIMIT_SECONDS}", time_limit=STUCK_COPY_SECONDS)
+    run = copy.run("-o", f"faulthandler_timeout={STUCK_LIMIT_SECONDS}", *options, time_limit=STUCK_COPY_SECONDS)
 
     # None would mean that the copy had to end it
     assert run.exit_code == constants.EXIT_FAILED
-    # Before the word Timeout the name of the file proves nothing: it stands in the progress lines anyway
-    assert "test_inner_stuck.py" in run.output.partition("Timeout")[2]
+    # A line of that list. The name of the file alone proves nothing: the progress lines hold it, and the line that says
+    # in which test it happened
+    assert re.search(r'File ".*test_inner_stuck\.py", line \d+ in ', run.output.partition("Timeout")[2])
     return run
 
 
@@ -1659,6 +1743,11 @@ def test_stuck_end_after_a_failure_ends_the_run_too(tmp_path):
     assert_run_ends_by_itself(tmp_path, STUCK_AFTER_A_FAILURE)
 
 
+def test_run_stuck_after_it_was_stopped_ends_too(tmp_path):
+    """F11: when the person stops the run, pytest takes its limit off before the fixtures of that test have ended."""
+    assert_run_ends_by_itself(tmp_path, STUCK_AFTER_A_STOP)
+
+
 def test_run_stuck_while_a_file_is_loaded_ends_too(tmp_path):
     """F11: pytest's own limit covers the running tests alone."""
     assert_run_ends_by_itself(tmp_path, STUCK_WHILE_LOADED)
@@ -1668,6 +1757,24 @@ def test_run_stuck_after_its_last_test_ends_too(tmp_path):
     """F11: Python waits at its end for every plain thread, and nobody ends that wait but the fence."""
     run = assert_run_ends_by_itself(tmp_path, STUCK_AFTER_THE_LAST_TEST)
     assert run.outcomes["test_leaves_a_thread"].word == "passed"
+
+
+@pytest.mark.parametrize("where", COMPUTES_FOR_EVER)
+def test_run_that_computes_for_ever_ends_too(where, tmp_path):
+    """F11: an endless loop does not wait. With Python's own limit alone such a run wrote its list, and stood still."""
+    # With -s, as somebody may well run it: only then does whoever prints take a lock
+    assert_run_ends_by_itself(tmp_path, COMPUTES_FOR_EVER[where], "-s")
+
+
+def test_no_time_limit_is_left_over_from_an_earlier_test():
+    """F11: each test has a limit of its own. One that is never taken off would end the run in a later test."""
+    def limits():
+        return [thread for thread in threading.enumerate() if isinstance(thread, threading.Timer)]
+
+    ends_at = time.monotonic() + constants.WAIT_SECONDS
+    while len(limits()) > 1 and time.monotonic() < ends_at:
+        time.sleep(constants.LOOK_AGAIN_SECONDS)  # the thread of the last one may still be ending
+    assert len(limits()) <= 1  # that of this test
 
 
 @pytest.fixture(scope="module")
@@ -1712,6 +1819,8 @@ def test_run_that_the_person_stops_still_tells_its_reports(tmp_path):
     assert run.exit_code == constants.EXIT_STOPPED
     assert "what is told of the test before" in shown_about(run, "test_red_before")
     assert run.new_files == ["tests/test_inner.ended"]
+    # And no trace of an error that is none: by then the app's log has nowhere to write to any more
+    assert "Logging error" not in run.output
 
 
 def test_file_that_makes_an_application_or_a_window_is_named(tmp_path):
@@ -2078,8 +2187,15 @@ def test_worker_nobody_waited_for_counts_for_its_own_test(misbehaving_fixtures):
     assert "Nobody answered this box: question `Who waited for the newer?`" in left_by_a_set_up
     assert "Who waited for the next?" in outcomes["test_end_of_a_worker_starts_the_next"].message
     # What a worker brings only now is as good as before: a box that was announced, the pretend Outlook it asks for
-    for name in ("test_announced_box_comes_with_its_worker", "test_worker_asks_for_the_pretend_outlook"):
+    for name in (
+        "test_announced_box_comes_with_its_worker",
+        "test_window_starts_its_worker_after_the_body",
+        "test_worker_asks_for_the_pretend_outlook",
+    ):
         assert outcomes[name].word == "passed", outcomes[name].message
+    # But a box that does not come then either is told, once the worker has ended (P23)
+    beside_a_worker = outcomes["test_announced_box_never_comes_beside_a_worker"].message
+    assert "This box was announced and never came: `Never?`" in beside_a_worker
     # The wait is not endless
     assert still_at_work in outcomes["test_leaves_a_worker_at_work"].message
     # Neither another test's worker counts, nor a clock or an isRunning() that the test has put in place

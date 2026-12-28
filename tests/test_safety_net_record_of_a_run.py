@@ -3,7 +3,7 @@ FILE: tests/test_safety_net_record_of_a_run.py
 
 PURPOSE: Writes down how version 1.8.0 treats the record of a run: each fault of the first repair as it behaves today
          (the 19 of the Build Plan, G145 and G146, and G143 as far as the progress file is concerned), and what is
-         right today and must stay so (plan of 0.1, Section 10.5; four checks more say that they are not in the plan).
+         right today and must stay so (plan of 0.1, Section 10.5; five checks more say that they are not in the plan).
 
 CONTAINS:
 - the clients of the made-up office, and the email each of them gets
@@ -37,6 +37,7 @@ CHANGE LOG:
 | Date       | Change  | Why                                                                                    |
 |------------|---------|----------------------------------------------------------------------------------------|
 | 28-12-2026 | Created | Sub-phase 0.1, part B: so that 1.1 to 1.3 each replace a named check with a named rule |
+| 28-12-2026 | Changed | What the checkers of these rows found (points 174 and 175)                             |
 """
 
 # Group 1: Python standard library
@@ -1484,6 +1485,7 @@ def test_today_g78_reopening_send_tab_during_a_run_replaces_its_list(ticks, app,
     assert app.before_sending()[0] == f"Recipients: {ticked}"
     assert app.progress_lines()[-1] == unfinished_run("0/8")
     assert on_offer(app) == [RESUME]
+    assert (can_start(app), app.buttons()["cancel"]["enabled"]) == (False, True)
 
     park.release()
     box = app.wait_run_end(constants.TITLE_COMPLETE_WITH_ERRORS)
@@ -1759,6 +1761,21 @@ def test_client_left_by_a_cancelled_retry_stays_on_offer(app, outlook):
     offered = on_offer(app)
     assert len(offered) == 1
     run_to_its_end(app, app.click_resume if offered == [RESUME] else app.click_retry)
+
+    assert handed(outlook) == flow_emails([0, 2, 3, 5, 6, 7]) + flow_emails([1]) + flow_emails([4])
+    assert on_offer(app) == []
+
+
+def test_only_who_failed_again_is_retried_a_second_time(app, outlook):
+    """C3, R34 (not in the plan): of two failed clients one gets the email at the first Retry, the other at the next."""
+    app.ready_to_send()
+    app.run_with_failures()
+    outlook.accept(BHARAT.address)
+    run_to_its_end(app, app.click_retry, constants.TITLE_COMPLETE_WITH_ERRORS)
+    assert on_offer(app) == [retry(1)]
+
+    outlook.accept_everything()
+    run_to_its_end(app, app.click_retry)
 
     assert handed(outlook) == flow_emails([0, 2, 3, 5, 6, 7]) + flow_emails([1]) + flow_emails([4])
     assert on_offer(app) == []

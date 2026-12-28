@@ -19,17 +19,17 @@
 
 | Sub-phase | .1 Plan | .2 Tests | .3 Code | .4 Disputes | .5 Break-it | .6 Review | .7 Answers | .7b | .8 Settle | .9 Close |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 0.1 The safety net | done 26-12-2026 | part A of five done 27-12-2026; parts B to E written 28-12-2026, being checked | — | — | — | — | — | — | — | — |
+| 0.1 The safety net | done 26-12-2026 | done 28-12-2026 | — | — | — | — | — | — | — | — |
 | 1.1 Safe buttons | — | — | — | — | — | — | — | — | — | — |
 | 1.2 The record of a run | — | — | — | — | — | — | — | — | — | — |
 | 1.3 A failed save, a changed email | — | — | — | — | — | — | — | — | — | — |
 
 "—" means not started. **Now:** sub-phase 0.1, step .2, which has five parts, A to E, each with a
 commit and a stop. Part A, the fence, is done: a test run can no longer touch the office's data or the
-real Outlook. **Written in the night of 27 to 28-12-2026, at your word:** parts B to E, that is the pretend
+real Outlook. **Done in the night of 27 to 28-12-2026, at your word:** parts B to E, that is the pretend
 Outlook, the made-up office, the helper that drives the real window, all checks of the app, and your two
-tools. Fresh checkers are looking at them; then what they find is settled. You also asked Claude to go on
-from part to part without a stop for now (Decisions Log, Decided 52).
+tools: 852 checks pass. Next come the final proof (.3), one pass by Codex in the place of .5 and .6 (your
+word of 28-12-2026: keep it lean), and your sitting. Then 1.1 begins.
 
 ---
 
@@ -559,3 +559,4 @@ app on one PC cannot see a run going on another PC, because all PCs share one da
 | 27-12-2026 | Only the tracker and the note under it brought up to date: step .2 of 0.1, part A (the fence) done | Your "go ahead with the next step" (Decisions Log, Session 2, Message 6) |
 | 27-12-2026 | One new file in Section 4, `conftest.py` at the top of the project, and Section 7 says that a release leaves it out; part B of step .2 begun; no stop between the parts for now | Your "go ahead" and "keep running the phases" (Decisions Log, Session 2, Message 9, Decided 51 and 52) |
 | 28-12-2026 | The tracker and the note under it: parts B to E of step .2 written. Questions 2 and 3 of 1.1 made wider (a run during a test email, G206; Resume, Retry and the test email during a reading of the client folder) | Found while the checks were written (plan of 0.1, 16.9 and 16.13) |
+| 28-12-2026 | Step .2 of 0.1 done. For 0.1 one pass by Codex in the place of .5 and .6, and no second review | You: "Hope we aren't over-engineering things" and "okay shorten it" (Decisions Log, Decided 53 and 54) |

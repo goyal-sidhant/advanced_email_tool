@@ -86,9 +86,10 @@ Log, Session 0) are still open.
 > **Sub-phase 0.1 The safety net · Step .2 Tests first, part A of five (the fence) ·
 > done (27-12-2026)**: a test run can no longer touch the office's data, the real
 > Outlook or another program. **Parts B to E** (the pretend Outlook, the made-up office, the
-> driver of the window, all checks of the app, my two tools) **are written since 28-12-2026** and
-> are being checked by fresh eyes. 794 tests pass, 1 is skipped (T7, which only I run). Five new
-> faults of the app came to light (G205-G209); nothing is repaired in 0.1. I said yes to one small
+> driver of the window, all checks of the app, my two tools) **are done since 28-12-2026**: step
+> .2 is closed, 852 tests pass, 1 is skipped (T7, which only I run). Five new faults of the app
+> came to light (G205-G209); nothing is repaired in 0.1. **Next: .3, the gate; then one pass by
+> Codex in the place of .5 and .6** (I want it lean: Decided 53 and 54); then my sitting. I said yes to one small
 > file at the top of the project, `conftest.py` (plan of 0.1, Section 16.5), and asked
 > Claude to go on from part to part without a stop for now (Decisions Log, Decided 51
 > and 52). A fresh check of the

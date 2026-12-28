@@ -28,6 +28,8 @@ HOW IT GETS TO THE APP:
 HOW STRICT IT IS (plan of 0.1, P33):
 - It accepts only the calls the app makes today, and what a connection hands out works only in the thread that
   connected, as with the real Outlook. Anything else raises. A version that needs another call adds it here.
+- An email that has been sent is gone: whatever is asked of it after that raises, as with the real Outlook. A worker
+  thread that has not called CoInitialize() does not get as far as here (tests/support/fence.py, OutlookGate).
 - No refusal of its own holds a word by which the app chooses another message (core/outlook_sender.py:27-36 and
   :135-138). A test that is about those words hands them over itself: refuse(to, "operation aborted").
 
@@ -35,6 +37,8 @@ CHANGE LOG:
 | Date       | Change  | Why                                                                             |
 |------------|---------|---------------------------------------------------------------------------------|
 | 27-12-2026 | Created | Sub-phase 0.1, part B: who got which email, with which files, from which mailbox |
+| 28-12-2026 | Changed | An email that has been sent takes no more changes (plan of 0.1, 16.8, point 119) |
+| 28-12-2026 | Changed | A file counts as refused when it is, not while it is being read (point 184)      |
 """
 
 # Group 1: Python standard library
@@ -73,7 +77,7 @@ class MadeUpRefusal(Exception):
 
 
 class WrongOutlookCall(Exception):
-    """A call the app does not make today, or one from another thread than the one that connected."""
+    """A call the app does not make today, one from another thread than the one that connected, or one after Send()."""
 
 
 def plain_text(html: str) -> str:
@@ -457,20 +461,24 @@ class FakeOutlook:
         EDGE CASES HANDLED:
             - The file is not there, or another program holds it for itself alone → refused, as by the real one (P26)
             - Its name was refused by the test → refused
+            - The practice window looks while the file is being read → `file` stands there. With `file refused` until it
+              was read, its list called an email refused that went out (tried)
 
         RETURNS:
             _File: the entry in `attachments`, and the bytes. Raises MadeUpRefusal, or the error of the file itself.
         """
         name = os.path.basename(str(path))
-        entry = {"path": path, "name": name, "refused": True, "content_id": None, "data": None}
+        entry = {"path": path, "name": name, "refused": False, "content_id": None, "data": None}
         item.attachments.append(entry)
-        item.events.append("file refused")
-        if any(_is_named(name, pattern) for pattern in self._refused_files):
-            raise MadeUpRefusal(constants.REFUSED_FILE)
-        with open(path, "rb") as file:
-            content = file.read()
-        entry["refused"] = False
-        item.events[-1] = "file"
+        item.events.append("file")
+        try:
+            if any(_is_named(name, pattern) for pattern in self._refused_files):
+                raise MadeUpRefusal(constants.REFUSED_FILE)
+            with open(path, "rb") as file:
+                content = file.read()
+        except Exception:
+            entry["refused"], item.events[-1] = True, "file refused"
+            raise
         return _File(entry, content)
 
     def _set_account(self, item: FakeMailItem, address: str) -> None:
@@ -593,10 +601,20 @@ class _Connection:
         self.number = number
         self._mark = _mark_of_this_thread()
 
-    def look(self) -> None:
-        """WHAT: Raises in any other thread. CALLED BY: every name below. RETURNS: Nothing."""
+    def look(self, item: FakeMailItem | None = None) -> None:
+        """
+        WHAT: Raises in any other thread; and, for a name of an email, when that email has been sent already.
+        WHY ADDED: A letter or a file that is set behind Send() reaches nobody. Written down all the same, it made an
+                   app that does so look right (tried).
+        CALLED BY: every name below
+        ASSUMPTIONS: ASSUMPTION(28-12-2026): the real Outlook answers so after Send(), and not after Display(), whose
+                     window the person still has. Known of Outlook, not tried: no test sends anything through it.
+        RETURNS: Nothing.
+        """
         if self._mark is not _mark_of_this_thread():
             raise WrongOutlookCall(constants.WRONG_THREAD)
+        if item is not None and item.send_count:
+            raise WrongOutlookCall(constants.EMAIL_HAS_GONE)
 
 
 class _Application:
@@ -711,7 +729,7 @@ class _Mail:
 
     def _set(self, field_name: str, text: str) -> None:
         """WHAT: Writes down a field the app has set. CALLED BY: the five fields below. RETURNS: Nothing."""
-        self._connection.look()
+        self._connection.look(self._item)
         setattr(self._item, field_name, text)
         self._item.events.append(field_name)
 
@@ -724,23 +742,23 @@ class _Mail:
     @property
     def _oleobj_(self) -> "_OleObject":
         """WHAT: pywin32's own way in, by which the app sets the mailbox. CALLED BY: the app."""
-        self._connection.look()
+        self._connection.look(self._item)
         return _OleObject(self._connection, self._item)
 
     @property
     def Attachments(self) -> "_Attachments":
         """WHAT: Its files. CALLED BY: the app."""
-        self._connection.look()
+        self._connection.look(self._item)
         return _Attachments(self._connection, self._item)
 
     def Send(self) -> None:
         """WHAT: Sends it. CALLED BY: the app. RETURNS: Nothing; raises when it is refused or dropped."""
-        self._connection.look()
+        self._connection.look(self._item)
         self._connection.outlook._hand_over(self._item, "send")
 
     def Display(self) -> None:
         """WHAT: Shows it in Outlook (Preview mode). CALLED BY: the app. RETURNS: Nothing; raises as Send() does."""
-        self._connection.look()
+        self._connection.look(self._item)
         self._connection.outlook._hand_over(self._item, "display")
 
 
@@ -760,7 +778,7 @@ class _OleObject:
         CALLED BY: the app (core/outlook_sender.py:313)
         RETURNS: Nothing; raises for any other number, and without a mailbox.
         """
-        self._connection.look()
+        self._connection.look(self._item)
         *numbers, account = arguments or (None,)
         if tuple(numbers) != constants.CALL_THAT_SETS_THE_MAILBOX or not isinstance(account, _Account):
             raise WrongOutlookCall(constants.WRONG_CALL.format(call=f"Invoke{arguments!r}"))
@@ -779,7 +797,7 @@ class _Attachments:
 
     def Add(self, path: str) -> "_Attachment":
         """WHAT: One more file. CALLED BY: the app. RETURNS: The file in the email; raises when it is refused."""
-        self._connection.look()
+        self._connection.look(self._item)
         return _Attachment(self._connection, self._item, self._connection.outlook._attach(self._item, path))
 
 
@@ -797,7 +815,7 @@ class _Attachment:
     @property
     def PropertyAccessor(self) -> "_PropertyAccessor":
         """WHAT: The way to its properties. CALLED BY: the app."""
-        self._connection.look()
+        self._connection.look(self._item)
         return _PropertyAccessor(self._connection, self._item, self._file)
 
 
@@ -819,7 +837,7 @@ class _PropertyAccessor:
         CALLED BY: the app (core/outlook_sender.py:417)
         RETURNS: Nothing; raises for any other tag than that of the content id.
         """
-        self._connection.look()
+        self._connection.look(self._item)
         if tag != constants.TAG_OF_A_PICTURE:
             raise WrongOutlookCall(constants.WRONG_CALL.format(call=f"SetProperty({tag!r})"))
         self._file.entry["content_id"] = value

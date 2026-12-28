@@ -13,6 +13,9 @@ CONTAINS:
 - the small copy         — which parts of the project it holds, what is written into it, and which settings
                            of the PC are kept from it
 - TITLE_...              — the title of every box and file window of the app, as version 1.8.0 shows it
+- what later parts add   — at the end, each part under a heading of its own. Part B: the calls the pretend
+                           Outlook takes and what it says, its mailboxes, the names of the made-up files,
+                           the usual columns, the menu entries, and what the driver of the window says
 
 DEPENDS ON:
 - nothing
@@ -23,10 +26,11 @@ USED BY:
 RULES FOR THIS FILE:
 - Locked, because later parts import them (plan of 0.1, 8.1): WAIT_SECONDS, HOLD_SECONDS, T7_SWITCH,
   T7_FILE_NAME, T7_SKIP_REASON and every TITLE_... None of these is renamed; a later part adds its own at
-  the end. All other names here are the fence's own and may change with it.
+  the end. All other names here belong to the fence and to the helpers, and may change with them.
 - When a later version of the app rewords a title, the value changes here and the name stays.
 - The name of a title follows one rule: TITLE_, the title in capitals, "_" for whatever stands
-  between two words, and _QUESTION for a question mark.
+  between two words, and _QUESTION for a question mark. Only one is named by its occasion, at the end:
+  that of the box after a Preview run, which 1.1 is about to give a title of its own.
 
 CHANGE LOG:
 | Date       | Change  | Why                                  |
@@ -38,6 +42,14 @@ CHANGE LOG:
 | 27-12-2026 | Changed | The file conftest.py at the top goes |
 |            |         | along into a small copy (16.5);      |
 |            |         | three values more (16.6)             |
+| 27-12-2026 | Changed | Part B: the names of the pretend     |
+|            |         | Outlook, the made-up office and the  |
+|            |         | driver, under a heading at the end   |
+| 28-12-2026 | Changed | What three checkers of these found   |
+|            |         | (16.8): five names more, and the     |
+|            |         | head names part B                    |
+| 28-12-2026 | Changed | Four values more (points 134, 137    |
+|            |         | and 138)                             |
 """
 
 # =============================================================================
@@ -48,6 +60,7 @@ MOMENT_SECONDS = 0.5  # a worker may need this much longer than its test; for mo
 HOLD_SECONDS = 30  # a worker thread stands this long at a hold; then it goes on by itself (part B)
 SMALL_COPY_SECONDS = 60  # a program in a small copy of the project may run this long; then it is ended
 LOOK_AGAIN_SECONDS = 0.05  # so often is looked whether it, or a worker, has ended; Ctrl+C is heard between two looks
+SECOND_LIMIT_SECONDS = 10  # so much later comes Python's own time limit, for a run that the fence itself cannot end
 
 # How often the window is asked to handle what is waiting, at the end of a test. One round is enough for
 # a result that is already there; the others are for what the handling of it sets off.
@@ -143,6 +156,7 @@ MADE_WHILE_LOADED = (
 # What a run says when it ends in its middle, where pytest itself does not get to speak any more
 RUN_ENDED_BY_SYS_EXIT = "This run was ended by sys.exit(), in the window's own code or in a worker thread"
 RUN_ENDED_BY_QT = "This run was ended by Qt: {message}"
+RUN_ENDED_BY_THE_TIME_LIMIT = "Timeout: this run was ended by its time limit, after {seconds:g} seconds"
 RUN_ENDED_BY_A_SECOND_APPLICATION = "This run cannot go on: a second Qt application was made, as main.main() does"
 RUN_ENDED_WHERE = "It happened in: {test}"
 
@@ -275,6 +289,10 @@ TITLE_SEND_ERROR = "Send Error"
 # =============================================================================
 # --- Part B: the pretend Outlook, the made-up office and the driver of the window ---
 DRIVER_LOOK_AGAIN_SECONDS = 0.005  # so often a wait of the driver asks again; between two looks the window works
+# The workers of a window that has ended get so long to come to their end. Not WAIT_SECONDS: a check that shortens that
+# one, to see a wait in vain, must not be red because a worker of its own window needs a moment longer
+WINDOW_ENDS_SECONDS = 5
+READINGS_IN_A_ROW = 10  # when the end of each reading starts the next one, the driver gives up after so many
 
 # What the fence says about a hold that nobody has released (tests/conftest.py)
 HOLD_RAN_OUT = "Nobody has released this hold in time, so the worker went on by itself: {hold}"
@@ -286,7 +304,11 @@ CALL_THAT_SETS_THE_MAILBOX = (64209, 0, 8, 0)  # the numbers in front of the mai
 TAG_OF_A_PICTURE = "http://schemas.microsoft.com/mapi/proptag/0x3712001F"  # the content id of an attached file
 MADE_UP_ACCOUNT_TYPE = 1  # a number the app only keeps
 
-# What the pretend Outlook says. None of these holds a word by which the app chooses another message (F4, above)
+# What the pretend Outlook says. None of these holds a word by which the app chooses another message (F4, above).
+# The two in the words of the real one: what it answers a worker thread that has not called CoInitialize(), and what
+# becomes of an email that has been sent
+COM_NOT_INITIALISED = "CoInitialize has not been called."
+EMAIL_HAS_GONE = "The item has been moved or deleted."
 REFUSED_EMAIL = "made-up refusal"
 REFUSED_CONNECTION = "made-up connection refusal"
 REFUSED_MAILBOX = "made-up mailbox refusal"
@@ -336,8 +358,16 @@ MENU_SAVE_PROFILE = "Save Profile..."
 REFUSED_SAVE = "made-up refusal of the progress file"
 LOG_OF_A_FAILED_SAVE = "Error saving checkpoint: "
 
+# The line beside the mailbox while the window connects: by it the driver knows that the window has not heard the end
+ONLINE_LINE_WHILE_CONNECTING = "⏳ Connecting to Outlook…"
+
 # What the driver says at the end of a test
-NOBODY_WAITED = "Nobody has waited for the end of {what}, so whether its box would still have come is chance: {name}"
+NOBODY_WAITED = "Nobody has waited for the end of {what}, so what would still have come of it is chance: {name}"
+SENDS_FOR_NOTHING = "The app still says that it is sending, although the test has waited for the end of every run"
+
+# The box at the end of a Preview run. Today it bears the title of a real run's, TITLE_COMPLETE; 1.1 is to tell the two
+# apart, and then this value changes alone. A check waits for it by wait_run_end(TITLE_COMPLETE_IN_PREVIEW_MODE)
+TITLE_COMPLETE_IN_PREVIEW_MODE = "Complete"
 
 # --- Part E, tests/test_safety_net_tools.py: T7 and the practice window ---
 T7_ADDRESS = "nobody@example.com"  # no mail can reach it, also when somebody clicks Send in Outlook's own window (P29)

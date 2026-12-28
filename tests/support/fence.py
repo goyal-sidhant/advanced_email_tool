@@ -56,6 +56,8 @@ CHANGE LOG:
 | 27-12-2026 | Changed | What two more found (points 74, 77 and 83): the workers  |
 |            |         | are noted; two descriptions                              |
 | 27-12-2026 | Changed | Only a description, that of the noted workers (point 90) |
+| 28-12-2026 | Changed | A worker thread that has not called CoInitialize() gets  |
+|            |         | no Outlook, as from the real one (16.8, point 111)       |
 """
 
 # Group 1: Python standard library
@@ -237,6 +239,18 @@ class OutlookBlockedError(Exception):
     """A refusal to reach Outlook. A plain Exception, so the app's own `except Exception` catches it."""
 
 
+_com = threading.local()  # `is_initialised` is True in a thread that has called pythoncom.CoInitialize()
+
+
+def _initialise_com() -> None:
+    """
+    WHAT: Stands in the place of pythoncom.CoInitialize(), and notes that the running thread has called it.
+    CALLED BY: the app, in every thread in which it is about to ask for Outlook
+    RETURNS: Nothing, as the real one.
+    """
+    _com.is_initialised = True
+
+
 class OutlookGate:
     """
     Decides what the app gets when it asks for Outlook: the pretend one of the test, or a refusal.
@@ -306,6 +320,13 @@ class OutlookGate:
 
         EDGE CASES HANDLED:
             - Another program than Outlook is asked for → refused and noted, whatever pretend is in place
+            - A worker thread asks that has not called CoInitialize() → refused, as by the real Outlook, whatever
+              pretend is in place. The app has had that fault: every email of its run failed. With a pretend that did
+              not mind, every check stayed green (tried)
+
+        ASSUMPTIONS:
+            - ASSUMPTION(28-12-2026): the window's own thread may ask without that call, because Qt initialises it on
+              the real screen. Known of Qt, not tried: nobody asks the real Outlook here.
 
         PARAMETERS:
             how (str): EnsureDispatch or Dispatch.
@@ -317,6 +338,9 @@ class OutlookGate:
         if self._pretend is None or program != constants.OUTLOOK_PROGRAM:
             self._breaches.append(f"{how}({program})")
             raise OutlookBlockedError(constants.OUTLOOK_REFUSAL)
+        is_the_windows_own_thread = threading.get_ident() == threading.main_thread().ident
+        if not is_the_windows_own_thread and not getattr(_com, "is_initialised", False):
+            raise OutlookBlockedError(constants.COM_NOT_INITIALISED)
         connect = getattr(self._pretend, "connect", None)
         return connect(how) if callable(connect) else self._pretend
 
@@ -338,7 +362,8 @@ def _build_look_alikes(gate: OutlookGate) -> dict[str, types.ModuleType]:
         → self → install_outlook_stand_ins()
 
     EDGE CASES HANDLED:
-        - CoInitialize() is allowed and does nothing: the app calls it even when it reaches nothing else
+        - CoInitialize() is allowed, and only noted: the app calls it even when it reaches nothing else. The gate asks
+          whether a worker thread has called it before it hands out a pretend Outlook
         - `import win32com.client` hands the caller the module win32com, which must therefore carry
           `client` itself; otherwise the app would report an ordinary failed connection
         - Anything else inside pythoncom and win32com is simply not there: the app gets an error, and reaches
@@ -352,7 +377,7 @@ def _build_look_alikes(gate: OutlookGate) -> dict[str, types.ModuleType]:
         dict[str, ModuleType]: the modules by their names.
     """
     pythoncom = types.ModuleType("pythoncom", "Look-alike of tests/support/fence.py")
-    pythoncom.CoInitialize = lambda: None
+    pythoncom.CoInitialize = _initialise_com
 
     client = types.ModuleType("win32com.client", "Look-alike of tests/support/fence.py")
     client.gencache = types.SimpleNamespace(

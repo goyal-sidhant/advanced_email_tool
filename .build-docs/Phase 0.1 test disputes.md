@@ -9,10 +9,10 @@
 ## Part A: the fence (26 and 27-12-2026)
 
 **Disputes: none.** Every check of part A is green on version 1.8.0. None of them writes down a fault of the app, so
-none carries a marker. The holes in the fence itself, two found by the test writer and the others by fifteen independent
-checkers in five rounds, are no disputes. They are repaired, as Section 13 of the plan asks, one of them with the author's yes
+none carries a marker. The holes in the fence itself, two found by the test writer and the others by sixteen independent
+checkers in six rounds, are no disputes. They are repaired, as Section 13 of the plan asks, one of them with the author's yes
 (a test file outside `tests/`), but for a few that stand among the limits of the fence, each with its reason; all of them stand
-in the plan, Sections 16.4 and 16.6.
+in the plan, Sections 16.4, 16.6 and 16.8.
 
 **Where the sheets differ from what happens** (tried on this PC, off-screen, without any guard):
 
@@ -26,7 +26,9 @@ in the plan, Sections 16.4 and 16.6.
 
 **Disputes: none.** Every check of `tests/test_safety_net_support.py` is green on version 1.8.0. What was red on the
 way was a mistake in a check, or a point the plan leaves open (the second kind of the plan's Section 13); each is
-corrected or decided, and the rulings stand in the plan, Section 16.7. Three variants write down a fault of the app,
+corrected or decided, and the rulings stand in the plan, Section 16.7. What checkers then found in the helpers was no
+dispute either: each point is settled in Section 16.8, and where a row of 10.3 looks at something else since then, that
+stands there (points 99 and 128). Three variants write down a fault of the app,
 as the plan's Section 10.3 says, and carry the marker `pins_today`:
 `test_pretend_outlook_refuses_what_it_is_told_to[mailbox]` (G7, Change 8) and the two restarts of
 `test_restart_and_kill_differ` (G10, 1.1, question 4).
@@ -73,8 +75,8 @@ Section 13). Each has a check with a marker.
 - **How serious, how often:** LOW · rarely (Outlook must need longer for the test email than the next click takes) · a defect.
 - **How it was confirmed:** With the pretend Outlook, by the check `test_run_begun_during_a_test_email`.
 - **Nearest known:** G40, which is the same the other way round: a test email sent during a run. The repair that is proposed for
-  it (1.1, question 2: switch the test button off during a run) does not cure this half. The marker says `not decided`; if
-  question 2 is asked about both halves, it becomes `1.1`.
+  it (1.1, question 2: switch the test button off during a run) does not cure this half. The marker says `1.1`, question 2, which asks about both halves
+  since 28-12-2026.
 - **The repair (an idea):** One thing at a time: no run begins while a test email is going out, and the end of a test email
   leaves the status line of a run alone.
 - **Where in the code:** ui/tab_send.py:562 (only the test button is switched off), 573 (the status line), 582-651 (Start asks

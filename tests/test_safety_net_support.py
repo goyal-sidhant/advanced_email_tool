@@ -27,6 +27,13 @@ CHANGE LOG:
 | Date       | Change  | Why                                   |
 |------------|---------|---------------------------------------|
 | 27-12-2026 | Created | Sub-phase 0.1, part B (the helpers)   |
+| 28-12-2026 | Changed | What a checker for steadiness found:  |
+|            |         | five more checks (points 135 to 142)  |
+| 28-12-2026 | Changed | What three checkers found (plan of    |
+|            |         | 0.1, 16.8): nine more checks, and     |
+|            |         | more seen by the earlier ones; seven  |
+|            |         | go round what 1.1, 1.2 or Change 2    |
+|            |         | will repair                           |
 """
 
 # Group 1: Python standard library
@@ -44,7 +51,7 @@ from pathlib import Path
 # Group 2: Third-party libraries
 import openpyxl
 import pytest
-from PyQt5.QtCore import QObject, pyqtSignal
+from PyQt5.QtCore import QObject, Qt, QThread, pyqtSignal
 from PyQt5.QtWidgets import (
     QAction,
     QCheckBox,
@@ -63,8 +70,8 @@ from PyQt5.QtWidgets import (
 from support import constants
 from support.app_harness import AppHarness, ProgressSaveSwitch, _texts_a_person_sees
 from support.dummy_office import DummyOffice
-from support.fake_outlook import NEVER_ASSIGNED, FakeOutlook, WrongOutlookCall, plain_text
-from support.fence import fingerprint
+from support.fake_outlook import NEVER_ASSIGNED, FakeOutlook, MadeUpRefusal, WrongOutlookCall, plain_text
+from support.fence import OutlookBlockedError, fingerprint
 from support.hold import Hold, let_the_window_work, wait_until
 from support.small_copy import SmallCopy
 
@@ -247,6 +254,13 @@ def raise_what_comes_of(work):
         raise came_of_it["error"]
 
 
+def the_application():
+    """What the app gets in its hand when it asks for Outlook without any call before."""
+    import win32com.client
+
+    return win32com.client.Dispatch("Outlook.Application")
+
+
 # For each variant: the call the app never makes, and the error
 CALLS_THE_APP_NEVER_MAKES = {
     "item kind": (lambda app, _folder: app.CreateItem(1), WrongOutlookCall),
@@ -264,15 +278,14 @@ CALLS_THE_APP_NEVER_MAKES = {
         WrongOutlookCall,
     ),
     "another thread": (lambda app, _folder: raise_what_comes_of(lambda: app.CreateItem(0)), WrongOutlookCall),
+    "no CoInitialize": (lambda _app, _folder: raise_what_comes_of(the_application), OutlookBlockedError),
 }
 
 
 @pytest.mark.parametrize("call", CALLS_THE_APP_NEVER_MAKES)
 def test_pretend_outlook_accepts_only_the_calls_of_today(call, qapp, outlook, tmp_path):
-    """P33: a wrong call raises, so that it cannot pass for a right one."""
-    import win32com.client
-
-    application = win32com.client.Dispatch("Outlook.Application")
+    """P33: a wrong call raises, so that it cannot pass for a right one; and so it is without CoInitialize()."""
+    application = the_application()
     make_the_call, error = CALLS_THE_APP_NEVER_MAKES[call]
 
     with pytest.raises(error):
@@ -281,8 +294,49 @@ def test_pretend_outlook_accepts_only_the_calls_of_today(call, qapp, outlook, tm
     assert outlook.sent_to() == outlook.displayed_to() == []
     assert [item.account for item in outlook.items if item.account is not None] == []
     assert [file["content_id"] for item in outlook.items for file in item.attachments if file["content_id"]] == []
-    if call in ("item kind", "another thread"):
+    if call in ("item kind", "another thread", "no CoInitialize"):
         assert outlook.items == []
+
+
+# What an app could still ask of an email that has been sent
+AFTER_SEND = {
+    "to": lambda mail, _app: setattr(mail, "To", "bharat@example.com"),
+    "cc": lambda mail, _app: setattr(mail, "CC", "bharat@example.com"),
+    "bcc": lambda mail, _app: setattr(mail, "BCC", "records@example.com"),
+    "subject": lambda mail, _app: setattr(mail, "Subject", "Another one"),
+    "letter": lambda mail, _app: setattr(mail, "HTMLBody", "<p>Another one</p>"),
+    "mailbox": lambda mail, app: mail._oleobj_.Invoke(64209, 0, 8, 0, mailbox_of(app)),
+    "file": lambda mail, _app: mail.Attachments.Add(__file__),
+    "send": lambda mail, _app: mail.Send(),
+    "display": lambda mail, _app: mail.Display(),
+}
+
+
+def test_email_that_has_been_sent_takes_no_more(qapp, outlook):
+    """8.4: Outlook has taken it away: what the app sets behind Send() reaches nobody. One only shown is still there."""
+    application = the_application()
+    sent, shown = application.CreateItem(0), application.CreateItem(0)
+    files_of_it = sent.Attachments
+    for mail in (sent, shown):
+        mail.To = "asha@example.com"
+    outlook.refuse("asha@example.com", times=1)
+    with pytest.raises(MadeUpRefusal):
+        sent.Send()
+    sent.Subject = "Reminder"  # a refused email has not gone
+    sent.Send()
+    shown.Display()
+
+    for what, ask in AFTER_SEND.items():
+        with pytest.raises(WrongOutlookCall, match="moved or deleted"):
+            ask(sent, application)
+            pytest.fail(f"it still takes: {what}")
+    with pytest.raises(WrongOutlookCall, match="moved or deleted"):
+        files_of_it.Add(__file__)
+
+    assert outlook.items[0].events == ["to", "send refused", "subject", "send"]
+    assert (outlook.sent_to(), outlook.displayed_to()) == (["asha@example.com"], ["asha@example.com"])
+    shown.Subject = "Reminder"
+    assert outlook.items[1].events == ["to", "display", "subject"]
 
 
 @pytest.mark.parametrize(
@@ -418,10 +472,15 @@ def test_pretend_outlook_holds_until_released(what, app, outlook, dialogs):
     held = outlook.items[1]
     assert held.handed_at is None
     assert held.events[-1] == "file"
-    assert app.status_text() == "Sending to bharat@example.com (2/8)…"
+    if not is_preview:  # today a Preview run says `Sending to` as well (G73): that is the app's, not the helper's
+        assert app.status_text() == "Sending to bharat@example.com (2/8)…"
 
     hold.release()
-    app.wait_run_end(constants.TITLE_COMPLETE_WITH_ERRORS if what == "refused" else constants.TITLE_COMPLETE)
+    app.wait_run_end({
+        "sent": constants.TITLE_COMPLETE,
+        "displayed": constants.TITLE_COMPLETE_IN_PREVIEW_MODE,
+        "refused": constants.TITLE_COMPLETE_WITH_ERRORS,
+    }[what])
     if what == "refused":
         assert outlook.sent_to() == [address for address in FLOW_ADDRESSES if address != "bharat@example.com"]
         assert held.events[-1] == "send refused"
@@ -582,6 +641,16 @@ def test_made_up_office_is_what_the_plan_says(app, office):
         assert notice == office.folder / name
         assert notice.stat().st_size > 0
     assert {name: getattr(office, name) for name in TEXTS} == TEXTS
+
+    # The profile of the other campaign (9.2) names all of it, and no Universal BCC
+    assert office.other_profile == office.folder / "audit.json"
+    profile = json.loads(office.other_profile.read_text(encoding="utf-8"))
+    assert profile["excel"]["file_path"] == office.other_list.as_posix()
+    assert profile["compose"] == {
+        "subject_template": TEXTS["other_subject"], "body_template": TEXTS["other_body"], "universal_bcc": ""
+    }
+    assert profile["attachments"]["static_attachments"] == [office.other_notice.as_posix()]
+    assert profile["attachments"]["attachment_folder"] == office.other_folder.as_posix()
 
     texts = " ".join(str(cell) for _, table, _ in lists.values() for row in table for cell in row)
     assert set(re.findall(r"@([\w.-]+)", texts)) <= MADE_UP_DOMAINS
@@ -752,7 +821,8 @@ def test_restart_and_kill_differ(how, at, app, outlook, dialogs, data_folder):
     hold.wait_until_reached()
     app.compose(subject="Another subject")
     old_run, boxes_before, saved_before = app.worker, dialogs.titles(), saved_files(data_folder)
-    assert set(saved_before) == {"sessions/current_session.json", "checkpoints/send_checkpoint.json"}
+    assert "sessions/current_session.json" in saved_before
+    assert app.run_record()["sent"] == [0, 1]  # in whichever file: 1.2 brings another one
 
     if how == "kill":
         again = app.kill_and_restart("no")
@@ -817,7 +887,7 @@ def test_only_progress_saves_fail_when_told(app, data_folder):
 
 
 def test_driver_leaves_no_thread_and_no_timer_behind(app, office, outlook, dialogs, monkeypatch):
-    """8.6: finish() ends two windows, one with a parked run and one that is still reading a workbook."""
+    """8.6: finish() ends two windows, one with a parked run and one that still reads a workbook, and tells of that."""
     from core.excel_handler import ExcelHandler
 
     genuine_open, may_go_on = ExcelHandler._open_workbook, threading.Event()
@@ -839,7 +909,8 @@ def test_driver_leaves_no_thread_and_no_timer_behind(app, office, outlook, dialo
     assert reading.isRunning()
 
     may_go_on.set()
-    app.finish()
+    with pytest.raises(AssertionError, match="Nobody has waited for the end of the reading of a workbook"):
+        app.finish()
 
     assert not run.isRunning()
     assert not reading.isRunning()
@@ -853,7 +924,7 @@ KEPT_BY_THE_FIRST_TURN = []
 
 
 def places_of_the_app():
-    """What stands at the four places where the driver puts something of its own; is the first a static method?"""
+    """What stands at the places where the driver puts something of its own; is the first a static method?"""
     from core import attachment_matcher
     from core.excel_handler import ExcelHandler
     from core.outlook_sender import OutlookSender
@@ -866,14 +937,15 @@ def places_of_the_app():
         "the reading of a workbook": ExcelHandler.load_file,
         "the reading of a workbook from a later row": ExcelHandler.load_file_with_offset,
         "the reading of a folder": attachment_matcher.scan_directory,
-    }
+    } | {f"Python's own os.{name}": getattr(os, name) for name in ("replace", "rename", "remove", "unlink")}
 
 
 def those_of_the_app(places):
-    """The names of the places at which a function stands that is written in the app itself."""
+    """The names of the places at which no function of the driver stands, but the app's own, or Python's."""
     from support import app_harness
 
-    return {name for name, function in places.items() if function.__code__.co_filename != app_harness.__file__}
+    files = {name: getattr(function, "__code__", None) for name, function in places.items()}
+    return {name for name, code in files.items() if code is None or code.co_filename != app_harness.__file__}
 
 
 @pytest.mark.parametrize("turn", ["first", "second"])
@@ -1070,6 +1142,70 @@ def test_a_run_nobody_waited_for_fails_its_test(what, app, outlook, dialogs, mon
     assert outlook.sent_to() == handed == []
 
 
+@pytest.mark.parametrize("is_over", [False, True], ids=["at work", "over but not heard of"])
+@pytest.mark.parametrize(
+    "what", ["the reading of a workbook", "the reading of a client folder", "an attempt to connect"]
+)
+def test_other_work_nobody_waited_for_fails_its_test(what, is_over, app, office, outlook, monkeypatch):
+    """8.6, P44: a test that forgets wait_for_reads() has looked at the old state, and would be green for nothing."""
+    from core import attachment_matcher
+    from core.excel_handler import ExcelHandler
+
+    may_go_on = threading.Event()
+    if not is_over:  # then it works on for half a second when finish() has been called
+        for owner, name in (
+            (ExcelHandler, "_open_workbook"), (attachment_matcher, "scan_directory"), (outlook, "connect")
+        ):
+            monkeypatch.setattr(owner, name, slow_to_come(getattr(owner, name), may_go_on))
+    if what == "the reading of a workbook":
+        app.browse_list(office.flow_list, wait=False)
+        worker = app.window.tab_excel._load_worker
+    elif what == "the reading of a client folder":
+        app.browse_folder(office.flow_folder, wait=False)
+        worker = app.window.tab_attachments._scan_worker
+    else:
+        app.send_tab.start_outlook_init()
+        worker = app.send_tab._init_worker
+    if is_over:
+        assert worker.wait(1000 * constants.WAIT_SECONDS)  # Qt's own wait, during which the window stands still
+
+    may_go_on.set()
+    with pytest.raises(AssertionError, match=f"Nobody has waited for the end of {what}"):
+        app.finish()
+    assert not worker.isRunning()
+
+
+@pytest.mark.parametrize("hold", ["for a folder", "of the window before", "it has not come to yet"])
+def test_only_a_hold_of_its_own_excuses_a_run(hold, app, outlook, monkeypatch):
+    """8.6: a run that comes to a hold gets no further; beside a hold it does not come to, its end is chance."""
+    app.ready_to_send()
+    if hold == "for a folder":
+        app.hold_next_scan()
+    elif hold == "of the window before":
+        app.park_at_pause(2, next_run=True)
+        app = app.restart("yes")
+        app.open_send_tab()
+    else:
+        outlook.hold_send(9)  # the last of the run; the test email below is the first
+    app.click_test_email()
+    app.wait_test_email_end()
+    may_go_on = threading.Event()
+    monkeypatch.setattr(outlook, "connect", slow_to_come(outlook.connect, may_go_on))
+    app.click_start()
+    for held_back in (app.send_tab.test_btn, app.window.tab_excel.browse_btn):
+        held_back.setEnabled(False)  # as 1.1 is to do during every run: that says nothing of a test email or a reading
+
+    may_go_on.set()
+    if hold == "it has not come to yet":
+        app.finish()
+    else:
+        with pytest.raises(AssertionError, match="Nobody has waited for the end of a run") as told:
+            app.finish()
+        assert "test email" not in str(told.value)
+        assert "reading" not in str(told.value)
+    assert not app.worker.isRunning()
+
+
 # =============================================================================
 # CHECKS THE PLAN DOES NOT NAME
 # For the names of Section 8 that no row of 10.3 uses, and above all for the places where a helper has to fail its test:
@@ -1236,6 +1372,7 @@ def test_window_that_ends_leaves_unused_holds_in_force(how, app, outlook):
 def test_worker_cut_off_while_it_connects_does_not_get_through(app, outlook):
     """8.6: the app tries its second way at once when the first is refused; a run whose window has died gets neither."""
     app.ready_to_send()
+    app.save_session()  # as a run does by itself from 1.1 on: so the question of the new window comes in any version
     park = app.park_at_pause(2)
     app.click_start()
     park.wait_until_reached()
@@ -1243,11 +1380,85 @@ def test_worker_cut_off_while_it_connects_does_not_get_through(app, outlook):
     park.release()
     connection.wait_until_reached()
 
-    app.kill_and_restart(None)
+    app.kill_and_restart("no")
 
     assert not dead_run.isRunning()
     assert len(outlook.items) == 2
     assert outlook.sent_to() == FLOW_ADDRESSES[:2]
+
+
+@pytest.mark.parametrize(
+    "habit", ["saves by a name of its own", "removes a record that is done", "puts the record before it aside"]
+)
+def test_dead_run_stays_away_from_the_saved_files(habit, office, outlook, dialogs, monkeypatch, data_folder):
+    """
+    8.6: "the saved files stay byte for byte as they were", whatever a later version does to them. Here the app's class
+    of 1.8.0 is given three habits that 1.2 may have. (Without the fixture `app`: the app's own function is needed.)
+    """
+    from data.checkpoint import CheckpointManager
+    from utils import file_utils
+
+    genuine_write, genuine_save = file_utils.write_json_atomic, CheckpointManager._save_checkpoint
+
+    def save_by_its_own_name(manager, record):  # as after `from utils.file_utils import write_json_atomic`
+        genuine_write(manager.checkpoint_file, record, indent=2)
+        manager._checkpoint_cache = record
+
+    def save_or_remove(manager, record):
+        genuine_save(manager, record)
+        if set(manager.planned) == set(manager.completed):
+            manager.checkpoint_file.unlink()
+
+    def put_aside_and_save(manager, record):
+        if manager.checkpoint_file.exists():
+            manager.checkpoint_file.replace(manager.checkpoint_file.with_suffix(".before"))
+        genuine_save(manager, record)
+
+    app = AppHarness.start(office, outlook, dialogs, monkeypatch)
+    monkeypatch.setattr(CheckpointManager, "_save_checkpoint", {
+        "saves by a name of its own": save_by_its_own_name,
+        "removes a record that is done": save_or_remove,
+        "puts the record before it aside": put_aside_and_save,
+    }[habit])
+    app.ready_to_send()
+    app.save_session()
+    app.tick([0, 1, 2])
+    app.open_send_tab()
+    in_hand = outlook.hold_send(3)
+    app.click_start()
+    in_hand.wait_until_reached()
+    saved_before = saved_files(data_folder)
+
+    again = app.kill_and_restart("no")
+
+    assert outlook.sent_to() == FLOW_ADDRESSES[:3]  # Outlook has taken the one in hand, and nobody knows it
+    assert saved_files(data_folder) == saved_before
+    assert again.run_record()["sent"] == [0, 1]
+
+
+@pytest.mark.parametrize("what", ["asks nothing during a run", "still asks after its end"])
+def test_close_knows_by_itself_whether_a_run_goes(what, app, dialogs, monkeypatch):
+    """8.6: the app's own is_sending() may be wrong: the driver goes by the worker, and by what the test waited for."""
+    question, is_wrong = constants.TITLE_SENDING_IN_PROGRESS, what == "still asks after its end"
+    app.ready_to_send()
+    park = app.park_at_pause(2)
+    app.click_start()
+    park.wait_until_reached()
+    if is_wrong:
+        park.release()
+        app.wait_run_end()
+    monkeypatch.setattr(type(app.send_tab), "is_sending", lambda _tab: is_wrong)
+
+    has_closed = app.close_normally()
+
+    if is_wrong:
+        assert not has_closed  # nobody has announced the question, so it was answered with No
+        assert [box.title for box in dialogs.take_unanswered()] == [question]
+        with pytest.raises(AssertionError, match="although the test has waited for the end of every run"):
+            app.finish()
+    else:
+        assert has_closed
+        assert dialogs.take_unused_answers() == [question]
 
 
 # --- The made-up office ---
@@ -1269,6 +1480,7 @@ def test_made_up_office_writes_more_lists(app, office):
     assert cells_of(small) == {"Clients": [["Code"], [8]]}
 
     app.browse_list(office.flow_list)
+    app.tick([0])  # the one who stays: Change 2 is to name the ticked clients who are gone
     assert office.edit_workbook(office.flow_list, lambda book: book.active.delete_rows(3, 7)) == office.flow_list
     app.refresh_list()
     assert app.window.tab_excel.get_data() == office.flow_clients[:1]
@@ -1285,12 +1497,14 @@ def test_made_up_office_writes_more_lists(app, office):
 
 
 def test_made_up_office_writes_more_files(office):
-    """8.5: another client folder, with subfolders; no file is empty, and no two are alike."""
+    """8.5: another client folder, with subfolders; no file is empty, and no two are alike, even of the same name."""
     folder = office.write_files("more", ["201_a.pdf", "old/201_b.pdf"])
     assert folder == office.folder / "more"
     assert office.write_files("more", ["202_a.pdf"]) == folder
     assert set(fingerprint(folder)) == {"201_a.pdf", "old/201_b.pdf", "202_a.pdf"}
     assert len({path.read_bytes() for path in folder.rglob("*.pdf")} - {b""}) == 3
+    namesake = office.write_files("another", ["201_GSTR3B.pdf"]) / "201_GSTR3B.pdf"
+    assert namesake.read_bytes() != (office.flow_folder / "201_GSTR3B.pdf").read_bytes()
     assert list(office.write_files("empty", []).iterdir()) == []
 
 
@@ -1534,6 +1748,78 @@ def choose_an_entry_that_is_greyed_out(app, *_rest):
     app.save_session()
 
 
+def choose_an_entry_that_stands_in_no_menu(app, *_rest):
+    """It was made, but nobody in the office could find it."""
+    [entry] = [entry for entry in app.window.findChildren(QAction) if entry.text() == "&Save Session"]
+    app.window.menuBar().actions()[0].menu().removeAction(entry)
+    app.save_session()
+
+
+def choose_an_entry_of_a_greyed_out_menu(app, *_rest):
+    """The entry itself is not greyed out."""
+    app.window.menuBar().actions()[0].setEnabled(False)
+    app.save_session()
+
+
+def load_the_same_list_damaged_meanwhile(app, office, dialogs, _monkeypatch):
+    """Its old path still stands there, and its old clients."""
+    office.flow_list.write_text("this is no workbook")
+    dialogs.answer(constants.TITLE_ERROR_LOADING_FILE, "ok")
+    app.load_list(office.flow_list)
+
+
+def load_the_same_list_beside_a_hold(app, office, *_rest):
+    """The same, while the new reading has not begun."""
+    app.hold_next_load()
+    app.load_list(office.flow_list)
+
+
+def load_the_same_list_beside_another_load(app, office, *_rest):
+    """The app drops this one without a word (G66)."""
+    app.hold_next_load()
+    app.refresh_list()
+    app.load_list(office.flow_list)
+
+
+def tick_in_a_table_of_the_list_before(app, office, _dialogs, monkeypatch):
+    """The app holds the new clients; the person sees the old ones."""
+    monkeypatch.setattr(app.window.tab_recipients.recipient_list, "_rebuild_table", lambda: None)
+    app.load_list(office.other_list)
+    app.tick([0])
+
+
+def tick_a_greyed_out_box(app, *_rest):
+    """Qt itself would tick it."""
+    app.window.tab_recipients.recipient_list.table.item(0, 0).setFlags(Qt.ItemIsUserCheckable)
+    app.tick([1])
+
+
+def choose_a_mailbox_under_another_name(app, *_rest):
+    """The person would choose the first one."""
+    app.outlook.accounts.append(constants.SECOND_MAILBOX)
+    app.open_send_tab()
+    app.connect_outlook()
+    app.send_tab.account_combo.setItemText(1, "office@example.com (Office)")
+    app.choose_mailbox(SECOND_ADDRESS)
+
+
+def preview_a_client_under_another_name(app, _office, _dialogs, monkeypatch):
+    """Each entry names the first client."""
+    monkeypatch.setattr(app.window.tab_preview, "_format_recipient", lambda *_: "1. asha@example.com")
+    app.preview(1)
+
+
+def write_a_letter_whose_code_is_shown(app, *_rest):
+    """While the code of the letter is shown, its box only shows it."""
+    app.window.tab_compose.body_editor.source_toggle_btn.click()
+    app.compose(body_html="<p>Something</p>")
+
+
+def grey_out(part, then):
+    """A mistake of the kind: the app holds something back, and the check goes on as if it did not."""
+    return lambda app, office, *_: (part(app.window).setEnabled(False), then(app, office))
+
+
 def fire_a_timer_that_stands_still(app, *_rest):
     """As after a close."""
     app.window.auto_save_manager.stop()
@@ -1619,11 +1905,90 @@ MISTAKES = {
         "Not exactly one entry of the menus ends in `Load Profile`: [",
     ),
     "a menu entry that is greyed out": (choose_an_entry_that_is_greyed_out, "Nobody could choose `Save Session` now"),
+    "a menu entry in no menu": (
+        choose_an_entry_that_stands_in_no_menu,
+        "Not exactly one entry of the menus ends in `Save Session`: [",
+    ),
+    "an entry of a greyed-out menu": (
+        choose_an_entry_of_a_greyed_out_menu,
+        "Not exactly one entry of the menus ends in `Save Session`: [",
+    ),
     "a timer that stands still": (fire_a_timer_that_stands_still, "The timer of the automatic save stands still"),
     "a damaged progress file": (read_a_damaged_progress_file, "send_checkpoint.json cannot be read ("),
     "a button that is greyed out": (
         lambda app, *_: app.rescan(),
         "Nobody could click `Rescan` now: it is greyed out",
+    ),
+    "the same list, damaged meanwhile": (
+        load_the_same_list_damaged_meanwhile,
+        "clients_flow.xlsx was not loaded; the window holds ",
+    ),
+    "the same list, held": (load_the_same_list_beside_a_hold, "clients_flow.xlsx was not loaded; the window holds "),
+    "the same list beside another load": (
+        load_the_same_list_beside_another_load,
+        "clients_flow.xlsx was not loaded; the window holds ",
+    ),
+    "a table of the list before": (
+        tick_in_a_table_of_the_list_before,
+        "Line 1 of the Recipients table shows {'Email': 'asha@example.com', 'Client Code': '201', ",
+    ),
+    "a mailbox under another name": (
+        choose_a_mailbox_under_another_name,
+        "The entry of `Send from` that stands for second@example.com reads `office@example.com (Office)`",
+    ),
+    "a client in Preview under another name": (
+        preview_a_client_under_another_name,
+        "The entry of Preview that stands for row 1 (bharat@example.com) reads `1. asha@example.com`",
+    ),
+    "a letter that takes no text": (write_a_letter_whose_code_is_shown, "`Email Body` now: it takes no text"),
+    "a greyed-out box in the table": (tick_a_greyed_out_box, "Nobody can click the box of row 0: it is greyed out"),
+    "a greyed-out table": (
+        grey_out(lambda window: window.tab_recipients, lambda app, _: app.tick([0])),
+        "`a box in the Recipients table` now: it is greyed out",
+    ),
+    "a greyed-out Select All": (
+        grey_out(lambda window: window.tab_recipients, lambda app, _: app.tick_all()),
+        "`Select All` now: it is greyed out",
+    ),
+    "a greyed-out list": (
+        grey_out(lambda window: window.tab_excel, lambda app, office: app.load_list(office.other_list)),
+        "Nobody could load a list now: the Excel tab is greyed out",
+    ),
+    "a greyed-out start": (
+        grey_out(lambda window: window.tab_excel.start_row_spin, lambda app, _: app.apply_start(1)),
+        "`Data starts at, Row` now: it is greyed out",
+    ),
+    "a greyed-out subject": (
+        grey_out(lambda window: window.tab_compose, lambda app, _: app.compose(subject="Something")),
+        "`Subject Line` now: it is greyed out",
+    ),
+    "a greyed-out letter": (
+        grey_out(lambda window: window.tab_compose, lambda app, _: app.compose(body_html="<p>Something</p>")),
+        "`Email Body` now: it is greyed out",
+    ),
+    "a greyed-out Universal BCC": (
+        grey_out(lambda window: window.tab_compose, lambda app, _: app.compose(universal_bcc="records@example.com")),
+        "`Universal BCC` now: it is greyed out",
+    ),
+    "files for everyone while they are switched off": (
+        lambda app, office, *_: (app.switch_files(everyone=False), app.set_attachments([office.notice_file])),
+        "`Add Files...` now: it is greyed out",
+    ),
+    "a client folder while client files are switched off": (
+        lambda app, office, *_: (app.switch_files(client_files=False), app.set_attachments((), office.flow_folder)),
+        "`Browse... on the Attachments tab` now: it is greyed out",
+    ),
+    "a greyed-out Test Matching": (
+        grey_out(lambda window: window.tab_attachments.test_input, lambda app, _: app.test_matching("201")),
+        "`Test Matching` now: it is greyed out",
+    ),
+    "a greyed-out Send tab": (
+        lambda app, *_: (app.window.tab_widget.setTabEnabled(5, False), app.open_send_tab()),
+        "Nobody could go to the Send tab now: it is greyed out or not shown",
+    ),
+    "a hidden Preview tab": (
+        lambda app, *_: (app.window.tab_widget.setTabVisible(4, False), app.preview(0)),
+        "Nobody could go to the Preview tab now: it is greyed out or not shown",
     ),
 }
 
@@ -1752,6 +2117,60 @@ def test_restart_says_when_it_goes_another_way(what, app, office, dialogs, monke
         assert dialogs.take_unused_answers() == ["Restore Previous Session?"]
 
 
+# What a test does next that has forgotten the `app = ` in front of a restart: each step that clicks nothing by itself,
+# and one click for all the others
+STEPS_IN_THE_OLD_WINDOW = {
+    "another list": lambda app, office: app.load_list(office.other_list),
+    "another letter": lambda app, _office: app.compose(subject="Something"),
+    "another notice": lambda app, office: app.set_attachments([office.other_notice]),
+    "a tick": lambda app, _office: app.tick([0]),
+    "Select All": lambda app, _office: app.tick_all(),
+    "the Send tab": lambda app, _office: app.open_send_tab(),
+    "the connection": lambda app, _office: app.connect_outlook(),
+    "a click": lambda app, _office: app.rescan(),
+    "Preview": lambda app, _office: app.preview(0),
+    "the menu": lambda app, _office: app.save_session(),
+    "a close": lambda app, _office: app.close_normally(),
+    "a restart": lambda app, _office: app.restart("yes"),
+    "a death": lambda app, _office: app.kill_and_restart(None),
+}
+
+
+def test_nobody_can_go_on_in_a_window_that_has_ended(app, office):
+    """8.6: the old window still holds everything: a check that went on there would be green beside any fault."""
+    app.ready_to_send()
+    before = app.set_up()
+    app.restart("yes")
+
+    went_through = []
+    for step, take_it in STEPS_IN_THE_OLD_WINDOW.items():
+        try:
+            take_it(app, office)
+        except AssertionError as refusal:
+            if str(refusal).startswith("The window of this driver has ended"):
+                continue
+        went_through.append(step)
+
+    assert went_through == []
+    assert app.set_up() == before  # it can still be read
+
+
+def test_restart_after_a_close_only_starts_the_app_again(app, office):
+    """8.6: so a check can change something while the app is closed; closed twice, the app would save over it."""
+    import config
+
+    app.load_list(office.flow_list)
+    app.compose(subject="Typed before the close")
+    assert app.close_normally()
+    session = app.session() | {"subject_template": "Changed while the app was closed"}
+    (config.SESSIONS_DIR / config.SESSION_FILE).write_text(json.dumps(session), encoding="utf-8")
+
+    app = app.restart("yes")
+
+    assert app.set_up()["subject"] == "Changed while the app was closed"
+    assert app.ticked() == ALL_EIGHT
+
+
 @pytest.mark.parametrize("slow", ["workbook", "folder", "connection"])
 def test_restart_comes_back_when_everything_is_in_place(slow, app, office, outlook, monkeypatch):
     """8.6: whichever takes longest; the slow one here can end only while the driver waits and lets the window work."""
@@ -1843,6 +2262,7 @@ CHANGES = {
     "no files for everyone": (lambda app, _office: app.switch_files(everyone=False), {"everyone_on"}),
     "no client files": (lambda app, _office: app.switch_files(client_files=False), {"client_files_on"}),
     "the ticks": (lambda app, _office: app.tick([1, 2, 3]), {"ticked"}),
+    "a client, by the app itself": (lambda app, _: app.window.tab_excel.get_data()[0].update(Email=""), {"rows"}),
 }
 
 
@@ -1859,6 +2279,48 @@ def test_set_up_shows_every_change(change, app, office):
     assert len(before) == 12
     assert set(after) == set(before)
     assert {key for key in before if after[key] != before[key]} == keys
+
+
+def shown_in(table, columns):
+    """What stands in these columns of a table, line by line."""
+    return [[table.item(line, column).text() for column in columns] for line in range(table.rowCount())]
+
+
+def test_second_list_stands_on_every_tab(app, office):
+    """
+    8.6: most names read what the app holds, so a tab that went on showing the first campaign would be seen by nobody
+    (tried). Here a second one is set up, and every tab is read as a person reads it.
+    """
+    app.outlook.accounts = [constants.OFFICE_MAILBOX, constants.SECOND_MAILBOX]
+    app.ready_to_send()
+    app.preview(0)
+    app.ready_to_send("other")
+    clients = [[str(cell) for cell in client] for client in OTHER_TABLE[1:]]
+
+    excel, files, preview = app.window.tab_excel, app.window.tab_attachments, app.window.tab_preview
+    assert excel.file_label.text() == "clients_other.xlsx"
+    assert excel.row_count_label.text() == "5 rows"
+    assert shown_in(excel.preview_table, range(3)) == clients
+    # The address comes first there, then Identifier 1
+    in_the_table = shown_in(app.window.tab_recipients.recipient_list.table, range(1, 4))
+    assert in_the_table == [[address, code, name] for code, name, address in clients]
+    lines = files.static_file_list.list_widget
+    assert [lines.item(line).text().split()[0] for line in range(lines.count())] == ["Audit_Checklist.pdf"]
+    assert files.folder_input.text() == office.other_folder.as_posix()
+    mailboxes = app.send_tab.account_combo
+    assert [mailboxes.itemText(place) for place in range(2)] == [
+        "office@example.com (Office)", "second@example.com (Second)"
+    ]
+    app.preview(4)
+    offered = [preview.recipient_combo.itemText(place) for place in range(preview.recipient_combo.count())]
+    assert offered == [f"{row + 1}. {address}" for row, address in enumerate(OTHER_ADDRESSES)]
+
+
+def test_button_in_a_hidden_part_is_not_shown(app):
+    """8.6: buttons() says what a person sees: a button whose whole part is hidden is not shown."""
+    assert app.buttons()["test"]["shown"]
+    app.send_tab.test_btn.parentWidget().hide()
+    assert not app.buttons()["test"]["shown"]
 
 
 def test_ticks_in_the_app_and_on_screen(app, office):
@@ -1889,7 +2351,8 @@ def test_progress_history_keeps_what_was_wiped(app):
 def test_two_runs_of_one_window_are_told_apart(app, outlook):
     """8.6: .worker, pauses() and wait_run_end() mean the newest run, or the one that is handed to them."""
     app.ready_to_send()
-    app.run_cancelled_after(2)
+    app.click_start()
+    app.wait_run_end()
     first = app.worker
     park = app.park_at_pause(5)
     app.click_start()
@@ -1897,7 +2360,7 @@ def test_two_runs_of_one_window_are_told_apart(app, outlook):
 
     second = app.worker
     assert second is not first
-    assert app.pauses(first) == [1, 1]
+    assert app.pauses(first) == [1] * 7
     assert app.pauses() == app.pauses(second) == [1] * 5
     assert app.wait_run_end(box=None, worker=first) is None  # at once, although the second still stands at its pause
     assert second.isRunning()
@@ -1905,10 +2368,10 @@ def test_two_runs_of_one_window_are_told_apart(app, outlook):
     later_in_the_same_run = app.park_at_pause(7)
     park.release()
     later_in_the_same_run.wait_until_reached()
-    assert len(outlook.sent_to()) == 9
+    assert len(outlook.sent_to()) == 15
     later_in_the_same_run.release()
     app.wait_run_end()
-    assert len(outlook.sent_to()) == 10
+    assert len(outlook.sent_to()) == 16
 
 
 def test_threads_tell_who_did_the_work(app, office, outlook):
@@ -1935,6 +2398,61 @@ def test_threads_tell_who_did_the_work(app, office, outlook):
     assert app.threads("email")[8:] == [here]
 
 
+@pytest.mark.parametrize("box", ["to", "cc", "bcc", "identifier", "identifier2", "identifier_logic"])
+def test_every_column_box_reaches_the_emails(box, app, office):
+    """
+    8.6: load_list() sets the columns by the function that also restores them, and that one tells the emails by itself:
+    a box that is joined to nothing would be seen by nobody (tried). So here only this one is chosen, as by hand.
+    """
+    headings = ["Client Code", "Other Code", "Email", "Other Email"]
+    small = office.write_list("small.xlsx", headings, [[201, 301, "asha@example.com", "partner@example.com"]])
+    folder = office.write_files("small", ["201_a.pdf", "301_b.pdf", "201_301_c.pdf"])
+    app.load_list(small, {"identifier2": "Other Code"} if box == "identifier_logic" else None)
+    app.set_attachments(client_folder=folder)
+    expected = {"to": ["asha@example.com"], "cc": [], "bcc": [], "files": ["201_301_c.pdf", "201_a.pdf"]}
+
+    if box in ("to", "cc", "bcc"):
+        app.choose_columns(**{box: "Other Email"})
+        expected[box] = ["partner@example.com"]
+    elif box == "identifier_logic":
+        app.choose_columns(identifier_logic="AND")
+        expected["files"] = ["201_301_c.pdf"]
+    else:
+        app.choose_columns(**{box: "Other Code"})
+        expected["files"] = ["201_301_c.pdf", "301_b.pdf"] if box == "identifier" else [
+            "201_301_c.pdf", "201_a.pdf", "301_b.pdf"
+        ]
+
+    app.open_send_tab()
+    [email] = app.emails()
+    assert {"to": email.to, "cc": email.cc, "bcc": email.bcc, "files": sorted(app.file_names(0))} == expected
+
+
+def test_driver_chooses_an_entry_as_a_person_does(app, outlook):
+    """8.6: Qt tells the change, and then that a person has made it; a version may listen to the second alone."""
+    outlook.accounts = [constants.OFFICE_MAILBOX, constants.SECOND_MAILBOX]
+    app.ready_to_send()
+    heard = []
+    for name, box in {
+        "mailbox": app.send_tab.account_combo,
+        "column": app.window.tab_excel.cc_combo,
+        "client": app.window.tab_preview.recipient_combo,
+    }.items():
+        box.currentIndexChanged.connect(lambda place, name=name: heard.append((name, "changed", place)))
+        box.activated.connect(lambda place, name=name: heard.append((name, "chosen", place)))
+        box.textActivated.connect(lambda entry, name=name: heard.append((name, "chosen", entry)))
+
+    app.choose_mailbox(SECOND_ADDRESS)
+    app.choose_columns(cc="Client Name")
+    app.preview(2)
+
+    assert heard == [
+        ("mailbox", "changed", 1), ("mailbox", "chosen", 1), ("mailbox", "chosen", "second@example.com (Second)"),
+        ("column", "changed", 2), ("column", "chosen", 2), ("column", "chosen", "Client Name"),
+        ("client", "changed", 2), ("client", "chosen", 2), ("client", "chosen", "3. chandra@example.com"),
+    ]
+
+
 def test_other_tabs_do_what_their_names_say(app, office, dialogs):
     """8.6: a walk through the names of the first four tabs and the menu that the checks above have not used."""
     def second_sheet_of_three(book):
@@ -1944,6 +2462,7 @@ def test_other_tabs_do_what_their_names_say(app, office, dialogs):
 
     workbook = office.write_list("two_sheets.xlsx", HEADINGS, FLOW_TABLE[1:])
     app.browse_list(office.edit_workbook(workbook, second_sheet_of_three))
+    app.tick([0, 1, 2])  # those of both sheets: Change 2 is to name the ticked clients who are gone
     app.choose_sheet("Second")
     assert app.window.tab_excel.get_data() == office.flow_clients[:3]
     app.choose_sheet("Clients")
@@ -2005,19 +2524,39 @@ def test_driver_waits_for_a_reading_that_another_one_starts(app, office, monkeyp
     assert files.scan_status_label.text().startswith("Found 8 files (")
 
 
+def test_readings_that_come_to_no_end_fail_their_test(app, office):
+    """8.6: here the end of every reading starts the next one; the driver gives up after ten, and says so."""
+    app.set_attachments(client_folder=office.flow_folder)
+    files, readings_left = app.window.tab_attachments, iter(range(50 * constants.READINGS_IN_A_ROW))
+
+    def read_once_more():
+        files._scan_worker.wait(1000 * constants.WAIT_SECONDS)  # the app drops a request while the thread still ends
+        if next(readings_left, None) is not None:  # so that this check comes to an end whatever the driver does
+            files.scan_btn.click()
+
+    files.attachments_changed.connect(read_once_more)
+    with pytest.raises(AssertionError, match="The readings come to no end: 10 times in a row"):
+        app.rescan()
+
+    assert list(readings_left) != []  # and now nothing more is begun
+    app.wait_for_reads()
+
+
 def test_every_way_to_read_a_workbook_waits(app, office):
     """8.6: Apply reads by another function of the app than Browse…; two holds stop the two next readings, in order."""
-    app.load_list(office.flow_list)
+    # The headings stand there twice, and only a client of both readings is ticked: no change of the app names anybody
+    app.load_list(office.write_list("twice.xlsx", HEADINGS, FLOW_TABLE))
+    app.tick([1])
     first, second = app.hold_next_load(), app.hold_next_load()
     app.apply_start(2)
     assert (first.reached, second.reached) == (True, False)
-    assert app.window.tab_excel.get_data() == office.flow_clients
+    assert len(app.window.tab_excel.get_data()) == 9
     first.release()
     app.wait_for_reads()
-    assert app.window.tab_excel.get_columns() == ["201", "Asha Traders", "asha@example.com"]
+    assert app.window.tab_excel.get_data() == office.flow_clients
     app.browse_list(office.other_list)
     assert second.reached
-    assert len(app.window.tab_excel.get_data()) == 7
+    assert app.window.tab_excel.get_data() == office.flow_clients
 
 
 def test_reading_of_a_small_folder_waits_at_its_end(app):
@@ -2154,3 +2693,47 @@ def test_finish_may_come_early_and_twice(app, office, outlook, dialogs, monkeypa
     assert beside.pauses() == [1] * 4
     assert outlook.sent_to() == FLOW_ADDRESSES[:2]
     assert of_its_own.sent_to() == OTHER_ADDRESSES
+
+
+def test_shortened_wait_does_not_count_for_the_end_of_a_window(app, office, monkeypatch):
+    """8.6: whoever shortens WAIT_SECONDS, to see a wait in vain, is not red because a worker needs a moment longer."""
+    from core import attachment_matcher
+
+    may_go_on = threading.Event()
+    scan = slow_to_come(attachment_matcher.scan_directory, may_go_on)
+    monkeypatch.setattr(attachment_matcher, "scan_directory", scan)
+    app.set_attachments(client_folder=office.flow_folder, wait=False)
+    reading = app.window.tab_attachments._scan_worker
+    monkeypatch.setattr(constants, "WAIT_SECONDS", 0.1)
+
+    may_go_on.set()  # half a second later it goes on
+    assert app.close_normally()
+
+    assert not reading.isRunning()
+
+
+class LateSaver(QThread):
+    """What a later version may bring: a worker of a new kind, which saves a file when its work is done."""
+
+    def __init__(self, path):
+        super().__init__()
+        self.path = path
+
+    def run(self):
+        from utils import file_utils
+
+        time.sleep(0.3)
+        file_utils.write_json_atomic(self.path, {"written by": "a window that has died"})
+
+
+def test_worker_of_a_new_kind_ends_with_its_window(app, data_folder):
+    """8.6, P46: whatever the window, or one of its tabs, calls it: it saves nothing beside the next window."""
+    of_the_window = app.window._worker_of_a_later_version = LateSaver(data_folder / "of the window.json")
+    of_a_tab = app.window.tab_recipients._another_worker = LateSaver(data_folder / "of a tab.json")
+    of_the_window.start()
+    of_a_tab.start()
+
+    app.kill_and_restart(None)
+
+    assert (of_the_window.isRunning(), of_a_tab.isRunning()) == (False, False)
+    assert [path.name for path in data_folder.glob("of *.json")] == []

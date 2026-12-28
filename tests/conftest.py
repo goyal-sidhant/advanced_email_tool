@@ -61,20 +61,29 @@ CHANGE LOG:
 |            | reports; a box at the undoing is told        |                                         |
 | 27-12-2026 | The fixtures `outlook`, `office` and `app`;  | Part B: the later checks drive the real |
 |            | a hold that ran out fails its test           | window with a pretend Outlook           |
+| 28-12-2026 | The time limit ends a run that computes for  | What a checker for steadiness found     |
+|            | ever too, not only one that waits            | (point 134): it stood still for good    |
+| 28-12-2026 | A stopped run has a time limit too, and ends | What a checker of the last repairs      |
+|            | with pytest's own line; an announced box may | found (16.8, points 103, 106 and 107)   |
+|            | come with a worker the window starts late    |                                         |
 """
 
 # Group 1: Python standard library
 import atexit
 import contextlib
+import ctypes
 import faulthandler
+import logging
 import os
 import re
 import shutil
 import sys
 import tempfile
+import threading
 import unittest
 from collections.abc import Iterator
 from dataclasses import dataclass
+from faulthandler import cancel_dump_traceback_later, dump_traceback_later  # Python's own ones: see end_run_later()
 from pathlib import Path
 from time import sleep  # the genuine one: a test may put a pause of its own in place
 from typing import Any, NoReturn
@@ -136,6 +145,8 @@ class RunState:
     is_going: bool = False  # from pytest_configure() to pytest_unconfigure()
     is_stopped: bool = False  # by a Ctrl+C or pytest.exit(): only what has begun still comes to its end
     error_output: int = -1  # a copy of the error output, out of reach of pytest's own catching
+    time_limit: threading.Timer | None = None  # ends the run when its time is over (F11)
+    config: Any = None  # that of pytest: it holds the time limit, and not every hook is given it
 
 
 RUN = RunState()
@@ -199,7 +210,8 @@ def pytest_configure(config: pytest.Config) -> None:
     WHY ADDED:
         Raised here, a refusal is one plain line and exit code 4; raised while this file is being loaded,
         it would be a long error report (tried). The limit of pytest itself covers the running tests alone:
-        a file whose first lines wait would stand still for ever (tried).
+        a file whose first lines wait would stand still for ever (tried). pytest sets that limit by two names of
+        Python's module faulthandler: from here on the fence's own functions stand there.
 
     CALLED BY:
         → pytest, once, after the command line has been read
@@ -220,7 +232,9 @@ def pytest_configure(config: pytest.Config) -> None:
         raise pytest.UsageError(constants.T7_SWITCH_REFUSAL)
 
     RUN.error_output = os.dup(sys.__stderr__.fileno())
+    RUN.config = config
     RUN.is_going = True
+    faulthandler.dump_traceback_later, faulthandler.cancel_dump_traceback_later = end_run_later, take_time_limit_off
     set_time_limit(config)
     qInstallMessageHandler(pass_on_what_qt_says)
 
@@ -228,7 +242,8 @@ def pytest_configure(config: pytest.Config) -> None:
 def pytest_keyboard_interrupt() -> None:
     """
     WHAT:
-        Notes that the person has stopped the run by a Ctrl+C, or a test by pytest.exit().
+        Notes that the person has stopped the run by a Ctrl+C, or a test by pytest.exit(). Sets the time limit once
+        more, and lets Python's log be silent when it has nowhere to write to.
 
     WHY ADDED:
         The fixtures of the interrupted test end only when pytest is about to print its reports. The fence waited
@@ -237,13 +252,23 @@ def pytest_keyboard_interrupt() -> None:
     CALLED BY:
         → pytest, before these fixtures end
 
+    CALLS:
+        → self → set_time_limit()
+
     EDGE CASES HANDLED:
         - A test file could not be loaded → pytest calls this as well. No test has run then, so nothing hangs on it
+        - pytest has taken its limit off when it left the interrupted test → one of its fixtures whose end stands
+          still would hold the run for ever (tried)
+        - pytest has closed the output that the app's log writes to → a window that ends only now, as every one of the
+          driver's does, brought 56 lines of Python's complaints behind pytest's last line (tried)
 
     RETURNS:
         None
     """
     RUN.is_stopped = True
+    logging.raiseExceptions = False
+    if RUN.is_going:
+        set_time_limit(RUN.config)
 
 
 def pytest_unconfigure(config: pytest.Config) -> None:
@@ -317,7 +342,7 @@ def set_time_limit(config: pytest.Config) -> None:
         pytest sets its own limit for each test, and nothing sets one for what lies between and around them.
 
     CALLED BY:
-        → self → pytest_configure(), pytest_exception_interact(), pytest_unconfigure()
+        → self → pytest_configure(), pytest_exception_interact(), pytest_keyboard_interrupt(), pytest_unconfigure()
 
     EDGE CASES HANDLED:
         - The person has switched pytest's own limit off (-p no:faulthandler) → there is none here either:
@@ -336,6 +361,65 @@ def set_time_limit(config: pytest.Config) -> None:
         faulthandler.dump_traceback_later(
             seconds, exit=config.getini("faulthandler_exit_on_timeout"), file=RUN.error_output
         )
+
+
+def end_run_later(seconds: float, repeat: bool = False, file: Any = sys.stderr, exit: bool = False) -> None:
+    """
+    WHAT:
+        Stands in the place of faulthandler.dump_traceback_later, by which pytest and set_time_limit() set the time
+        limit (F11): when the time is over, a thread of Python's own ends the run, through end_this_run().
+
+    WHY ADDED:
+        Python's own limit is kept by a thread that does not have Python's lock. It ended the program, and with it the
+        thread that was computing and had the lock; then Qt cleared up, needed the lock for that, and waited for ever.
+        So a run with an endless loop in a test, in the app or in a worker wrote its list of threads and stood still for
+        good (tried; a run that only waited did end).
+
+    CALLED BY:
+        → pytest, before each test; self → set_time_limit()
+
+    CALLS:
+        → faulthandler → its own function of this name
+        → self → take_time_limit_off(); end_this_run(), from the thread, when the time is over
+
+    EDGE CASES HANDLED:
+        - The lock cannot be had: a function written in C never gives it back, such as a regular expression that
+          computes for ever, or Python is taking itself apart already → Python's own limit still comes, a little later.
+          It writes the list, and ends the program if Qt can clear up
+        - Only the list is wanted (exit=False) → Python's own limit alone, at its time
+        - The program comes to its end before → it does not wait for the thread (daemon)
+
+    ASSUMPTIONS:
+        - pytest looks both functions up in the module faulthandler at every test (so does pytest 9.1.1). Should a later
+          version keep them from its start, the check of a run that computes for ever turns red.
+
+    PARAMETERS:
+        They bear the names of Python's own function, because pytest calls it by them.
+
+    RETURNS:
+        None
+    """
+    take_time_limit_off()
+    if not exit:
+        dump_traceback_later(seconds, repeat=repeat, file=file)
+        return
+    dump_traceback_later(seconds + constants.SECOND_LIMIT_SECONDS, file=file, exit=True)
+    reason = constants.RUN_ENDED_BY_THE_TIME_LIMIT.format(seconds=seconds)
+    RUN.time_limit = threading.Timer(seconds, end_this_run, [reason])
+    RUN.time_limit.daemon = True
+    RUN.time_limit.start()
+
+
+def take_time_limit_off() -> None:
+    """
+    WHAT: Stands in the place of faulthandler.cancel_dump_traceback_later: nothing ends the run any more.
+    CALLED BY: pytest, after each test and when one has just failed; end_run_later(), for the limit before
+    RETURNS: Nothing.
+    """
+    cancel_dump_traceback_later()
+    if RUN.time_limit is not None:
+        RUN.time_limit.cancel()
+        RUN.time_limit = None
 
 
 def pass_on_what_qt_says(kind: int, _context: Any, message: str) -> None:
@@ -380,9 +464,12 @@ def end_this_run(reason: str) -> NoReturn:
         nothing, named the wrong test, or looked green.
 
     CALLED BY:
-        → self → _at_the_end_of_the_program(), pass_on_what_qt_says(), end_of_test()
+        → self → _at_the_end_of_the_program(), pass_on_what_qt_says(), end_of_test(); the thread of end_run_later()
 
     EDGE CASES HANDLED:
+        - Qt would clear up when the program ends, and may call code of ours for that, such as the listener to its
+          words → nobody gets to do anything any more: that code could wait for a thread that is gone already (tried:
+          with a test that printed for ever the run stood still)
         - pytest catches what is printed, and would never show it → written to the copy of the error output
         - What pytest itself has printed last still waits when the output goes into a file or a pipe → written out
           first. Otherwise the reports of all red tests were lost (tried)
@@ -400,7 +487,8 @@ def end_this_run(reason: str) -> NoReturn:
     where = constants.RUN_ENDED_WHERE.format(test=os.environ.get("PYTEST_CURRENT_TEST", "no test"))
     os.write(RUN.error_output, f"\n{reason}\n{where}\n".encode("utf-8", "backslashreplace"))
     faulthandler.dump_traceback(file=RUN.error_output)
-    os._exit(constants.EXIT_FAILED)
+    # Not os._exit(), after which Qt still clears up. The -1 stands for this program itself
+    ctypes.windll.kernel32.TerminateProcess(ctypes.c_void_p(-1), constants.EXIT_FAILED)
 
 
 @pytest.hookimpl(wrapper=True)
@@ -622,7 +710,8 @@ def fence_of_this_test(
           tmp_path would lie in the folder of the first test
         - The set-up of another fixture failed, so the body never ran → what was handed in is done here
         - The person has stopped the run → what was handed in is done, but nobody waits, and nothing is told of
-          this test: a failure here took the reports of all red tests away (tried), and the run is not green anyway
+          this test: a failure here took the reports of all red tests away (tried). Nobody counts such a run as green:
+          one of its last two lines says that it was stopped, even where pytest.exit() was given the exit code 0
         - Something was noted before this test began (in a fixture of a whole file, while a test file was
           loaded, or by a thread that has outlived its test) → it is not wiped but counts for this test,
           with words that say so: otherwise nobody would hear of it
@@ -804,7 +893,8 @@ def end_of_test(own_fence: OwnFence, has_failed: bool, is_over: bool = False) ->
           count for it
         - A call of detect_new_outlook() is noted only; it never fails a test (F5)
         - A worker is still at work straight after the body → a box that was announced may come with its end. It is
-          judged at the very end alone: before, chance decided whether the test was red (tried)
+          judged at the very end alone: before, chance decided whether the test was red (tried). The window may start
+          the worker only when it works here, as it does with the connection after a start: that counts as well
         - A worker needs more than a moment longer than its test → told, also when nothing comes of it: what the
           test has looked at was not the end of that work. After a failure it only follows from that: left out
         - The test has made a second Qt application, as main.main() does → the run ends here and names it. Qt
@@ -827,11 +917,14 @@ def end_of_test(own_fence: OwnFence, has_failed: bool, is_over: bool = False) ->
     failed_ends = fence.do_what_was_handed_in()
     late = workers_left_at_work(constants.MOMENT_SECONDS) if is_over else []
     still_at_work = workers_left_at_work(constants.WAIT_SECONDS) if late else []
+    known = dict(WORKERS)
     # Asked before the window works: what a worker has said that has ended by now is handled there
     may_come_yet = not is_over and not has_failed and workers_at_work() != []
     let_the_window_work()
     own_fence.is_judged = True
     own_fence.has_failed |= has_failed
+    # The window has started one only now. Whether it still works would be chance: nobody has heard of its end yet
+    may_come_yet |= not is_over and not has_failed and dict(WORKERS) != known
 
     findings = [constants.BEFORE_THIS_TEST + finding for finding in own_fence.noted_before]
     own_fence.noted_before.clear()

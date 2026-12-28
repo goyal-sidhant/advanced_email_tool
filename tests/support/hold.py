@@ -24,11 +24,16 @@ HOW A TEST USES IT:
 - It never makes a Hold itself. It asks for one: outlook.hold_send(3), app.park_at_pause(2), app.hold_next_scan().
 - Then in this order: the click that starts the worker, hold.wait_until_reached(), what is to be looked at or done
   meanwhile, hold.release(), and a wait for the end: a worker that is let go needs a moment.
+- Only the fixture `outlook` and the driver let holds go when a test ends. A test that makes a pretend Outlook of its
+  own, and uses it without the driver, calls its release_holds(drop=True) itself: otherwise a worker left at such a hold
+  waits out its 30 seconds, and the harmless test that is running then is red (tried).
 
 CHANGE LOG:
 | Date       | Change  | Why                                                                       |
 |------------|---------|---------------------------------------------------------------------------|
 | 27-12-2026 | Created | Sub-phase 0.1, part B: what happens during a run must not depend on speed |
+| 28-12-2026 | Changed | A wait can have a time of its own (point 138)                             |
+| 28-12-2026 | Changed | Only descriptions (plan of 0.1, 16.8, points 109 and 110)                 |
 """
 
 # Group 1: Python standard library
@@ -50,7 +55,7 @@ def take_holds_that_ran_out() -> list[str]:
     """
     WHAT: The holds that have waited out their time since the last look, by their names. Forgets them.
     WHY ADDED: The worker has gone on by itself, so what the test saw after that was chance: the test must fail.
-    CALLED BY: tests/conftest.py → what_was_noted(), at each of the fence's four looks (F9)
+    CALLED BY: tests/conftest.py → what_was_noted(), at each of the fence's five looks (F9)
     RETURNS: Such as ["hold_send(2)"]; mostly nothing.
     """
     taken = list(_ran_out)
@@ -71,7 +76,7 @@ def let_the_window_work() -> None:
             application.processEvents()
 
 
-def wait_until(condition: Callable[[], bool], what: str | Callable[[], str]) -> None:
+def wait_until(condition: Callable[[], bool], what: str | Callable[[], str], seconds: float | None = None) -> None:
     """
     WHAT:
         Waits until the condition holds, and lets the window work meanwhile. Fails after 5 seconds.
@@ -90,20 +95,24 @@ def wait_until(condition: Callable[[], bool], what: str | Callable[[], str]) -> 
     EDGE CASES HANDLED:
         - The condition holds at once → nothing is handled any more: whoever needs that lets the window work himself
         - The test has replaced time.sleep or the clock → the genuine ones are used here
+        - The test has shortened constants.WAIT_SECONDS, to see a wait in vain → that counts, but not for a wait with a
+          time of its own
 
     PARAMETERS:
         condition (Callable[[], bool]): what is waited for; asked again and again.
         what (str | Callable[[], str]): the same in words, for the failure; a function is asked only then.
+        seconds (float | None): how long; None is constants.WAIT_SECONDS, as it stands at that moment.
 
     RETURNS:
         None. Raises AssertionError when the time is over.
     """
     __tracebackhide__ = True
-    ends_at = monotonic() + constants.WAIT_SECONDS
+    seconds = constants.WAIT_SECONDS if seconds is None else seconds
+    ends_at = monotonic() + seconds
     while not condition():
         if monotonic() > ends_at:
             words = what() if callable(what) else what
-            raise AssertionError(f"Waited {constants.WAIT_SECONDS:g} seconds in vain for {words}")
+            raise AssertionError(f"Waited {seconds:g} seconds in vain for {words}")
         let_the_window_work()
         sleep(constants.DRIVER_LOOK_AGAIN_SECONDS)
 
