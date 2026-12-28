@@ -133,8 +133,11 @@
      `Phase 0.1 points left open.md`: read there the rows that name the sub-phase you begin.
    - **The author wants it lean (28-12-2026, Decided 53):** no rounds of checkers beyond the nine steps, and for 0.1
      one pass by Codex in the place of .5 and .6 (Decided 54: GPT-6.3-Astra at Ultra).
-   - **Next:** .3, the gate (three whole runs in a clean copy, the run beside a decoy folder, the golden emails
-     compared); then Codex's one pass, its answers (.7, .8), and the sitting of .9 with the author: T7 and the
+   - **Step .3, the gate, is passed (28-12-2026):** three whole runs in a clean copy, the run beside a decoy folder, and the
+     golden emails, whose two workings-out and the app agree in all 180 values (`Phase 0.1 fence proof.md`, `Phase 0.1
+     golden re-count.md`). No disputes, so .4 is skipped.
+   - **At work:** Codex's one pass (brief and report in `C:\Apps-dev\_claude-scratch`, `coder\codex_one_pass.md` and
+     `codex\`). **Then:** its answers (.7, .8), and the sitting of .9 with the author: T7 and the
      practice window. Tell them before T7: open Outlook first (points 191, 193 and 194 of the list).
    - **How a test writer is started:** always a new
      sub-agent with a clean slate, on Opus 5.6 (state the model). The message that starts it names the step and
@@ -225,6 +228,9 @@
   pass, 1 is skipped (T7); five new faults of the app written down (G205 to G209); no app file changed.
 - 28-12-2026 | 0.1.2 Tests first | done | What eleven fresh checkers found is settled or left open on purpose (68 small
   points); 852 tests pass, 1 is skipped (T7); no app file changed. Next: .3, the gate.
+- 28-12-2026 | 0.1.3 Code (here: the gate) | done | Three whole runs in a row, each 852 passed and 1 skipped; the run beside a
+  decoy refused; the golden emails agree. Step .4 is skipped: no disputes.
+- 28-12-2026 | 0.1.5 and .6, one pass by Codex | in progress | GPT-6.3-Astra at Ultra, as its session log says.
 
 ## Hard-won lessons
 

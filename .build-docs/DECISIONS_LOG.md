@@ -839,6 +839,9 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
   and the last settling still to come; no app file changed.
 - 28-12-2026 | 0.1.2 Tests first | done | 852 tests pass, 1 is skipped (T7); 68 small points left open on purpose; no app
   file changed. Next: .3, the gate.
+- 28-12-2026 | 0.1.3 Code (here: the gate) | done | Three whole runs in a row and the run beside a decoy; the golden emails
+  agree in all 180 values. Step .4 skipped: no disputes.
+- 28-12-2026 | 0.1.5 and .6, one pass by Codex | in progress | GPT-6.3-Astra at Ultra.
 
 ### Exchanges
 
@@ -1161,3 +1164,14 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
   54. **Codex on GPT-6.3-Astra at Ultra (author, 28-12-2026)** for this pass. The author's Codex settings name GPT-6.2-Astra at
       Ultra; Claude asks for 6.3 in this one job and leaves the settings alone. So the rule "never pass `--model`" (CLAUDE.md,
       *Roles*) has this one exception, at the author's word. Whether 6.3 becomes the standard is the author's to say.
+
+#### 28-12-2026 | Session 2 | After Message 11: step .3, the gate
+- **Built:** nothing; step .3 of 0.1 changes no app file. On commit 3b55063, in a clean copy, the whole suite ran three times in a
+  row: each time 852 passed and 1 skipped (T7), nothing new, gone or changed. The run beside a made-up data folder refused with
+  exit code 4 and left that folder as it was (`Phase 0.1 fence proof.md`).
+- **The golden emails:** the first working-out, the second one (made by another helper from four texts alone, and sealed until
+  now) and the app agree in all 180 values. 22 of them no rule in words settles; there today's behaviour is written down
+  (`Phase 0.1 golden re-count.md`, with the second helper's script beside it).
+- **Step .4 is skipped:** no dispute.
+- **Codex** began its one pass (Decided 53) on a clean copy of the same commit. Its own session log names `gpt-6.3-astra` and
+  `ultra` (Decided 54).

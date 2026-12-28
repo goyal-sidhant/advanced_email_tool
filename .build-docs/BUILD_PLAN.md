@@ -19,7 +19,7 @@
 
 | Sub-phase | .1 Plan | .2 Tests | .3 Code | .4 Disputes | .5 Break-it | .6 Review | .7 Answers | .7b | .8 Settle | .9 Close |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 0.1 The safety net | done 26-12-2026 | done 28-12-2026 | — | — | — | — | — | — | — | — |
+| 0.1 The safety net | done 26-12-2026 | done 28-12-2026 | done 28-12-2026 (the gate) | skipped: no disputes | one pass by Codex, in progress | with .5 | — | — | — | — |
 | 1.1 Safe buttons | — | — | — | — | — | — | — | — | — | — |
 | 1.2 The record of a run | — | — | — | — | — | — | — | — | — | — |
 | 1.3 A failed save, a changed email | — | — | — | — | — | — | — | — | — | — |
@@ -28,8 +28,8 @@
 commit and a stop. Part A, the fence, is done: a test run can no longer touch the office's data or the
 real Outlook. **Done in the night of 27 to 28-12-2026, at your word:** parts B to E, that is the pretend
 Outlook, the made-up office, the helper that drives the real window, all checks of the app, and your two
-tools: 852 checks pass. Next come the final proof (.3), one pass by Codex in the place of .5 and .6 (your
-word of 28-12-2026: keep it lean), and your sitting. Then 1.1 begins.
+tools: 852 checks pass. The final proof (.3) is made too. Codex makes one pass now, in the place of .5 and .6
+(your word of 28-12-2026: keep it lean); then comes your sitting. Then 1.1 begins.
 
 ---
 
