@@ -382,7 +382,8 @@ S-CANCEL2, S-STOP3 and S-ERRORS2 are the standard starts of 0.1. "Waiting" is a 
 - `buttons()` also names the Refresh beside "Send from".
 - A worker can be held after it has told its result, and the driver can wait for what the window does by itself (closing included) **before** it lets its own threads go: otherwise the clean-up of the driver hides a wait the app has forgotten. A window counts as closed when its close was accepted, never because it is hidden: before a restart it is hidden all the time.
 - Three proofs of the helpers look at the emails while a folder is half read (`test_readings_wait_at_their_hold` in two variants, `test_held_folder_hands_out_its_files_by_name`). From now on nothing counts before the reading has
-  ended: they look at where the reading stands, not at the emails.
+  ended: they look at where the reading stands, not at the emails. A fourth one (`test_close_knows_by_itself_whether_a_run_goes`, its first variant) closes a window that has lost sight of a run which stands at a hold: the app now waits
+  for that run's thread before it closes (P61), so the proof lets the hold go meanwhile.
 - `tests/manual/practice_window.py` (point 238): in the small window, above the list of clients, a button `Load a made-up list, letter and files`, and beside it `Then open 6. Send in the big window and click Start Sending.`
   A click lets the app load the made-up profile `audit.json` in its own way, without a file window, and puts tab 1 in front; during a run it does nothing.
 
@@ -543,7 +544,7 @@ writes that into the evidence file. **Nothing else of the 865 may turn red.**
 | `test_closing_during_a_run[no, yes]` | The text of 12; Yes as in Section 10, *Closing* |
 | `test_letter_changed_after_start[during the run]` (point 154), `test_restart_and_kill_differ[restart parked]` (point 159) | The line above the tabs; the marker goes |
 | `tests/test_send_ux.py::test_finish_with_failures_offers_retry_of_only_failed_rows`, `tests/test_tab_send_resume.py::test_resume_continues_checkpoint_and_sends_only_remaining` | The question is answered with Yes |
-| The three proofs of the helpers of 10.1 | As said there |
+| The four proofs of the helpers of 10.1 | As said there |
 
 Of the points left open in 0.1 that name 1.1, these are taken in above: 154, 159, 160, 161, 178 (in `test_no_changes_nothing` and `test_nothing_else_starts_during_a_test_email`), 189, 199, 200, 209, 238. The
 others (181, 183, 208, 210, 211, 220) are small; the test writer takes them along where the same check is being changed anyway, and leaves the rest.
