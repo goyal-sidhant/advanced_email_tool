@@ -1303,6 +1303,7 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
   each noticed. The whole suite: 1185 passed, 1 skipped of 1186. Next: the question to the author whether a second review by Codex is wanted (.7b).
 - 02-01-2027 | 1.1.9 Close | in progress | The version is raised to 1.9.0 and `CHANGELOG.md` has its entry, so that the author sees the new number in the sitting. The coder has gone through
   every step of the sitting with real windows on an invisible desktop. Waiting for the author: a second review (.7b), and the sitting.
+  Meanwhile, tests and documents only: three checks for rules that no check had held (the coder's own sweep), and a line for each of the coder's checks in the evidence file.
 
 ### Exchanges
 

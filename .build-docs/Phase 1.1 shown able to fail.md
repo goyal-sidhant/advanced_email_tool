@@ -517,3 +517,36 @@ Codex's were green from the start, and no paper says that anybody has seen them 
 | `test_abandoned_scan_error_cannot_release_retry_or_supply_its_files` | P52, C31 | The error of a reading that was given up ends the waiting |
 | `test_worker_error_does_not_hide_a_failure_from_new_session` | P63, Q34 | After an error of the worker nobody keeps whose email had failed |
 | `test_two_changes_of_mind_after_cancel_do_not_cancel_twice` | P65 | Closing cancels a run that was cancelled already once more |
+
+---
+
+## 8. Codex's checks and the coder's own (steps .3b to .9): a line for each
+
+**Codex's** (`tests/test_breakit_1_1_client_mail.py`): ten were red on commit `80ef791`, each for the reason its number has in `Phase 1.1 Codex break-it checks.md`; the other four have their planted fault in Section 7.
+
+**The coder's** (`tests/test_regressions_1_1.py`, 19 checks, 33 with their variants). Nearly all were written before the repair, and red on the code as it was; the independent checker of step .7 has seen them red there too.
+
+| Check | Variants | What was wrong, or the fault that was planted | Seen red |
+|---|---|---|---|
+| `test_tab_keys_do_nothing_while_the_window_waits_to_close` | 3 | The keys hung on the window itself, which stays alive | yes: all 3, on `7bdce04` |
+| `test_line_under_the_folder_says_that_it_is_being_read` | — | The line and the bar were set only when the new reading began | yes, on `7bdce04` |
+| `test_capitals_of_a_sheet_name_make_no_other_list` | — | The names of two sheets were compared with their capitals | yes, on `7bdce04` |
+| `test_progress_file_that_cannot_be_read_is_said_plainly` | — | `resume_session()` was asked for the reason | yes, on `80ef791` |
+| `test_nothing_starts_beside_what_began_meanwhile` | — | No second look after the Yes | yes, on `80ef791` |
+| `test_answer_during_the_last_log_line_is_not_cut_off` | — | The last line of the log was written after the look at Outlook | yes, on `26c3529` |
+| `test_new_session_while_a_workbook_is_read_harms_nothing` | 2 | A result without a sheet was taken in | yes: both, on `26c3529` |
+| `test_lock_at_any_read_of_the_progress_file_is_said_plainly` | 7 | Each read was trusted; the reason was found in two looks | yes: (1) on `80ef791`; (2), (3), (4) on `26c3529`; the three pairs on `2e3bd49` |
+| `test_lock_after_the_yes_forgets_no_failed_client` | — | The tab did not keep which run its failed clients belong to | yes, on `26c3529`; and with that rule alone taken out of the code of now |
+| `test_no_to_the_second_question_keeps_the_app_open` | — | Another request to close was accepted while the question stood open | yes, on `26c3529` |
+| `test_each_click_saves_its_own_session` | — | All clicks shared one saved session | yes, on `26c3529` |
+| `test_folder_counts_as_being_read_until_its_files_are_taken_over` | — | The mark went before the files were taken over | yes, on `26c3529` |
+| `test_stopped_preview_run_names_the_button_it_was_begun_with` | 3 | The box named *Start Sending* for every run | yes: resume, retry, on `26c3529` (`start` holds the approved words) |
+| `test_another_run_in_the_place_of_the_one_asked_about` | — | Only the waiting clients were compared, not the run | yes, on `2e3bd49` |
+| `test_worksheet_box_still_works_after_a_no` | — | Planted: the box stays deaf after the No | yes |
+| `test_closing_waits_for_a_reading_that_is_only_ending` | 2 | Planted: closing waits for neither reading | yes: both |
+| `test_time_left_counts_the_pauses_to_come` | 2 | The pause that follows was not counted | yes: both, on `2e3bd49` |
+| `test_each_run_counts_and_names_for_itself` | 2 | Planted, one at a time: the button, and the numbers, are left over from the run before | yes: each its own |
+| `test_second_resume_after_a_restart_loses_no_failed_client` | — | Planted: the tab does not keep the run after the first Resume | yes |
+
+**The coder's sweep** (small changes in every line of 1.1, one at a time, in throwaway copies; more than 500 in all): what nobody noticed in the end are starting values that are set again before anybody reads them, two lines that clear what is clear already, and borders of
+numbers that only look different (50 letters of a subject, or 51).

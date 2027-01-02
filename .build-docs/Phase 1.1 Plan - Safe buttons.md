@@ -700,5 +700,5 @@ and a *Refresh* after only the capitals of the sheet's name had changed in Excel
 - **P69. A workbook that *New Session* has closed is not taken in.** Its result has no sheet any more. (G98 is another thing and stays as it is.)
 - Every question about closing is asked in one place (`_ask_about_closing()`); while it stands open, nothing else closes the window.
 - Two lines that did nothing are gone (the coder's own sweep: small changes in every line of 1.1, each in a throwaway copy). It also showed that no check noticed when the Worksheet box stayed deaf after a No, or when closing did not wait for
-  a reading that is only ending; both have their check now.
+  a reading that is only ending, when a run in Preview mode named the button or went on with the numbers of the run before, and when a second Resume after a restart looked into the record once more; all have their check now.
 - **P70. The time left counts the pauses still to come.** With a pause of 10 seconds the line said `about 0s left` during the whole first pause. Older than 1.1; seen by the coder on a walk through the steps of the sitting.

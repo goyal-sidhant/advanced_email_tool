@@ -25,6 +25,8 @@ From the coder's own sweep (small changes in every line of 1.1 that no check not
 - test_worksheet_box_still_works_after_a_no                (guards what was right already)
 - test_closing_waits_for_a_reading_that_is_only_ending     (the same)
 - test_time_left_counts_the_pauses_to_come
+- test_each_run_counts_and_names_for_itself                (guards what was right already)
+- test_second_resume_after_a_restart_loses_no_failed_client (the same)
 
 DEPENDS ON:
 - tests/conftest.py → the fixtures `app`, `office`, `outlook`, `dialogs`
@@ -524,3 +526,62 @@ def test_closing_waits_for_a_reading_that_is_only_ending(what, app, office):
         wait_until(lambda: not app.window.tab_attachments.is_reading_folder(), "the window to take the files in")
     assert app.window.close()
     assert app.wait_until_closed() == []
+
+
+@pytest.mark.parametrize("end", ["stopped", "broken off"])
+def test_each_run_counts_and_names_for_itself(end, app, outlook, monkeypatch):
+    """
+    7.2, 8.6: a run in Preview mode begun with Start, after a real run that was continued with Resume. Its box names its own
+    button, and its numbers are its own. (No check noticed when either was left over from the run before.)
+    """
+    app.ready_to_send()
+    app.run_cancelled_after(2)
+    app.click_resume()
+    app.wait_run_end()
+
+    app.set_preview_mode(True)
+    if end == "stopped":
+        for address in ("asha@example.com", "bharat@example.com", "chandra@example.com"):
+            outlook.refuse(address)
+        app.click_start()
+        box = app.wait_run_end(constants.TITLE_PREVIEW_STOPPED)
+        assert box.text.endswith("Please check Outlook, then click Start Sending again.")
+        return
+    pause = app.park_at_pause(1)
+    app.click_start()
+    pause.wait_until_reached()
+
+    def break_off(*arguments, **named):
+        """The next email is never handed over."""
+        raise RuntimeError("made-up error between two emails")
+
+    monkeypatch.setattr(app.send_tab.outlook_sender, "send_email", break_off)
+    pause.release()
+    box = app.wait_run_end(constants.TITLE_SEND_ERROR)
+    assert box.text.endswith("\n\n1 email was opened in Outlook. Nothing was sent.")
+
+
+def test_second_resume_after_a_restart_loses_no_failed_client(app, outlook):
+    """
+    P62: after a restart the first Resume takes the clients whose email had failed from the record. From then on the tab knows
+    them by itself: Bharat is not ticked any more at the second Resume of this run, and stays behind Retry all the same.
+    """
+    app.ready_to_send()
+    outlook.refuse("bharat@example.com", times=1)
+    app.run_cancelled_after(2)
+    app = app.restart("yes")
+    app.open_send_tab()
+
+    pause = app.park_at_pause(1)
+    app.click_resume()
+    pause.wait_until_reached()
+    app.click_cancel()
+    pause.release()
+    app.wait_run_end(box=None)
+    app.tick([0, 2, 3, 4, 5, 6, 7])
+    app.open_send_tab()
+    app.click_resume()
+    app.wait_run_end()
+
+    assert app.send_tab.get_failed_clients() == ["bharat@example.com"]
+    assert app.buttons()["retry"]["text"] == "↻ Retry 1 Failed" and app.buttons()["retry"]["shown"]
