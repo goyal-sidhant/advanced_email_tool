@@ -1294,7 +1294,10 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
   fails, a client whose email had failed before it stays behind *Retry Failed* (BH1). The whole suite: 1134 passed, 1 skipped of 1135.
 - 02-01-2027 | 1.1.5 Break-it tests | done | Codex wrote 14 checks (`tests/test_breakit_1_1_client_mail.py`); 10 failed: eight real defects, two of them serious, and two
   cases on which the plan is silent. Report word for word, with each failure sorted: `Phase 1.1 Codex break-it checks.md`.
-- 02-01-2027 | 1.1.6 Fixes + code review | in progress | All ten are repaired (P66, P67); the whole suite: 1150 passed, 1 skipped of 1151. Next: Codex reviews all code of 1.1.
+- 02-01-2027 | 1.1.6 Fixes + code review | done | All ten are repaired (P66, P67). Codex's review of all code of 1.1 (`Phase 1.1 Codex code review.md`): nine findings, two of
+  them blocking: an answer of Outlook during the last log line of a forced end was lost, and *New Session* while a workbook is being read could end the program.
+- 02-01-2027 | 1.1.7 Answers | in progress | Seven findings are repaired, each with a check that was red first (P68, P69); one goes to the test writer, one is left with its
+  reason. The whole suite: 1165 passed, 1 skipped of 1166. Next: an independent checker rebuilds each scenario on the old and the new code.
 
 ### Exchanges
 

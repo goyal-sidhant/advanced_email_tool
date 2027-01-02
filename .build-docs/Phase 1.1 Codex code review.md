@@ -141,3 +141,24 @@ Cancel or close during the delay between two emails.
 
 Codex session ID: 01a2d570-d2de-7643-9c3c-99cbc1463ebe
 Resume in Codex: codex resume 01a2d570-d2de-7643-9c3c-99cbc1463ebe
+
+---
+
+## The answers of the coder (step .7, 02-01-2027)
+
+Each finding was made to happen first, by a check that is red on commit `26c3529` and green on the repaired code (`tests/test_regressions_1_1.py`, under the number of the finding), and then repaired.
+
+| No. | Weight | Right? | What was done |
+|---|---|---|---|
+| 1 | blocking | yes | The place of the window and the last line of the log are written first; Outlook is looked at last, and nothing that may be slow stands between that look and the end. If Outlook has answered after all, the log says so, and the app waits until that is noted down. What is left is the instant between the look and the end of the program itself; the log and the question say then that nobody knows whether that email went |
+| 2 | blocking | yes, and new with 1.1 | A result whose workbook was closed by *New Session* counts for nothing: nothing of it comes into the window, and the app goes on working. Checked at both moments. (A list that was asked for before *New Session*, and is read only after it, still comes back: G98, not decided) |
+| 3 | should fix | yes | All four reads of one click are looked after: the second one (nobody seems to be waiting although the first had counted some) and the two after the Yes (the rows must be the same as at the click) bring the same true message, nothing is sent, and the next click works. So the run is not continued either when it has gone on elsewhere while the question stood open. The tab keeps by itself which run its failed clients belong to, so a click that breaks off does not use up the one look into the record after a restart. **Left:** when only the fourth read fails, `data/checkpoint.py` still writes `0 emails remaining` into the app's log; 1.1 does not change that file, and 1.2 replaces it |
+| 4 | should fix | yes | While one of the two questions about closing stands open, another request to close does nothing |
+| 5 | should fix | yes, but nobody can bring it about by hand | Each click gets the function that saves its own session, and hands it on |
+| 6 | should fix | yes, but nobody can bring it about by hand | The folder counts as being read until its files are taken over |
+| 7 | should fix | yes | The box names the button the run was begun with: `Resume Previous`, `Retry`, or, as the author has approved it, `Start Sending`. The two other forms follow from that text (Assumption AN); the author sees them in the sitting |
+| 8 | should fix | yes | It is a check of the test writer: handed on to step .8 |
+| 9 | minor | yes, and left | In the pause between two emails nothing is in hand, and a cancel ends the pause within a tenth of a second. For a real run these are the words of version 1.8.0, and the line is followed at once by `Operation cancelled by user`. Nothing wrong follows from it |
+
+**Handed to the test writer (step .8):** finding 8; and the words that steps .6 and .7 have added to the plan's Section 7.2 (`RUN_CANNOT_BE_READ`, no. 17 for the other two buttons, the end of a run in Preview mode that breaks
+off): they are held by the coder's own checks and by one of Codex's, not by `tests/test_send_texts.py`.

@@ -453,6 +453,8 @@ class TabExcel(QWidget):
             - It could not be read → the list on the screen stays, and so does what the Send tab holds of it
             - The same file, sheet and start as before (Refresh) → the same list: another_list_opened is not told
             - The first list of this window, or after New Session → there is no list before
+            - New Session has closed the workbook while it was being read, or before its result arrived → the result has
+              no sheet any more, and counts for nothing
 
         PARAMETERS:
             ok (bool), error (str): what the worker tells.
@@ -470,6 +472,13 @@ class TabExcel(QWidget):
             self._is_loading = False
             self.row_count_label.setText("")
             show_error(self, "Error Loading File", error)
+            self.reading_ended.emit()
+            return
+
+        if self.excel_handler.worksheet is None:
+            self._is_loading = False
+            self.excel_handler.close()
+            self.row_count_label.setText("")
             self.reading_ended.emit()
             return
 

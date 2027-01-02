@@ -369,11 +369,14 @@ class TabAttachments(QWidget):
         RETURNS:
             None
         """
-        self._is_scanning = False
         if self._scan_worker.is_given_up():
+            self._is_scanning = False
             self._read_what_is_chosen_now()
             return
-        count, message = self.attachment_matcher.take_over(self._scan_worker.reading)
+        try:
+            count, message = self.attachment_matcher.take_over(self._scan_worker.reading)
+        finally:
+            self._is_scanning = False  # not before: until then a click on a send button has to wait
         self.progress_bar.setVisible(False)
         self.scan_btn.setEnabled(self.is_dynamic_enabled())
         # Add hint about Rescan button
@@ -418,7 +421,6 @@ class TabAttachments(QWidget):
         if self.attachment_matcher.directory:
             self._scan_folder()
             return
-        self.progress_bar.setVisible(False)
         self.reading_ended.emit()
 
     def wait_for_ended_thread(self) -> None:

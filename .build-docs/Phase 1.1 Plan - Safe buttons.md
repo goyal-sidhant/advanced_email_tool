@@ -178,6 +178,7 @@ All of them stand in `ui/send_texts.py`. `\n` is a new line. Numbers and address
 | *Resume Failed*, when the progress file cannot be read at the click (another program holds it) | `The saved progress of this run could not be read just now. Please try again in a moment.` (The other two reasons as today) |
 | A run in Preview mode that breaks off with an error | The line and the status line as 16 (without `then the run was cancelled`), and the same sentence below the error in the box `Send Error` |
 | The status line after 17 | As 16 with failures: `2 emails were opened in Outlook, 3 could not be opened. Nothing was sent.` |
+| 17, when the run was begun with another button than *Start Sending* | `… Please check Outlook, then click Resume Previous again.` · `… then click Retry again.` |
 | The signs in front of the lines of a run in Preview mode | 15 `ℹ` · the line after Cancel `⚠` (as today) · the last line `ℹ`, with failures `⚠` · 17 `✗` |
 | Above the progress list after a run in Preview mode | `Opened: 8/8` (opened / opened and failed) |
 | The app's log | `Batch complete: 8 displayed, none sent, 0 failed, cancelled=False`; the stop: `Stopped after 3 consecutive failures — Outlook may be unavailable. Nothing was sent.`; closed while Outlook was busy: `Closed while Outlook was still opening the email to …; nothing was sent` |
@@ -224,6 +225,7 @@ clients with the same address are two entries. Clients are counted by these entr
 | `ask_before_another_list(addresses) -> str` · `note_failed_clients(addresses) -> str` | 14 · its form for the other two questions |
 | `describe_opened_email(address) -> str` · `describe_email_being_opened(address, current, total) -> str` · `describe_opening(current, total, time_left: str) -> str` | 15 · the two status lines |
 | `describe_preview_end(opened_count: int, fail_count: int, is_cancelled: bool) -> str` | 16 in its four forms |
+| `describe_preview_stop(button: str) -> str` | 17, naming the button the run was begun with: `BUTTON_START`, `BUTTON_RESUME` or `BUTTON_RETRY` |
 
 ### 8.3 `core/attachment_matcher.py`
 
@@ -332,12 +334,12 @@ hidden while a run goes. After a worker error neither comes back by itself; when
   After the Yes the leftovers of the Send tab go; after Load Profile tab 1 is in front.
 - **Another list:** `may_leave_list` asks 14 when `get_failed_clients()` names somebody; `another_list_opened` clears the leftovers.
 - **Closing** (`closeEvent`): no run → as today. A run: 12. No → everything goes on. Yes → the run is cancelled, the tabs and the menus are greyed out, the line
-  at the bottom says what it waits for, and when `run_told` comes the window closes by itself. A second click on the X does nothing, also while the box at the end of the run stands open. If the run has ended
+  at the bottom says what it waits for, and when `run_told` comes the window closes by itself. A second click on the X does nothing, also while the box at the end of the run or one of the two questions stands open. If the run has ended
   while the question stood open, the window closes at once. The thread of the run is waited for before the window goes.
 - **30 seconds after the Yes**, and every 30 seconds after that:
   - Outlook has no email in hand, because the app is still noting its answer down → it goes on waiting, without a question.
   - Otherwise everything can be used again, and 13 is asked. **No** → the app stays open, also when the run has ended meanwhile; the run ends as cancelled, and Resume offers the others. The clock stops: 13 comes again only after another click on the X and another Yes. **Yes** → looked at once more: the
-    run has ended → the window closes as usual; the place of the window is saved (that may take a moment, in which Outlook may answer); then Outlook is looked at last: it has answered and the app is noting that down → it waits again as after the first Yes; it still has the email → the log says `Closed while Outlook was still busy with the
+    run has ended → the window closes as usual; the place of the window is saved and the last line of the log is written (either may take a moment, in which Outlook may answer); then Outlook is looked at last: it has answered and the app is noting that down → the log says so too, and it waits again as after the first Yes; it still has the email → the log says `Closed while Outlook was still busy with the
     email to …: nobody knows whether it went`, **the session stays as it was saved when the run started**, and the program ends at once (`_end_program()`).
 - The clock of these 30 seconds stops when the run ends, so a box about the run that nobody has closed yet does not bring 13.
 
@@ -687,3 +689,10 @@ and a *Refresh* after only the capitals of the sheet's name had changed in Excel
 - A list counts as being read until its rows, columns and ticks stand in the window, and the mark goes also when something breaks on the way.
 - *Rescan* and *Generate Report* stay grey when the client files were switched off during a reading (older than 1.1; its place was rewritten here).
 - The status line keeps `Sending test email...` when another list is opened meanwhile.
+
+**Made at step .7, after Codex's review** (`Phase 1.1 Codex code review.md`: nine findings, two of them blocking; seven repaired in the code, one handed to the test writer, one left with its reason):
+
+- **P68. The run a Resume goes on with must be the one of its question.** After the Yes the record is read once more; if other clients are waiting now than at the click, nothing is sent, and the next click asks anew.
+- **P69. A workbook that *New Session* has closed is not taken in.** Its result has no sheet any more. (G98 is another thing and stays as it is.)
+- Every question about closing is asked in one place (`_ask_about_closing()`); while it stands open, nothing else closes the window.
+- Two lines that did nothing are gone (the coder's own sweep: small changes in every line of 1.1, each in a throwaway copy). It also showed that no check noticed when the Worksheet box stayed deaf after a No; it has its check now.

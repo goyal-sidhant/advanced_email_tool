@@ -50,6 +50,7 @@ class MainWindow(QMainWindow):
         self.auto_save_manager = AutoSaveManager(self.session_manager)
         # The person wants to close, and the window waits for the email in hand, but not for ever
         self._is_closing = False
+        self._is_asked_about_closing = False  # one of the two questions about closing stands open
         self._close_timer = QTimer(self)
         self._close_timer.setSingleShot(True)
         self._close_timer.timeout.connect(self._ask_to_close_anyway)
@@ -887,7 +888,8 @@ class MainWindow(QMainWindow):
             → self → _ask_to_close_anyway(), when Outlook does not finish that email in time
 
         EDGE CASES HANDLED:
-            - Closed once more while it waits, also while the box at the end of the run stands open → nothing new happens
+            - Closed once more while it waits, or while a question about closing or the box at the end of the run stands
+              open → nothing new happens
             - The run has ended while the question stood open → closes at once
             - The email in hand was the last one → the box at the end of the run comes first, as always
 
@@ -897,19 +899,13 @@ class MainWindow(QMainWindow):
         RETURNS:
             None
         """
-        if self._is_closing:
+        if self._is_closing or self._is_asked_about_closing:
             event.ignore()
             return
 
         # Check if sending
         if self.tab_send.is_sending():
-            reply = QMessageBox.question(
-                self,
-                send_texts.TITLE_SENDING_IN_PROGRESS,
-                send_texts.ask_to_close(self.tab_send.is_preview_run()),
-                QMessageBox.Yes | QMessageBox.No
-            )
-            if reply != QMessageBox.Yes:
+            if not self._ask_about_closing(send_texts.ask_to_close(self.tab_send.is_preview_run())):
                 event.ignore()
                 return
             if self.tab_send.is_sending():
@@ -927,6 +923,20 @@ class MainWindow(QMainWindow):
         self._save_window_place()
         self.logger.info("Application closing")
         event.accept()
+
+    def _ask_about_closing(self, question: str) -> bool:
+        """
+        WHAT: Asks one of the two questions about closing during a run.
+        WHY ADDED: Somebody who asked to close once more while it stood open could close the window before the answer, and a
+                   No did not count any more.
+        CALLED BY: closeEvent(), _ask_to_close_anyway()
+        RETURNS: Whether the answer was Yes.
+        """
+        self._is_asked_about_closing = True
+        try:
+            return show_question(self, send_texts.TITLE_SENDING_IN_PROGRESS, question)
+        finally:
+            self._is_asked_about_closing = False
 
     def _save_window_place(self) -> None:
         """
@@ -969,7 +979,6 @@ class MainWindow(QMainWindow):
         RETURNS: Nothing.
         """
         self._is_closing = is_closing
-        self._close_timer.stop()
         self.centralWidget().setEnabled(not is_closing)
         self.menuBar().setEnabled(not is_closing)
         self.status_bar.showMessage(
@@ -1001,7 +1010,8 @@ class MainWindow(QMainWindow):
         EDGE CASES HANDLED:
             - Outlook has answered, and the app is still noting that down on a slow disk → it goes on waiting: closed now,
               it would not know of an email that went, and Resume would send it again. The same after a Yes, and when
-              Outlook answers while the place of the window is being saved: so that comes first, and the look at Outlook last
+              Outlook answers while the place of the window or the last line of the log is being written: so these come
+              first, and the look at Outlook last
             - The run has ended while this question stood open → after a Yes the window closes in the usual way
             - No → the app stays open; the run is cancelled, and Resume Previous offers the others when it has ended
             - The program ends here → the session stays as it was saved when the run started (C33)
@@ -1015,21 +1025,21 @@ class MainWindow(QMainWindow):
             return
         self._set_closing(False)
         is_preview = self.tab_send.is_preview_run()
-        if not show_question(
-            self, send_texts.TITLE_SENDING_IN_PROGRESS, send_texts.ask_to_close_anyway(address, is_preview)
-        ):
+        if not self._ask_about_closing(send_texts.ask_to_close_anyway(address, is_preview)):
             return
         if not self.tab_send.is_sending():
             self.close()
             return
         self._save_window_place()
-        if self.tab_send.get_address_in_hand() is None:
-            self._close_when_run_has_ended()
-            return
         self.logger.warning(
             f"Closed while Outlook was still opening the email to {address}; nothing was sent" if is_preview
             else f"Closed while Outlook was still busy with the email to {address}: nobody knows whether it went"
         )
+        # Nothing that may be slow stands between this look and the end
+        if self.tab_send.get_address_in_hand() is None:
+            self.logger.info("Not closed yet: Outlook has answered after all, and that is noted down first")
+            self._close_when_run_has_ended()
+            return
         self._end_program()
 
     @staticmethod

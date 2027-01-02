@@ -120,7 +120,7 @@
 
 1. **The Build Plan is approved** (21-11-2026, Decided 43). If the author later asks for a change
    to it, change the plan, its change log and the Decisions Log, and commit.
-2. **Now: sub-phase 1.1 (safe buttons), step .6, Codex's code review.** 0.1 is closed (28-12-2026). In 1.1 Claude goes on from
+2. **Now: sub-phase 1.1 (safe buttons), step .7, the answers to Codex's review.** 0.1 is closed (28-12-2026). In 1.1 Claude goes on from
    step to step without a "next" and stops for three things only: the words on the screen, whether a second Codex review
    is wanted, and the author's sitting (Decided 67). The author wants it lean: no rounds of checkers beyond the nine
    steps (Decided 53). In this order:
@@ -133,8 +133,9 @@
    - **.3 and .4 are done (02-01-2027):** the code stands in the second working copy; the choices made while coding are in the plan, Section 16; the one dispute is ruled
      (`Phase 1.1 test disputes.md`).
    - **.5 is done:** Codex's 14 checks (`Phase 1.1 Codex break-it checks.md`); what they found is repaired.
-   - **Now .6:** Codex reviews all code of 1.1, read-only, in a clean copy; its findings go word for word into `Phase 1.1 Codex code review.md`. **Then the question to the
-     author whether a second review is wanted** (a stop, Decided 67).
+   - **.6 is done:** Codex's review, word for word, with the answers below it: `Phase 1.1 Codex code review.md`.
+   - **Now .7 and .8:** an independent checker rebuilds each scenario on the old and the new code; the test writer settles what was handed to it. **Then the question to the
+     author whether a second review by Codex is wanted** (a stop, Decided 67).
    - **P48 settles P2:** the project folder was moved forward for the last time with the commit of step .2. From the first change of an app file until
      the author's yes at the close of 1.1 it stays there. **Do not move it forward, and never edit there.**
    - **Then .7 to .9** as the Build Plan breaks them down at the end of its block 1.1.
@@ -246,7 +247,9 @@
   repaired, each with a check (`tests/test_regressions_1_1.py`).
 - 02-01-2027 | 1.1.4 Disputes | done | D1: the check was wrong in its last line, the code stays. The whole suite: 1134 passed, 1 skipped of 1135. Next: .5, Codex tries to break the code.
 - 02-01-2027 | 1.1.5 Break-it tests | done | 14 checks by Codex, 10 of them red: two serious defects, six small ones, two cases the plan is silent on.
-- 02-01-2027 | 1.1.6 Fixes + code review | in progress | All ten are repaired; the whole suite: 1150 passed, 1 skipped of 1151. Next: Codex's review of all code of 1.1.
+- 02-01-2027 | 1.1.6 Fixes + code review | done | All ten are repaired. Codex's review: nine findings, two blocking.
+- 02-01-2027 | 1.1.7 Answers | in progress | Seven repaired, each with a check that was red first; one handed to the test writer, one left with its reason. The whole suite: 1165 passed,
+  1 skipped of 1166. Next: an independent checker on the old and the new code; .8, the test writer.
 
 ## Hard-won lessons
 

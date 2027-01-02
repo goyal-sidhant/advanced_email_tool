@@ -17,8 +17,8 @@ CONTAINS:
 - describe_closing(), describe_cancelling() — what the app still does after a Yes to that, or after Cancel
 - note_failed_clients()     — clients whose email failed, for the questions of New Session and Load Profile
 - ask_before_another_list() — the same, before another list is opened
-- describe_opened_email(), describe_email_being_opened(), describe_opening(), describe_preview_end()
-                            — what a run in Preview mode says while it goes, and at its end
+- describe_opened_email(), describe_email_being_opened(), describe_opening(), describe_preview_end(),
+  describe_preview_stop()   — what a run in Preview mode says while it goes, and at its end
 - name_addresses()          — "a, b, c and 3 more"
 - keep_first_sentence()     — of a message about something that is still being read, for the status line
 - format_start()            — "28-12-2026 at 22:08"
@@ -80,11 +80,14 @@ NOBODY_TICKED_TO_RETRY = (
 RUN_CANNOT_BE_READ = "The saved progress of this run could not be read just now. Please try again in a moment."
 NOT_NOTED = "If you send some of them yourself from Outlook, this app does not note it."
 PREVIEW_STOPPED_LINE = "Three emails in a row could not be opened, so the app stopped."
-PREVIEW_STOPPED = (
-    f"{PREVIEW_STOPPED_LINE} Perhaps Outlook is not available. Nothing was sent.\n\n"
-    "Please check Outlook, then click Start Sending again."
-)
 NO_ADDRESS = "(no address)"
+
+# =============================================================================
+# THE BUTTONS, AS A MESSAGE NAMES THEM
+# =============================================================================
+BUTTON_START = "Start Sending"
+BUTTON_RESUME = "Resume Previous"
+BUTTON_RETRY = "Retry"
 
 
 # =============================================================================
@@ -435,3 +438,30 @@ def describe_preview_end(opened_count: int, fail_count: int, is_cancelled: bool)
     failed = f", {fail_count} could not be opened" if fail_count else ""
     cancelled = ", then the run was cancelled" if is_cancelled else ""
     return f"{opened} in Outlook{failed}{cancelled}. Nothing was sent."
+
+
+def describe_preview_stop(button: str) -> str:
+    """
+    WHAT:
+        The box when a run in Preview mode has stopped after three emails that could not be opened.
+
+    WHY ADDED:
+        It named Start Sending for every run. Whoever had clicked Resume Previous or Retry and did as told opened the
+        emails of everybody, also of the clients who have theirs already (Codex's review, point 7).
+
+    CALLED BY:
+        → ui/tab_send.py → _finish_preview_run()
+
+    PARAMETERS:
+        button (str): BUTTON_START, BUTTON_RESUME or BUTTON_RETRY: the one this run was begun with.
+
+    RETURNS:
+        str
+    """
+    return (
+        f"{PREVIEW_STOPPED_LINE} Perhaps Outlook is not available. Nothing was sent.\n\n"
+        f"Please check Outlook, then click {button} again."
+    )
+
+
+PREVIEW_STOPPED = describe_preview_stop(BUTTON_START)  # as the author approved it
