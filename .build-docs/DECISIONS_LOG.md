@@ -1288,6 +1288,10 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
 - 02-01-2027 | 1.1.3 Code | in progress | .3a, the code, is written in the locked order, each file's checks green before the next. The whole suite: 1124 passed,
   3 failed, 1 skipped of 1128; the three are one dispute (D1, `Phase 1.1 test disputes.md`). Still to do, .3b: the faults of the evidence file are planted in the
   finished code.
+- 02-01-2027 | 1.1.3 Code | done | .3b: 230 faults were planted one at a time in throwaway copies of the finished code; each one that its check
+  should see was seen (`Phase 1.1 shown able to fail.md`). Three small flaws came to light and are repaired, each with a check (`tests/test_regressions_1_1.py`).
+- 02-01-2027 | 1.1.4 Disputes | done | One dispute (D1), ruled by the test writer: the check was wrong in its last line, the code stays. After a Resume in which nobody
+  fails, a client whose email had failed before it stays behind *Retry Failed* (BH1). The whole suite: 1134 passed, 1 skipped of 1135.
 
 ### Exchanges
 

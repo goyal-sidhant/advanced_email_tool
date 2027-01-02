@@ -11,9 +11,9 @@ CONTAINS:
     what is sent      — the list, ticks, letter, files and Universal BCC as they stand at the click
     the saved session — saved first and last, and never in between
     Preview mode      — it opens emails, leaves every record alone, and never says that it has sent anything
-- four checks that Section 10.4 does not name, and that say so: Retry counts those who failed before a Resume; a click
-  keeps its emails while its question stands open (8.6); the pointer says that the app is busy (P53); the two locks that
-  keep a run in Preview mode out of the record (8.6)
+- five checks that Section 10.4 does not name, and that say so: Retry counts those who failed before a Resume, and stays
+  there when nobody fails in it (8.6); a click keeps its emails while its question stands open (8.6); the pointer says
+  that the app is busy (P53); the two locks that keep a run in Preview mode out of the record (8.6)
 
 DEPENDS ON:
 - tests/conftest.py → the fixtures `app`, `office`, `outlook`, `dialogs`, `data_folder`
@@ -33,6 +33,7 @@ HOW TO READ IT:
 - Words a person sees are typed here as Section 7 of the plan has them. They are never taken from the app.
 - "Record" is what the app has saved about a run (app.run_record()). "As before, byte for byte" means the files
   themselves.
+- The marker pins_today stands where a check leans on a known fault that a later repair takes away: then it changes too.
 
 CHANGE LOG:
 | Date       | Change  | Why                                                                                  |
@@ -42,6 +43,7 @@ CHANGE LOG:
 | 02-01-2027 | Changed | The coverage pass: three rules had no check that could notice their loss (P53; whom  |
 |            |         | Retry counts; each of two locks alone); is_preview_run() is asked when the tick is   |
 |            |         | gone; a session that cannot be saved at the end may leave more than one line         |
+| 02-01-2027 | Changed | Step .4, dispute D1: one check more, for a Resume in which nobody fails              |
 """
 
 # Group 1: Python standard library
@@ -539,6 +541,34 @@ def test_retry_counts_those_who_failed_before_a_resume(app, outlook, dialogs):
             "The other one would get no email.",
         )
     ]
+
+
+@pytest.mark.pins_today(gap="G44", closes_in="1.2")
+@pytest.mark.parametrize("when", ["in the same sitting", "after a restart"])
+def test_retry_stays_when_nobody_fails_in_the_resume(when, app, outlook):
+    """
+    8.6, BH1, Q34 (not in the plan's table; dispute D1): the app has stopped itself after three failures, and in the
+    Resume that goes on with this run every email goes out. The three are behind Retry all the same, and they are the
+    ones the app names before another list is opened; by Retry they get their email, and so everybody has exactly one.
+    (Pins today's behaviour in passing — G44; change only through the Brief: from 1.2 on the box behind this Resume is
+    no longer `Complete`.)
+    """
+    app.ready_to_send()
+    app.run_stopped_by_three_failures()
+    outlook.accept_everything()
+    if when == "after a restart":
+        app = app.restart("yes")
+        app.open_send_tab()
+
+    app.click_resume()
+    app.wait_run_end()
+    assert on_offer(app) == ["↻ Retry 3 Failed"]
+    assert app.send_tab.get_failed_clients() == ["chandra@example.com", "deepak@example.com", "eshan@example.com"]
+
+    app.click_retry()
+    app.wait_run_end()
+    assert sent(outlook) == flow_emails([0, 1]) + flow_emails([5, 6, 7]) + flow_emails([2, 3, 4])
+    assert on_offer(app) == []
 
 
 def test_start_asks_as_before(app, dialogs):

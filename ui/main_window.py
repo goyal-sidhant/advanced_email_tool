@@ -203,7 +203,7 @@ class MainWindow(QMainWindow):
         # During a run it says, above tabs 1 to 5, what a change there does (Q26, Q27)
         self.run_line = QLabel()
         self.run_line.setWordWrap(True)
-        self.run_line.setStyleSheet("font-weight: bold; padding: 6px;")
+        self.run_line.setStyleSheet("font-weight: bold; padding: 2px 6px;")  # slim: a small screen has no room to spare
         self.run_line.setVisible(False)
         layout.addWidget(self.run_line)
 
@@ -258,24 +258,27 @@ class MainWindow(QMainWindow):
     
     def _setup_shortcuts(self) -> None:
         """Set up keyboard shortcuts."""
+        # They belong to the middle part of the window, so they are dead while it is greyed out (see _set_closing)
+        middle = self.centralWidget()
+
         # Tab navigation: Ctrl+1 to Ctrl+6
         for i in range(6):
-            shortcut = QShortcut(QKeySequence(f"Ctrl+{i+1}"), self)
+            shortcut = QShortcut(QKeySequence(f"Ctrl+{i+1}"), middle)
             shortcut.activated.connect(lambda idx=i: self.tab_widget.setCurrentIndex(idx))
         
         # Next tab: Ctrl+Tab
-        next_tab = QShortcut(QKeySequence("Ctrl+Tab"), self)
+        next_tab = QShortcut(QKeySequence("Ctrl+Tab"), middle)
         next_tab.activated.connect(self._next_tab)
         
         # Previous tab: Ctrl+Shift+Tab
-        prev_tab = QShortcut(QKeySequence("Ctrl+Shift+Tab"), self)
+        prev_tab = QShortcut(QKeySequence("Ctrl+Shift+Tab"), middle)
         prev_tab.activated.connect(self._prev_tab)
         
         # Navigation in Preview tab: Left/Right arrows when in preview
-        left_arrow = QShortcut(QKeySequence(Qt.Key_Left), self)
+        left_arrow = QShortcut(QKeySequence(Qt.Key_Left), middle)
         left_arrow.activated.connect(self._preview_prev)
         
-        right_arrow = QShortcut(QKeySequence(Qt.Key_Right), self)
+        right_arrow = QShortcut(QKeySequence(Qt.Key_Right), middle)
         right_arrow.activated.connect(self._preview_next)
     
     def _next_tab(self) -> None:
@@ -938,7 +941,7 @@ class MainWindow(QMainWindow):
 
     def _set_closing(self, is_closing: bool) -> None:
         """
-        WHAT: The window waits to close, or no longer: its menus and tabs are greyed out meanwhile.
+        WHAT: The window waits to close, or no longer: its menus, its tabs and their keys are greyed out meanwhile.
         CALLED BY: _close_when_run_has_ended(), _close_after_run(), _ask_to_close_anyway()
         RETURNS: Nothing.
         """

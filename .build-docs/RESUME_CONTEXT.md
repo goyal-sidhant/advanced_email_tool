@@ -120,7 +120,7 @@
 
 1. **The Build Plan is approved** (21-11-2026, Decided 43). If the author later asks for a change
    to it, change the plan, its change log and the Decisions Log, and commit.
-2. **Now: sub-phase 1.1 (safe buttons), step .3, the code.** 0.1 is closed (28-12-2026). In 1.1 Claude goes on from
+2. **Now: sub-phase 1.1 (safe buttons), step .5, Codex's break-it checks.** 0.1 is closed (28-12-2026). In 1.1 Claude goes on from
    step to step without a "next" and stops for three things only: the words on the screen, whether a second Codex review
    is wanted, and the author's sitting (Decided 67). The author wants it lean: no rounds of checkers beyond the nine
    steps (Decided 53). In this order:
@@ -130,11 +130,13 @@
      gpt-6.3-astra` is passed in each job (Decided 69).
    - **.2 is done (02-01-2027):** the checks are written, and red only because the code is missing. What each holds, and which fault must turn
      it red, stands in `.build-docs/Phase 1.1 shown able to fail.md`.
-   - **Now .3, the code:** in the locked order (the plan, Section 6), by the plan's Section 8 and its names (8.9). A check the coder takes for wrong
-     stays red and goes into `Phase 1.1 test disputes.md`. Then every fault of the evidence file is planted in throwaway copies of the finished code.
+   - **.3 and .4 are done (02-01-2027):** the code stands in the second working copy; the choices made while coding are in the plan, Section 16; the one dispute is ruled
+     (`Phase 1.1 test disputes.md`).
+   - **Now .5:** Codex writes checks that try to break the code, new files only (`tests/test_breakit_1_1_*.py`), in a clean copy; the coder runs them and sorts each failure.
+     **Then .6:** the repairs, and Codex's review of all code of 1.1; then the question to the author whether a second review is wanted.
    - **P48 settles P2:** the project folder was moved forward for the last time with the commit of step .2. From the first change of an app file until
      the author's yes at the close of 1.1 it stays there. **Do not move it forward, and never edit there.**
-   - **Then .4 to .9** as the Build Plan breaks them down at the end of its block 1.1, with both steps of Codex (.5 and .6).
+   - **Then .7 to .9** as the Build Plan breaks them down at the end of its block 1.1.
    - **Where the work is done:** in the second working copy, `C:\Apps-dev\advanced_email_tool` (a git worktree of this
      repository, branch `record-of-a-run`: P1). Until step .2 the project folder inside OneDrive was moved forward after every
      commit with `git merge --ff-only record-of-a-run` (P2); that comes back at the close of 1.1. Tests run only there or in a throwaway copy,
@@ -239,8 +241,9 @@
   for tests; no app file changed. Next: .2, tests first.
 - 02-01-2027 | 1.1.2 Tests first | done | 86 new checks in five files (273 with variants), 18 proofs of the helpers; 24 older checks changed, 39 dropped.
   On the app as it is: 802 passed, 325 failed, 1 skipped of 1128, red only because 1.1 is not built. Next: .3, the code.
-- 02-01-2027 | 1.1.3 Code | in progress | .3a is done: the code is written; 1124 passed, 3 failed (one dispute, D1), 1 skipped of 1128. Now .3b: the faults of
-  `Phase 1.1 shown able to fail.md` are planted in throwaway copies of the finished code; then .4, the ruling on D1.
+- 02-01-2027 | 1.1.3 Code | done | The code is written in the locked order; 230 faults planted in throwaway copies of it, each seen by its check; three small flaws
+  repaired, each with a check (`tests/test_regressions_1_1.py`).
+- 02-01-2027 | 1.1.4 Disputes | done | D1: the check was wrong in its last line, the code stays. The whole suite: 1134 passed, 1 skipped of 1135. Next: .5, Codex tries to break the code.
 
 ## Hard-won lessons
 

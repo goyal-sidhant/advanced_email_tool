@@ -48,8 +48,8 @@ still being read, put the emails together now, ask, save the session, go.
 
 - **Not the record of a run (1.2).** Resume Previous and Retry Failed still find their clients by row number, in today's progress
   file, which keeps its form. So with another list, or with rows that have moved, they can still reach the wrong client (G1);
-  Start Sending after a stop still emails the first clients again (G5, G145); and after a stop that left both groups each button still
-  loses the other one (G44, G45). The questions are the chance to notice it: they name the first addresses.
+  Start Sending after a stop still emails the first clients again (G5, G145); and after a stop that left both groups Retry Failed still
+  loses the clients not yet tried (G45). (Resume Previous keeps the failed ones behind Retry Failed while the app is open, but still says `Successfully sent` and closes the run: the rest of G44.) The questions are the chance to notice it: they name the first addresses.
 - **Not the failed save (1.3).** A save of the progress that fails is still passed over (G71).
 - **Not Changes 2 to 12**, but for the first half of Change 3: the Universal BCC box as it stands at the click (Q31). Preview still does
   not show CC and BCC (G4, second half).
@@ -279,7 +279,7 @@ During a **Rescan** of the same folder the files read before go on counting unti
 | Cancel | a run is going and has not been cancelled |
 
 "A run is going" lasts until its end has been handled, also after Cancel while an email is still in hand. **Which buttons are shown** stays as today: Resume when the
-tab is opened, or made anew after a reading (P58), while the record is unfinished, and after a run that was cancelled or stopped; Retry after a real run in which an email failed, until the next real run or `clear_leftovers()`. Both are
+tab is opened, or made anew after a reading (P58), while the record is unfinished, and after a run that was cancelled or stopped; Retry after a real run in which an email failed, until the next real run or `clear_leftovers()`; new is that it also stays after a Resume in which nobody fails, if an email of that run had failed before (D1). Both are
 hidden while a run goes. After a worker error neither comes back by itself; when the tab is opened again Resume does, and Retry too if an email had failed before the error (P63). After a run in Preview mode, also one that broke off, both stand as before it.
 
 **Every click on one of the four send buttons**, in this order; whatever stops it changes nothing that came before:
@@ -297,7 +297,8 @@ hidden while a run goes. After a worker error neither comes back by itself; when
 8. The run begins.
 
 - **Resume** reads the record only, until the Yes. **Retry** sends to the clients of the last real run whose email failed and who are ticked now. That run is
-  the run together with the Resumes that went on with it: a client whose email failed before a Resume stays behind Retry, also when this client was not ticked at that Resume (and the question then says so).
+  the run together with the Resumes that went on with it: a client whose email failed before a Resume stays behind Retry, also when nobody fails in that Resume, and also when this client was not ticked at it (the question then says so).
+  After the app has been closed, the first Resume brings back those who are ticked then; the others stay forgotten (P62; G75, 1.2).
 - **The end of any run:** the buttons can be used again, the session is saved (P55), `run_ended`; then lines and box; then `run_told`. After a worker error the record stays unfinished, and from then on nothing more is noted into it.
 - **What the run was started with stays with it:** its emails, and the clients whose email fails, whatever is ticked, read or opened meanwhile.
 - **The end of a run in Preview mode:** the line, the status line and the box say how many emails were opened and that nothing was sent. What stood there
@@ -381,7 +382,7 @@ The driver and some checks find their way by these names. Changing one is a disp
 ## 10. The checks
 
 They use the driver, the made-up office and the pretend Outlook of 0.1 (plan of 0.1, Sections 8 and 9), and follow its rules (its 10.1): a check names its rule or gap,
-looks at the whole end state and waits by the driver's own names. It is red before the code exists, because what the plan asks for is missing. (Of the 273 variants in the five new files 18 are green from the start, and have to be: they hold what 1.1 must not lose. The evidence file names each with its reason, in its Section 5.) After step .3 the break named here is planted in a throwaway copy of the finished code, and the check must turn red once more (`Phase 1.1 shown able to fail.md`).
+looks at the whole end state and waits by the driver's own names. It is red before the code exists, because what the plan asks for is missing. (Of the 275 variants in the five new files 18 are green from the start, and have to be: they hold what 1.1 must not lose. The evidence file names each with its reason, in its Section 5.) After step .3 the break named here is planted in a throwaway copy of the finished code, and the check must turn red once more (`Phase 1.1 shown able to fail.md`).
 S-CANCEL2, S-STOP3 and S-ERRORS2 are the standard starts of 0.1. "Waiting" is a run cancelled after 2; "failed" a run in which rows 1 and 4 failed.
 
 ### 10.1 What changes in the helpers (first of all)
@@ -540,7 +541,7 @@ Each text is typed in full in the check, as Section 7 has it, and never taken fr
 ### 10.7 What the test writers added
 
 Rules that no row above named, each seen missing when a small fault was planted (the evidence file, Section 6): in `test_send_texts.py` `test_addresses_are_named_client_by_client`, `test_closing_waits_thirty_seconds`; in
-`test_safe_buttons.py` `test_click_keeps_its_emails_while_its_question_stands_open`, `test_retry_counts_those_who_failed_before_a_resume`, `test_pointer_is_busy_while_the_emails_are_put_together`, `test_two_locks_keep_a_preview_run_out_of_the_record`; in
+`test_safe_buttons.py` `test_click_keeps_its_emails_while_its_question_stands_open`, `test_retry_counts_those_who_failed_before_a_resume`, `test_retry_stays_when_nobody_fails_in_the_resume` (D1), `test_pointer_is_busy_while_the_emails_are_put_together`, `test_two_locks_keep_a_preview_run_out_of_the_record`; in
 `test_one_thing_at_a_time.py` `test_closing_when_the_worker_breaks_off`, `test_thread_that_is_only_ending_is_waited_for`; in `test_another_list.py` `test_nobody_is_asked_while_a_list_is_being_read`,
 `test_profile_is_waited_for_until_both_are_read`, `test_first_list_of_a_window_takes_nothing_away`; in `test_safety_net_record_of_a_run.py` `test_second_stop_leaves_both_groups_on_offer`; 18 proofs of the helpers; and some variants more.
 
@@ -565,6 +566,7 @@ writes that into the evidence file. **Nothing else of the 865 may turn red.**
 | `test_letter_changed_after_start[during the run]` (point 154), `test_restart_and_kill_differ[restart parked]` (point 159) | The line above the tabs; the marker goes |
 | `tests/test_send_ux.py::test_finish_with_failures_offers_retry_of_only_failed_rows`, `tests/test_tab_send_resume.py::test_resume_continues_checkpoint_and_sends_only_remaining` | The question is answered with Yes |
 | The five proofs of the helpers of 10.1 | As said there |
+| `test_today_g44_resume_skips_failed_clients_and_says_successfully_sent` (3 variants) | 8.6 and dispute D1: Retry stays after the Resume, and only once the app has been closed is nobody on offer. Otherwise unchanged: what is left of G44 is 1.2's |
 
 Of the points left open in 0.1 that name 1.1, these are taken in above: 154, 159, 160, 161, 178 (in `test_no_changes_nothing` and `test_nothing_else_starts_during_a_test_email`), 189, 199, 200, 209, 238. The
 others (181, 183, 208, 210, 211, 220) are small; the test writer takes them along where the same check is being changed anyway, and leaves the rest.
@@ -607,10 +609,10 @@ Everything comes from the made-up office of 0.1. New: a damaged workbook (bytes 
 
 ## 14. What stays unsafe after 1.1, and what is carried forward
 
-- As the Build Plan says under 1.1: G1, G5, G44, G45, G74, G75, G76 and G145 (but for its Preview-mode case) wait for 1.2, G71 for 1.3, two PCs for Change 9.
+- As the Build Plan says under 1.1: G1, G5, G44 (but for the Retry button while the app is open), G45, G74, G75, G76 and G145 (but for its Preview-mode case) wait for 1.2, G71 for 1.3, two PCs for Change 9.
 - A run left unfinished by version 1.8.0 in Preview mode still has its opened emails noted as sent, and Resume would really send the rest (G3, G146). The staff note says: do not continue such a run.
 - The saved session is one for all PCs (until Change 9): another PC's automatic save can replace it, so C33 holds for one PC.
-- Closing the app with failed clients left is not asked about: they are forgotten, as today (G75, 1.2).
+- Closing the app with failed clients left is not asked about: they are forgotten, as today (G75, 1.2). If their run is still unfinished, its next Resume brings back those who are ticked then; the others stay forgotten.
 - Message 14 says that the app can no longer offer these clients for Retry. Once 1.2 remembers them that is not true any more: its plan must name this question, its words in the other two questions, and their checks.
 - **The HTML view of the letter (G62)** is the one place where C31 does not hold yet: what somebody types there counts only after *Hide HTML*, as today. It is a fault of the letter box, which 1.1 does not touch, and is nobody's
   decision yet; its repair (one thing out of two) belongs to the letter.
@@ -669,3 +671,8 @@ Made at step .3 (02-01-2027). None changes what the author has decided.
 - When a test email has gone out while something is still being read, the status line says that, not `Ready`.
 - `keep_first_sentence()` in `ui/send_texts.py` is the one function beyond Section 8.2: it makes the status line out of message 6 or 7.
 - A file chosen with *Browse…* or dropped carries a mark through its reading (`is_chosen_anew`), so that the same file chosen again counts as another list, and a *Refresh* does not (P50).
+- The line above the tabs is kept slim (22 px): on a screen of 1280 × 720 px tab 1 is squeezed already without it.
+
+**Found while the faults were planted (.3b), and repaired, each with its check in `tests/test_regressions_1_1.py`:** the keys Ctrl+1 to Ctrl+6, Ctrl+Tab and Ctrl+Shift+Tab still changed the tab while the window waited to close,
+and put another line in the place of the one at the bottom (8.8); a folder chosen right after *New Session*, while the one before was still coming to its end, left `No folder selected` and no bar on tab 3 (8.4);
+and a *Refresh* after only the capitals of the sheet's name had changed in Excel counted as another list, so that *Retry Failed* went without a question (P50, Q34).

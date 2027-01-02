@@ -92,7 +92,7 @@ NO_ADDRESS = "(no address)"
 def name_addresses(addresses: list[str]) -> str:
     """
     WHAT: The first addresses one after the other, and how many more there are: "a@x.com, b@x.com, c@x.com and 3 more".
-    CALLED BY: ask_to_resume(), ask_to_retry(), note_failed_clients()
+    CALLED BY: ask_to_resume(), ask_to_retry(), _name_failed_clients()
     EDGE CASES HANDLED: a client without an address → "(no address)"
     RETURNS: The line; "" when there is nobody.
     """
@@ -104,7 +104,7 @@ def name_addresses(addresses: list[str]) -> str:
 def keep_first_sentence(message: str) -> str:
     """
     WHAT: "The client folder is still being read." of the message that a click on a send button brings.
-    CALLED BY: ui/tab_send.py → set_emails(), for the status line
+    CALLED BY: ui/tab_send.py → _show_what_is_ready(), for the status line
     RETURNS: The sentence, with its full stop.
     """
     return message.split(". ")[0].rstrip(".") + "."

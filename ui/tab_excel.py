@@ -536,10 +536,12 @@ class TabExcel(QWidget):
     def _describe_place(file_path: str, sheet_name: str, start_row: int, start_col: int) -> tuple:
         """
         WHAT: Where a list stands: the file however it is written, its sheet, the row of its headings, its first column.
-        CALLED BY: _on_load_finished(), _reload_file(), _reload_with_offset()
+        CALLED BY: _on_load_finished(), _on_sheet_changed(), _reload_file(), _reload_with_offset()
+        EDGE CASES HANDLED: the sheet was renamed from "Clients" to "CLIENTS" → the same sheet, as for
+                            core/excel_handler.py, which finds it by either name
         RETURNS: A tuple; two lists are the same when theirs are equal.
         """
-        return os.path.normcase(os.path.abspath(file_path)), sheet_name, start_row, start_col
+        return os.path.normcase(os.path.abspath(file_path)), sheet_name.lower(), start_row, start_col
 
     def _may_open(self, place: Optional[tuple]) -> bool:
         """

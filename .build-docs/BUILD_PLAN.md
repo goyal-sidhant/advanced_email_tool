@@ -21,7 +21,7 @@
 | Sub-phase | .1 Plan | .2 Tests | .3 Code | .4 Disputes | .5 Break-it | .6 Review | .7 Answers | .7b | .8 Settle | .9 Close |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 0.1 The safety net | done 26-12-2026 | done 28-12-2026 | done 28-12-2026 (the gate) | skipped: no disputes | done 28-12-2026, one pass by Codex | with .5 | done 28-12-2026 | declined | with .7 | done 28-12-2026 |
-| 1.1 Safe buttons | done 02-01-2027 | done 02-01-2027 | in progress (the code is written) | — | — | — | — | — | — | — |
+| 1.1 Safe buttons | done 02-01-2027 | done 02-01-2027 | done 02-01-2027 | done 02-01-2027, one dispute | in progress | — | — | — | — | — |
 | 1.2 The record of a run | — | — | — | — | — | — | — | — | — | — |
 | 1.3 A failed save, a changed email | — | — | — | — | — | — | — | — | — | — |
 
@@ -81,7 +81,7 @@ Every rule is in the Brief, Section 5, Change 1, points (a) to (l). Where each i
 | (a) | Resume and Retry show the number of emails and ask first | 1.1 |
 | (b) | Only for the same Excel file and the same clients, known by address plus client code | 1.2 |
 | (c) | A Preview-mode run never counts as sent | 1.1 |
-| (d) | Nobody falls out of a run: Resume and Retry each keep the other group waiting | 1.2 |
+| (d) | Nobody falls out of a run: Resume and Retry each keep the other group waiting | 1.2 (from 1.1 on Resume keeps the failed clients on Retry Failed while the app is open) |
 | (e) | Failed clients are remembered, also after the app is closed, and shown | 1.2 |
 | (f) | One run at a time; Resume and Retry only when Outlook is connected | 1.1 |
 | (g) | What is sent is what is on screen at the click; leftovers of a campaign are cleared | 1.1 |
@@ -252,9 +252,10 @@ tests; Assumption S):
 - **What stays unsafe after 1.1:** Resume Previous and Retry Failed still go by row number, so with
   another list loaded, or rows added or sorted, they can reach the wrong clients; each now asks
   first, which is your chance to stop it (G1). Start Sending after a stop still emails the first
-  clients again (G5). After a stop that left both failed clients and clients not yet tried, Resume
-  Previous still loses the failed ones and Retry Failed still loses the ones not yet tried (G44,
-  G45); a waiting client who is no longer ticked is still dropped without a word (G74); failed
+  clients again (G5). After a stop that left both failed clients and clients not yet tried, Retry
+  Failed still loses the ones not yet tried (G45); Resume Previous keeps the failed ones on Retry
+  Failed until the app is closed, but still says "Successfully sent" (G44); a waiting client who is
+  no longer ticked is counted in the question, and then still dropped (G74); failed
   clients are still forgotten once the app is closed (G75); and with only failed emails left,
   Resume Previous still gives an untrue reason (G76). All of these wait for 1.2. A progress save
   that fails is still hidden (G71); that waits for 1.3.

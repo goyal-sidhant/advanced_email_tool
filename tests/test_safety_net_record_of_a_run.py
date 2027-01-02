@@ -43,6 +43,8 @@ CHANGE LOG:
 | 02-01-2027 | Changed | Sub-phase 1.1, step .2 (its plan, Section 11): the 36 checks of the faults it closes   |
 |            |         | are replaced in files of their own, and so is the one of Retry after another list;     |
 |            |         | Resume and Retry ask; one check more, so that a promise of G46's checks is kept        |
+| 02-01-2027 | Changed | Step .4, dispute D1: G44 no longer says that Retry is gone after a Resume in which     |
+|            |         | nobody fails; it is gone once the app has been closed                                  |
 """
 
 # Group 1: Python standard library
@@ -454,15 +456,16 @@ def test_today_g5_start_after_cancel_sends_everyone_again(app, outlook, dialogs)
 
 
 # =============================================================================
-# G44 AND G45: OF THE FAILED CLIENTS AND THOSE NOT YET TRIED, EACH BUTTON LOSES THE OTHER GROUP
+# G44 AND G45: RESUME CLOSES A RUN THAT HAS FAILED CLIENTS LEFT, AND RETRY LOSES THOSE NOT YET TRIED
 # =============================================================================
 @pins_today(gap="G44", closes_in="1.2")
 @pytest.mark.parametrize("how", ["same sitting", "after a restart", "after Cancel"])
 def test_today_g44_resume_skips_failed_clients_and_says_successfully_sent(how, app, outlook):
     """
     pins today's behaviour — G44; change only through the Brief.
-    Resume sends to the clients not yet tried, says `Successfully sent` and closes the run; those whose emails had
-    failed never get one, and no button is left for them.
+    Resume sends to the clients not yet tried, says `Successfully sent` and closes the run, although some of its emails
+    have failed. Since 1.1 these clients stay behind Retry all the same (its plan, 8.6; dispute D1), but only until the
+    app is closed: then no button is left for them.
     """
     app.ready_to_send()
     sent, failed, waiting = stop_between_two_groups(app, "cancelled" if how == "after Cancel" else "stopped")
@@ -475,6 +478,9 @@ def test_today_g44_resume_skips_failed_clients_and_says_successfully_sent(how, a
     assert handed(outlook) == flow_emails(sent + waiting)
     assert box.text == successfully_sent(len(waiting))
     assert record(app) == closed(planned=ALL_EIGHT, sent=sent + waiting, failed=failed)
+    assert on_offer(app) == [retry(len(failed))]
+    app = app.restart("yes")
+    app.open_send_tab()
     assert on_offer(app) == []
 
 

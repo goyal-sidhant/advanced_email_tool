@@ -55,7 +55,7 @@ class ScanWorker(QThread):
         self._is_given_up = True
 
     def is_given_up(self) -> bool:
-        """WHAT: Whether give_up() was called. CALLED BY: read_folder(), _on_scan_finished(). RETURNS: True or False."""
+        """WHAT: Whether give_up() was called. CALLED BY: read_folder(), and when the reading ends. RETURNS: True or False."""
         return self._is_given_up
 
 
@@ -311,16 +311,23 @@ class TabAttachments(QWidget):
             (G63). Now the first reading is given up, and its end begins the next.
 
         CALLED BY:
-            → self → _browse_folder(), set_folder(), _on_scan_finished(), _on_scan_error(); the Rescan button
+            → self → _browse_folder(), set_folder(), _read_what_is_chosen_now(); the Rescan button
 
         EDGE CASES HANDLED:
-            - A reading is going, of another folder or of the same one → it is given up, and a new one follows it
+            - A reading is going, of another folder or of the same one → it is given up, and a new one follows it. The
+              line and the bar say already that the folder is being read
             - The thread of the reading before is only just ending → waited for, because Qt ends the program when a
               running thread loses its object
 
         RETURNS:
             None
         """
+        # Show progress
+        self.progress_bar.setVisible(True)
+        self.progress_bar.setRange(0, 0)  # Indeterminate
+        self.scan_btn.setEnabled(False)
+        self.scan_status_label.setText("Scanning...")
+
         if self._is_scanning:
             self._scan_worker.give_up()
             return
@@ -329,13 +336,7 @@ class TabAttachments(QWidget):
 
         # Update recursive setting
         self.attachment_matcher.recursive = self.recursive_check.isChecked()
-        
-        # Show progress
-        self.progress_bar.setVisible(True)
-        self.progress_bar.setRange(0, 0)  # Indeterminate
-        self.scan_btn.setEnabled(False)
-        self.scan_status_label.setText("Scanning...")
-        
+
         # Start worker thread
         self._scan_worker = ScanWorker(self.attachment_matcher)
         self._scan_worker.finished.connect(self._on_scan_finished)
