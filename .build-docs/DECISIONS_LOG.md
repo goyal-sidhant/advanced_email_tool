@@ -1301,6 +1301,8 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
   twice, no wrong letter or file, nobody lost, no crash. Four tiny points of it are repaired; G210 and a second face of G98 are noted for later.
 - 02-01-2027 | 1.1.8 Settle | done | The test writer made the check of finding 8 stronger, held the new words, and gave P68 a check it did not have; 36 planted faults,
   each noticed. The whole suite: 1185 passed, 1 skipped of 1186. Next: the question to the author whether a second review by Codex is wanted (.7b).
+- 02-01-2027 | 1.1.9 Close | in progress | The version is raised to 1.9.0 and `CHANGELOG.md` has its entry, so that the author sees the new number in the sitting. The coder has gone through
+  every step of the sitting with real windows on an invisible desktop. Waiting for the author: a second review (.7b), and the sitting.
 
 ### Exchanges
 

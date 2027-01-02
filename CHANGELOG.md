@@ -2,6 +2,41 @@
 
 All notable changes to Advanced Email Tool are documented here.
 
+## [1.9.0] - 2027-01-02
+
+Sending is safer: the app asks before it sends again, and it sends what is on the screen. (Versions 1.7 and 1.8 have no entry here.)
+
+### Changed
+
+#### Before emails go out
+- **Resume Previous and Retry Failed ask first.** The question says how many emails go out and to whom; for Resume also when the run was started and how many clients have their email already. If some of these clients are not ticked, it says how many would get no email.
+- **Every button sends what is on the screen at the click:** the list, the ticks, the letter, the files and the Universal BCC box. Before, an earlier campaign could still go out.
+- **The send buttons wait** until the Excel file and the client folder have been read, so that no client's file is missing.
+- **The session is saved first.** If that fails, nothing is sent, and the app says why.
+
+#### While emails are going out
+- **One thing at a time:** only Cancel can be clicked. While a test email is going out, nothing else can be sent.
+- New Session, Load Profile, Save Session and another Excel file wait until the run has ended. A line above the tabs says that changes do not reach the emails that are going out.
+- **Closing the app** finishes and notes the email being sent, and then the app closes by itself. If Outlook does not finish it within 30 seconds, the app asks what to do.
+
+#### Afterwards
+- **Clients whose email failed** stay on Retry Failed after a Resume, too. Before another list is opened, the app says who has no email yet, and asks.
+- After Load Profile the app goes back to tab 1.
+
+#### Preview mode
+- It never counts as sent, and no message says so any more. A look in Preview mode no longer makes the app forget who is still waiting.
+
+### Fixed
+- Clients could get an email without their own files while the client folder was being read again.
+- Another client folder, chosen while one was still being read, was never read.
+- A change in the Universal BCC box alone had no effect; an address that had been taken out still got every email.
+- The email being sent while the app was closed could go out twice.
+
+### Technical
+- New: `ui/send_texts.py`, the words of all new questions and messages.
+
+---
+
 ## [1.6.0] - 2026-01-04
 
 ### Added

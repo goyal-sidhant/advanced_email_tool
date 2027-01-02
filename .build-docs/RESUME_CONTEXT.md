@@ -250,6 +250,8 @@
 - 02-01-2027 | 1.1.6 Fixes + code review | done | All ten are repaired. Codex's review: nine findings, two blocking.
 - 02-01-2027 | 1.1.7 Answers | done | Seven repaired, each with a check that was red first; an independent checker confirmed every repair, and its "random person" found nothing in 575 sittings.
 - 02-01-2027 | 1.1.8 Settle | done | The whole suite: 1185 passed, 1 skipped of 1186. **Waiting for the author: is a second review by Codex wanted (.7b)?** Then .9, the author's sitting.
+- 02-01-2027 | 1.1.9 Close | in progress | Version 1.9.0 and its entry in `CHANGELOG.md` are there. Waiting for the author's sitting; then the nine points of the gate (plan, Section 13), the staff note, the records,
+  1.2 broken into nine steps, and the project folder moved forward (P48).
 
 ## Hard-won lessons
 
