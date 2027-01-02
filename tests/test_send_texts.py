@@ -9,7 +9,8 @@ CONTAINS:
 - the eight checks of Section 10.2, in its order: the question before Resume, before Retry and before a run in Preview
   mode; every title and every message without a number; the words during a run and while the app is being closed; those
   about clients whose email failed; those of a run in Preview mode; the moment at which a run was started
-- two checks the plan does not name: how the addresses stand in a question, and the 30 seconds of closing
+- three checks the plan does not name: how the addresses stand in a question, the 30 seconds of closing, and the button
+  that the box names when a run in Preview mode has stopped itself
 
 DEPENDS ON:
 - ui/send_texts.py, config.py → what is looked at
@@ -28,6 +29,8 @@ CHANGE LOG:
 | Date       | Change  | Why                                                                                |
 |------------|---------|------------------------------------------------------------------------------------|
 | 02-01-2027 | Created | Sub-phase 1.1, step .2: the words are fixed before the code that says them is there |
+| 02-01-2027 | Changed | Step .8: the words that steps .6 and .7 have added to Section 7.2. Message 17      |
+|            |         | names a button now, so it has a check of its own and no longer stands in the table |
 """
 
 # Group 1: Python standard library
@@ -284,18 +287,16 @@ MESSAGES = {
         "None of the clients whose email failed is ticked in the list on the screen.\n\n"
         "If they are still in the list, tick them on the Recipients tab and click Retry again."
     ),
-    "PREVIEW_STOPPED_LINE": "Three emails in a row could not be opened, so the app stopped.",
-    "PREVIEW_STOPPED": (
-        "Three emails in a row could not be opened, so the app stopped. Perhaps Outlook is not available. "
-        "Nothing was sent.\n\n"
-        "Please check Outlook, then click Start Sending again."
+    "RUN_CANNOT_BE_READ": (
+        "The saved progress of this run could not be read just now. Please try again in a moment."
     ),
+    "PREVIEW_STOPPED_LINE": "Three emails in a row could not be opened, so the app stopped.",
     "NO_ADDRESS": "(no address)",
 }
 
 
 def test_messages_word_for_word(texts: ModuleType) -> None:
-    """Section 7, 8.2: every title, and every message that holds no number and no address."""
+    """Section 7, 8.2: every title, and every message that holds no number, no address and no button."""
     expected = TITLES | MESSAGES
     assert {name: getattr(texts, name, "(there is no such name)") for name in expected} == expected
 
@@ -496,3 +497,35 @@ def test_closing_waits_thirty_seconds() -> None:
     import config
 
     assert config.CLOSE_WAIT_SECONDS == 30
+
+
+@pytest.mark.parametrize(
+    ("button", "said"),
+    [
+        pytest.param(
+            "start",
+            "Three emails in a row could not be opened, so the app stopped. Perhaps Outlook is not available. "
+            "Nothing was sent.\n\n"
+            "Please check Outlook, then click Start Sending again.",
+            id="start",
+        ),
+        pytest.param(
+            "resume",
+            "Three emails in a row could not be opened, so the app stopped. Perhaps Outlook is not available. "
+            "Nothing was sent.\n\n"
+            "Please check Outlook, then click Resume Previous again.",
+            id="resume",
+        ),
+        pytest.param(
+            "retry",
+            "Three emails in a row could not be opened, so the app stopped. Perhaps Outlook is not available. "
+            "Nothing was sent.\n\n"
+            "Please check Outlook, then click Retry again.",
+            id="retry",
+        ),
+    ],
+)
+def test_stopped_preview_run_names_its_button(button: str, said: str, texts: ModuleType) -> None:
+    """C16, 7.1 no. 17, 7.2: the button this run was begun with. Another one would open the emails of other clients."""
+    begun_with = {"start": texts.BUTTON_START, "resume": texts.BUTTON_RESUME, "retry": texts.BUTTON_RETRY}[button]
+    assert texts.describe_preview_stop(begun_with) == said

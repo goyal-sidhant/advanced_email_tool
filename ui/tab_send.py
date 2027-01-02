@@ -996,7 +996,8 @@ class TabSend(QWidget):
 
         if not preview_mode:
             success, msg, remaining = self.checkpoint_manager.resume_session()
-            if not success or set(remaining) != remaining_set:
+            is_the_same_run = self.checkpoint_manager.session_id == unfinished['session_id']
+            if not success or not is_the_same_run or set(remaining) != remaining_set:
                 self.checkpoint_manager.suspend_session()
                 show_error(self, "Resume Failed", self._say_why_nothing_can_be_resumed())
                 return
@@ -1024,11 +1025,12 @@ class TabSend(QWidget):
         RETURNS:
             str: the message for the box.
         """
-        manager = self.checkpoint_manager
-        if not manager.checkpoint_file.exists():
+        if not self.checkpoint_manager.checkpoint_file.exists():
             return "No checkpoint found"
-        # Nothing could be read from it, or something can be now: then the first look had failed
-        if manager._load_checkpoint() is None or manager.has_incomplete_session():
+        # One look for both questions. Nothing can be read from it, or the unfinished run is there now: then an earlier look
+        # has failed, or the run has gone on elsewhere
+        record = self.checkpoint_manager._load_checkpoint()
+        if record is None or record.get('status') == 'in_progress':
             return send_texts.RUN_CANNOT_BE_READ
         return "No incomplete session to resume"
 
@@ -1070,8 +1072,9 @@ class TabSend(QWidget):
         else:
             self.progress_log.log_success(f"Sent to: {email}")
 
+        # The pause that follows belongs to this email: without it the line said "about 0s left" during the first pause
         elapsed = time.monotonic() - getattr(self, '_send_started_at', time.monotonic())
-        eta = format_eta(elapsed, current, total)
+        eta = format_eta(elapsed + self.interval_spin.value(), current, total)
         if self._is_preview_run:
             self.status_label.setText(send_texts.describe_opening(current, total, eta))
             return

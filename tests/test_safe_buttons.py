@@ -11,9 +11,10 @@ CONTAINS:
     what is sent      — the list, ticks, letter, files and Universal BCC as they stand at the click
     the saved session — saved first and last, and never in between
     Preview mode      — it opens emails, leaves every record alone, and never says that it has sent anything
-- five checks that Section 10.4 does not name, and that say so: Retry counts those who failed before a Resume, and stays
-  there when nobody fails in it (8.6); a click keeps its emails while its question stands open (8.6); the pointer says
-  that the app is busy (P53); the two locks that keep a run in Preview mode out of the record (8.6)
+- six checks that Section 10.4 does not name, and that say so: Retry counts those who failed before a Resume, and stays
+  there when nobody fails in it (8.6); a run that has gone on elsewhere is not continued (P68); a click keeps its emails
+  while its question stands open (8.6); the pointer says that the app is busy (P53); the two locks that keep a run in
+  Preview mode out of the record (8.6)
 
 DEPENDS ON:
 - tests/conftest.py → the fixtures `app`, `office`, `outlook`, `dialogs`, `data_folder`
@@ -44,6 +45,10 @@ CHANGE LOG:
 |            |         | Retry counts; each of two locks alone); is_preview_run() is asked when the tick is   |
 |            |         | gone; a session that cannot be saved at the end may leave more than one line         |
 | 02-01-2027 | Changed | Step .4, dispute D1: one check more, for a Resume in which nobody fails              |
+| 02-01-2027 | Changed | Step .8: corrections made during a run must be in the session that is saved at its   |
+|            |         | end, however it ends (Codex's review, 8). And what steps .6 and .7 have added to the |
+|            |         | plan: a run in Preview mode that breaks off, the signs in front of its lines, a run  |
+|            |         | that has gone on elsewhere (P68)                                                     |
 """
 
 # Group 1: Python standard library
@@ -51,7 +56,7 @@ import re
 from collections.abc import Callable, Iterable
 from datetime import datetime
 from pathlib import Path
-from typing import Any, NamedTuple
+from typing import Any, NamedTuple, NoReturn
 
 # Group 2: Third-party libraries
 import pytest
@@ -61,7 +66,7 @@ from support import constants
 from support.app_harness import AppHarness
 from support.dialog_guard import DialogGuard
 from support.dummy_office import DummyOffice
-from support.fake_outlook import NEVER_ASSIGNED, FakeMailItem, FakeOutlook
+from support.fake_outlook import NEVER_ASSIGNED, FakeMailItem, FakeOutlook, plain_text
 from support.fence import fingerprint
 from support.golden_emails import HANDED, differences_from, golden_entries
 
@@ -183,6 +188,11 @@ def session_file() -> Path:
     import config
 
     return config.SESSIONS_DIR / config.SESSION_FILE
+
+
+def raise_a_made_up_error(*_arguments: Any, **_named: Any) -> NoReturn:
+    """Stands in the place of a function of the sender: an error that belongs to no single email."""
+    raise RuntimeError("made-up error")
 
 
 def start_as_people_write_it(app: AppHarness) -> str:
@@ -571,6 +581,41 @@ def test_retry_stays_when_nobody_fails_in_the_resume(when, app, outlook):
     assert on_offer(app) == []
 
 
+def test_run_that_has_gone_on_elsewhere_is_not_continued(app, outlook, dialogs):
+    """
+    P68, C3 (not in the plan's table): until Change 9 all PCs share the saved progress of a run. While the question of
+    Resume stands open, another PC goes on with this run and sends to the next two clients. After the Yes nothing is
+    sent, or these two would get their email twice; the next click asks anew, about the four who are left then.
+    (Hangs on data/checkpoint.py, which 1.2 replaces.)
+    """
+    from data.checkpoint import CheckpointManager
+
+    app.ready_to_send()
+    app.run_cancelled_after(2)
+
+    def another_pc_goes_on() -> None:
+        """What the app on that PC notes down: rows 2 and 3 have their email now."""
+        progress = CheckpointManager()
+        progress.resume_session()
+        progress.record_success(2)
+        progress.record_success(3)
+        progress.suspend_session()
+
+    worker_before = app.worker
+    dialogs.answer(constants.TITLE_CONFIRM_RESUME, "yes", meanwhile=another_pc_goes_on)
+    dialogs.answer(constants.TITLE_RESUME_FAILED, "ok")
+    app.click_resume(answer=None)
+    assert app.worker is worker_before, "the run goes on, also to the two who have their email already"
+    assert on_offer(app) == ["Resume Previous"]
+
+    boxes_before = len(dialogs.shown)
+    app.click_resume()
+    app.wait_run_end()
+    question = boxes(dialogs, boxes_before)[0][1]
+    assert question.startswith("Send 4 emails to the clients who are still waiting?\n\n")
+    assert sent(outlook) == flow_emails([0, 1, 4, 5, 6, 7])
+
+
 def test_start_asks_as_before(app, dialogs):
     """C4, Section 7.2: before a real run Start asks in the words it always had, once."""
     app.ready_to_send()
@@ -935,16 +980,36 @@ def write_the_order_down(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     return order
 
 
-@pytest.mark.parametrize("button", ["start", "resume", "retry", "preview"])
-def test_session_is_saved_first_and_last(button, app, dialogs, monkeypatch):
+def saved_campaign(app: AppHarness) -> tuple[str, str, list[str], list[int]] | None:
+    """Subject, letter, files for everyone and ticks in the saved session: what a person can correct during a run."""
+    saved = app.session()
+    if saved is None:
+        return None
+    letter = plain_text(saved["body_template"])
+    return saved["subject_template"], letter, saved["static_attachments"], saved["selected_recipients"]
+
+
+@pytest.mark.parametrize(
+    "button, its_end, box",
+    [
+        pytest.param("start", "complete", constants.TITLE_COMPLETE, id="start"),
+        pytest.param("resume", "complete", constants.TITLE_COMPLETE, id="resume"),
+        pytest.param("retry", "complete", constants.TITLE_COMPLETE, id="retry"),
+        pytest.param("preview", "complete", constants.TITLE_COMPLETE_IN_PREVIEW_MODE, id="preview"),
+        pytest.param("start", "cancelled", None, id="cancelled"),
+        pytest.param("start", "stopped", constants.TITLE_SENDING_STOPPED, id="stopped"),
+        pytest.param("start", "worker error", constants.TITLE_SEND_ERROR, id="worker error"),
+    ],
+)
+def test_session_is_saved_first_and_last(button, its_end, box, app, office, outlook, dialogs, monkeypatch):
     """
-    C33, Change 1 (k) (G70): the session as it stands on the screen is saved before the run opens its record and before
-    its first email; and once more when the run has ended, before a box says so. A run in Preview mode opens no record.
+    C33, Change 1 (k) (G70): the session of the click is saved before the run opens its record and before its first
+    email, and nothing that is corrected during the run touches it. However the run ends, the session is saved once more
+    then, now with the corrections, before a box says so. A run in Preview mode opens no record.
     """
     app.ready_to_send()
     leave_somebody(app, button)
-    ticked = [1, 2, 3, 4, 5]
-    app.tick(ticked)
+    app.tick([1, 2, 3, 4, 5])
     app.set_preview_mode(button == "preview")
     order = write_the_order_down(monkeypatch)
     park = app.park_at_pause(1, next_run=True)
@@ -952,21 +1017,30 @@ def test_session_is_saved_first_and_last(button, app, dialogs, monkeypatch):
     click(app, "start" if button == "preview" else button)
     park.wait_until_reached()
     in_this_order = ["session", "worker"] if button == "preview" else ["session", "record", "worker"]
-    assert order == in_this_order
-    assert app.session()["selected_recipients"] == ticked
+    notice = office.notice_file.as_posix()
+    of_the_click = (office.flow_subject, plain_text(office.flow_body), [notice], [1, 2, 3, 4, 5])
+    assert (order, saved_campaign(app)) == (in_this_order, of_the_click)
 
-    session_file().unlink()
-    ticked_in_the_file_behind_the_box = []
-    title = constants.TITLE_COMPLETE_IN_PREVIEW_MODE if button == "preview" else constants.TITLE_COMPLETE
-    dialogs.answer(
-        title,
-        "ok",
-        meanwhile=lambda: ticked_in_the_file_behind_the_box.append((app.session() or {}).get("selected_recipients")),
-    )
+    app.compose(NEW_SUBJECT, NEW_LETTER)
+    app.set_attachments([])
+    app.tick([0, 6])
+    assert (order, saved_campaign(app)) == (in_this_order, of_the_click), "a correction was saved during the run"
+
+    if its_end == "cancelled":
+        app.click_cancel()
+    elif its_end == "stopped":
+        for row in (2, 3, 4):
+            outlook.refuse(FLOW_CLIENTS[row].address)
+    elif its_end == "worker error":
+        monkeypatch.setattr(app.send_tab.outlook_sender, "send_email", raise_a_made_up_error)
+    behind_the_box = []
+    if box is not None:
+        dialogs.answer(box, "ok", meanwhile=lambda: behind_the_box.append(saved_campaign(app)))
     park.release()
     app.wait_run_end(box=None)
-    assert ticked_in_the_file_behind_the_box == [ticked]
-    assert order == [*in_this_order, "session"]
+    corrected = (NEW_SUBJECT, plain_text(NEW_LETTER), [], [0, 6])
+    assert behind_the_box == ([] if box is None else [corrected])
+    assert (order, saved_campaign(app)) == ([*in_this_order, "session"], corrected)
 
 
 def test_session_that_cannot_be_saved_at_the_end_harms_nothing(app, outlook, dialogs):
@@ -1131,8 +1205,8 @@ def test_automatic_save_goes_on_after_a_run(app):
 # =============================================================================
 def run_that_breaks_off(app: AppHarness) -> None:
     """
-    A real run whose worker fails after two emails, by an error that belongs to no email. Up to version 1.8.0 the app
-    went on noting into its record whatever came next.
+    A run whose worker fails after two emails, by an error that belongs to no email. Up to version 1.8.0 the app went on
+    noting into the record of a real one whatever came next.
     """
     sender = app.send_tab.outlook_sender
     genuine = sender.send_emails_batch
@@ -1150,8 +1224,9 @@ def run_that_breaks_off(app: AppHarness) -> None:
 
 def look_in_preview_mode(app: AppHarness, how: str) -> list[int]:
     """
-    Preview mode, Start, Yes: "to the end", "cancelled" after the first email, or "stopped" by three failures in a row.
-    Then the tick is taken away, and Outlook takes everything. Gives back the rows whose email was opened.
+    Preview mode, Start, Yes: "to the end", "cancelled" after the first email, "stopped" by three failures in a row, or
+    "broken off" by an error of the worker. Then the tick is taken away, and Outlook takes everything. Gives back the
+    rows whose email was opened.
     """
     app.set_preview_mode(True)
     if how == "to the end":
@@ -1161,6 +1236,9 @@ def look_in_preview_mode(app: AppHarness, how: str) -> list[int]:
     elif how == "cancelled":
         app.run_cancelled_after(1)
         rows = [0]
+    elif how == "broken off":
+        run_that_breaks_off(app)
+        rows = [0, 1]
     else:
         app.run_stopped_by_three_failures()
         app.outlook.accept_everything()
@@ -1169,7 +1247,7 @@ def look_in_preview_mode(app: AppHarness, how: str) -> list[int]:
     return rows
 
 
-@pytest.mark.parametrize("how", ["to the end", "cancelled", "stopped"])
+@pytest.mark.parametrize("how", ["to the end", "cancelled", "stopped", "broken off"])
 @pytest.mark.parametrize("before", ["no run before", "waiting", "failed", "worker error before"])
 def test_preview_run_leaves_every_record_alone(before, how, app, outlook, data_folder):
     """
@@ -1264,7 +1342,7 @@ def says_sent(text: str) -> bool:
 class PreviewRun(NamedTuple):
     """What a run in Preview mode must say, word for word (plan, 7.1 and 7.2)."""
 
-    lines: list[str]  # the progress list; the sign stands in front where the plan names one
+    lines: list[str]  # the progress list, each line with the sign in front of it
     done: str  # the small text above it
     status: str
     box: tuple[str, str] | None
@@ -1275,14 +1353,14 @@ PREVIEW_RUNS = {
     "all opened": PreviewRun(
         lines=[
             "ℹ Starting: Displaying emails",
-            "Opened in Outlook, not sent: asha@example.com",
-            "Opened in Outlook, not sent: bharat@example.com",
-            "Opened in Outlook, not sent: chandra@example.com",
-            "Opened in Outlook, not sent: deepak@example.com",
-            "Opened in Outlook, not sent: eshan@example.com",
-            "Opened in Outlook, not sent: farida@example.com",
-            "Opened in Outlook, not sent: gopal@example.com",
-            "Opened in Outlook, not sent: harsha@example.com",
+            "ℹ Opened in Outlook, not sent: asha@example.com",
+            "ℹ Opened in Outlook, not sent: bharat@example.com",
+            "ℹ Opened in Outlook, not sent: chandra@example.com",
+            "ℹ Opened in Outlook, not sent: deepak@example.com",
+            "ℹ Opened in Outlook, not sent: eshan@example.com",
+            "ℹ Opened in Outlook, not sent: farida@example.com",
+            "ℹ Opened in Outlook, not sent: gopal@example.com",
+            "ℹ Opened in Outlook, not sent: harsha@example.com",
             "ℹ 8 emails were opened in Outlook. Nothing was sent.",
         ],
         done="Opened: 8/8",
@@ -1293,14 +1371,14 @@ PREVIEW_RUNS = {
     "two refused": PreviewRun(
         lines=[
             "ℹ Starting: Displaying emails",
-            "Opened in Outlook, not sent: asha@example.com",
+            "ℹ Opened in Outlook, not sent: asha@example.com",
             "✗ Failed: bharat@example.com - Error: made-up refusal",
-            "Opened in Outlook, not sent: chandra@example.com",
-            "Opened in Outlook, not sent: deepak@example.com",
+            "ℹ Opened in Outlook, not sent: chandra@example.com",
+            "ℹ Opened in Outlook, not sent: deepak@example.com",
             "✗ Failed: eshan@example.com - Error: made-up refusal",
-            "Opened in Outlook, not sent: farida@example.com",
-            "Opened in Outlook, not sent: gopal@example.com",
-            "Opened in Outlook, not sent: harsha@example.com",
+            "ℹ Opened in Outlook, not sent: farida@example.com",
+            "ℹ Opened in Outlook, not sent: gopal@example.com",
+            "ℹ Opened in Outlook, not sent: harsha@example.com",
             "⚠ 6 emails were opened in Outlook, 2 could not be opened. Nothing was sent.",
         ],
         done="Opened: 6/8",
@@ -1314,9 +1392,9 @@ PREVIEW_RUNS = {
     "cancelled": PreviewRun(
         lines=[
             "ℹ Starting: Displaying emails",
-            "Opened in Outlook, not sent: asha@example.com",
-            "Opened in Outlook, not sent: bharat@example.com",
-            "Cancelling — finishing the email that is being opened…",
+            "ℹ Opened in Outlook, not sent: asha@example.com",
+            "ℹ Opened in Outlook, not sent: bharat@example.com",
+            "⚠ Cancelling — finishing the email that is being opened…",
             "ℹ 2 emails were opened in Outlook, then the run was cancelled. Nothing was sent.",
         ],
         done="Opened: 2/2",
@@ -1327,12 +1405,12 @@ PREVIEW_RUNS = {
     "stopped": PreviewRun(
         lines=[
             "ℹ Starting: Displaying emails",
-            "Opened in Outlook, not sent: asha@example.com",
-            "Opened in Outlook, not sent: bharat@example.com",
+            "ℹ Opened in Outlook, not sent: asha@example.com",
+            "ℹ Opened in Outlook, not sent: bharat@example.com",
             "✗ Failed: chandra@example.com - Error: made-up refusal",
             "✗ Failed: deepak@example.com - Error: made-up refusal",
             "✗ Failed: eshan@example.com - Error: made-up refusal",
-            "Three emails in a row could not be opened, so the app stopped.",
+            "✗ Three emails in a row could not be opened, so the app stopped.",
         ],
         done="Opened: 2/5",
         status="2 emails were opened in Outlook, 3 could not be opened. Nothing was sent.",
@@ -1345,6 +1423,22 @@ PREVIEW_RUNS = {
             "Stopped after 3 consecutive failures — Outlook may be unavailable. Nothing was sent.",
             "Batch complete: 2 displayed, none sent, 3 failed, cancelled=False",
         ],
+    ),
+    "broken off": PreviewRun(
+        lines=[
+            "ℹ Starting: Displaying emails",
+            "ℹ Opened in Outlook, not sent: asha@example.com",
+            "✗ Failed: bharat@example.com - Error: made-up refusal",
+            "✗ Error: made-up error",
+            "⚠ 1 email was opened in Outlook, 1 could not be opened. Nothing was sent.",
+        ],
+        done="Opened: 1/2",
+        status="1 email was opened in Outlook, 1 could not be opened. Nothing was sent.",
+        box=(
+            "Send Error",
+            "made-up error\n\n1 email was opened in Outlook, 1 could not be opened. Nothing was sent.",
+        ),
+        log=[],  # the plan names no line for it
     ),
 }
 
@@ -1377,12 +1471,13 @@ def test_preview_run_never_says_sent(how, app, outlook, dialogs):
         app.run_with_failures()
     elif how == "cancelled":
         app.run_cancelled_after(2)
+    elif how == "broken off":
+        outlook.refuse("bharat@example.com")
+        run_that_breaks_off(app)
     else:
         app.run_stopped_by_three_failures()
 
-    # The plan names no sign for these three lines: whichever stands in front of them is left out here
-    without_a_sign = "^. (?=Opened in Outlook|Cancelling|Three emails)"
-    lines = [re.sub(without_a_sign, "", line) for line in app.progress_lines()]
+    lines = app.progress_lines()
     if how == "stopped":  # the plan leaves open whether the line with the numbers stands there as well, and where
         lines = [line for line in lines if line != f"⚠ {said.status}"]
     assert lines == said.lines

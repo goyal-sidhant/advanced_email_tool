@@ -1,8 +1,9 @@
 """
 FILE: tests/test_regressions_1_1.py
 
-PURPOSE: One check for each flaw that was found in the finished code of sub-phase 1.1 and repaired there. Each was written
-         first and seen red on the code as it was.
+PURPOSE: The coder's own checks: one for each flaw that was found in the finished code of sub-phase 1.1 and repaired there,
+         written first and seen red on the code as it was; and a few that say so themselves, which guard what was right
+         already and what no check held.
 
 CONTAINS:
 - test_tab_keys_do_nothing_while_the_window_waits_to_close — Ctrl+1 to Ctrl+6, Ctrl+Tab and Ctrl+Shift+Tab
@@ -17,9 +18,13 @@ From Codex's review (`Phase 1.1 Codex code review.md`), by its numbers:
 - 4: test_no_to_the_second_question_keeps_the_app_open     — although somebody has asked to close once more meanwhile
 - 5: test_each_click_saves_its_own_session
 - 6: test_folder_counts_as_being_read_until_its_files_are_taken_over
-- 7: test_stopped_preview_run_names_the_button_it_was_begun_with
-From the coder's own sweep (small changes in every line of 1.1 that no check noticed):
-- test_worksheet_box_still_works_after_a_no
+- 7: test_stopped_preview_run_names_the_button_it_was_begun_with (`start` was right from the beginning)
+From the independent checker of step .7:
+- test_another_run_in_the_place_of_the_one_asked_about     — with the same clients waiting
+From the coder's own sweep (small changes in every line of 1.1 that no check noticed), and from a walk through the sitting:
+- test_worksheet_box_still_works_after_a_no                (guards what was right already)
+- test_closing_waits_for_a_reading_that_is_only_ending     (the same)
+- test_time_left_counts_the_pauses_to_come
 
 DEPENDS ON:
 - tests/conftest.py → the fixtures `app`, `office`, `outlook`, `dialogs`
@@ -34,10 +39,12 @@ CHANGE LOG:
 |------------|---------|-------------------------------------------------------------------------------------------|
 | 02-01-2027 | Created | Three flaws that the coder's helpers saw while they planted faults (step .3b)             |
 | 02-01-2027 | Changed | Step .6: what the repairs after Codex's break-it checks brought, and no check of its held |
-| 02-01-2027 | Changed | Step .7: the findings of Codex's review, and one of the coder's own sweep                 |
+| 02-01-2027 | Changed | Step .7: the findings of Codex's review, those of the coder's own sweep, and two small    |
+|            |         | points of the independent checker                                                         |
 """
 
 # Group 1: Python standard library
+import json
 import threading
 
 # Group 2: Third-party libraries
@@ -268,11 +275,12 @@ def test_new_session_while_a_workbook_is_read_harms_nothing(when, app, office, o
     assert len(outlook.sent_to()) == 8
 
 
-@pytest.mark.parametrize("refused", [1, 2, 3, 4])
+@pytest.mark.parametrize("refused", [(1,), (2,), (3,), (4,), (1, 3), (3, 5), (4, 6)], ids=str)
 def test_lock_at_any_read_of_the_progress_file_is_said_plainly(refused, app, office, outlook, dialogs, monkeypatch):
     """
     Review 3 (7.2, 8.6): one click on Resume reads the progress file four times, twice before its question and twice after
     the Yes. Whichever read another program spoils, the box gives the true reason and nothing is sent; the next click works.
+    (Two numbers: the file is free for a moment in between. Then the box said that there was nothing to resume.)
     """
     from data import checkpoint
 
@@ -281,16 +289,16 @@ def test_lock_at_any_read_of_the_progress_file_is_said_plainly(refused, app, off
     reads = []
 
     def refuse_one(path, *arguments, **named):
-        """In the place of Python's open(): one read of the progress file is refused."""
+        """In the place of Python's open(): these reads of the progress file are refused."""
         reads.append(path)
-        if len(reads) == refused:
+        if len(reads) in refused:
             raise PermissionError(13, "The process cannot access the file because it is being used by another process", path)
         return open(path, *arguments, **named)
 
     with monkeypatch.context() as patch:
         patch.setattr(checkpoint, "open", refuse_one, raising=False)
         dialogs.answer(constants.TITLE_RESUME_FAILED, "ok")
-        app.click_resume(answer=None if refused <= 2 else "yes")
+        app.click_resume(answer=None if refused[0] <= 2 else "yes")
     assert (dialogs.shown[-1].title, dialogs.shown[-1].text) == (constants.TITLE_RESUME_FAILED, CANNOT_BE_READ)
     assert len(outlook.sent_to()) == 2
     assert not app.send_tab.checkpoint_manager.is_active
@@ -429,6 +437,31 @@ def test_stopped_preview_run_names_the_button_it_was_begun_with(button, its_name
     )
 
 
+def test_another_run_in_the_place_of_the_one_asked_about(app, office, outlook, dialogs):
+    """
+    P68 (the independent checker): while the question of Resume stands open, another PC puts a run of its own in the place of
+    the one it speaks of, with the same clients waiting. Nothing is sent into that record; the next click asks anew.
+    """
+    app.ready_to_send()
+    app.run_cancelled_after(2)
+    record = app.send_tab.checkpoint_manager.checkpoint_file
+
+    def another_run_takes_its_place():
+        """The other PC has saved."""
+        other = json.loads(record.read_text(encoding="utf-8"))
+        other["session_id"] = "20270102_000000"
+        record.write_text(json.dumps(other), encoding="utf-8")
+
+    dialogs.answer(constants.TITLE_CONFIRM_RESUME, "yes", meanwhile=another_run_takes_its_place)
+    dialogs.answer(constants.TITLE_RESUME_FAILED, "ok")
+    app.click_resume(answer=None)
+    assert len(outlook.sent_to()) == 2
+
+    app.click_resume()
+    app.wait_run_end()
+    assert outlook.sent_to() == [client["Email"] for client in office.flow_clients]
+
+
 # =============================================================================
 # THE CODER'S OWN SWEEP
 # =============================================================================
@@ -454,3 +487,40 @@ def test_worksheet_box_still_works_after_a_no(app, office, outlook, dialogs):
     assert app.window.tab_excel.sheet_combo.currentText() == first_sheet
     app.choose_sheet("Second", answer="yes")
     assert [row["Client Name"] for row in app.window.tab_excel.get_data()] == ["Kiran Oils"]
+
+
+@pytest.mark.parametrize("mode", ["real", "preview"])
+def test_time_left_counts_the_pauses_to_come(mode, app):
+    """
+    Change 1 (l): with a pause of 10 seconds the line said "about 0s left" during the whole first pause, although seven
+    pauses were still to come. (Older than 1.1; seen on a walk through the steps of the sitting.)
+    """
+    app.ready_to_send()
+    app.set_preview_mode(mode == "preview")
+    app.send_tab.interval_spin.setValue(10)
+    pause = app.park_at_pause(1)
+    app.click_start()
+    pause.wait_until_reached()
+    wait_until(lambda: "left" in app.status_text(), "the time left")
+    words, seconds = app.status_text().rsplit(" ", 2)[0], int(app.status_text().split("about ")[1].split("s")[0])
+    assert words == f"{'Opening' if mode == 'preview' else 'Sending'}: 1/8 — about"
+    assert 70 <= seconds <= 84  # seven pauses, and a little for the emails themselves
+    pause.release()
+    app.wait_run_end(constants.TITLE_COMPLETE if mode == "real" else constants.TITLE_COMPLETE_IN_PREVIEW_MODE)
+
+
+@pytest.mark.parametrize("what", ["workbook", "folder"])
+def test_closing_waits_for_a_reading_that_is_only_ending(what, app, office):
+    """
+    P61: the thread of a reading has told its result and runs on for a moment when the window is closed. The window waits for
+    it: Qt ends the whole program when a thread that still runs loses its object. (For a run there is a check already.)
+    """
+    app.hold_after_result(what).release_soon()
+    if what == "workbook":
+        app.browse_list(office.flow_list, wait=False)
+        wait_until(lambda: app.window.tab_excel.get_data() != [], "the window to take the list in")
+    else:
+        app.browse_folder(office.flow_folder, wait=False)
+        wait_until(lambda: not app.window.tab_attachments.is_reading_folder(), "the window to take the files in")
+    assert app.window.close()
+    assert app.wait_until_closed() == []

@@ -37,6 +37,8 @@ CHANGE LOG:
 | 02-01-2027 | Changed | The coverage pass: a thread that is only ending, wherever another one takes its place     |
 |            |         | (P61); a click that comes although its button is grey (8.6, step 1); a test email saves   |
 |            |         | no session (8.6, step 6)                                                                  |
+| 02-01-2027 | Changed | Step .8: when Outlook answers in the last moment after all, the log takes back that       |
+|            |         | nobody knows whether the email went (8.8; Codex's review, 1)                              |
 """
 
 # Group 1: Python standard library
@@ -825,7 +827,8 @@ def test_outlook_does_not_finish_the_last_email(story, mode, app, outlook, dialo
 def test_slow_save_is_never_cut_off(when, app, outlook, dialogs):
     """
     C30, P51: Outlook has answered, and the app is still noting that down. It waits for it, without a question or after
-    a Yes to one: ended now, it would send that email a second time.
+    a Yes to one: ended now, it would send that email a second time. And the log does not leave it at that nobody knows
+    about this email.
     """
     app.ready_to_send()
     hold, save = outlook.hold_send(3), None
@@ -848,6 +851,10 @@ def test_slow_save_is_never_cut_off(when, app, outlook, dialogs):
     else:
         click_the_x(app, dialogs)
         after_thirty_seconds(app, dialogs, "yes", meanwhile=outlook_answers)
+        log = [line.split(" - ", 3)[-1] for line in app.app_log()]
+        about_closing = [line for line in log if line.startswith(("Closed while Outlook", "Not closed yet"))]
+        last_word = "Not closed yet: Outlook has answered after all, and that is noted down first"
+        assert about_closing[-1:] == [last_word]
     assert not app.ended_at_once
     assert not app.has_closed
     assert not any(usable_parts(app))

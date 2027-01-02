@@ -4,10 +4,12 @@
 > the finished code, and red once one small fault has been planted in it. This file names for each new or changed check its rule and
 > the fault to plant, and it says what became of the older checks (plan of 1.1, Sections 10 and 11).
 >
-> **Where it stands (02-01-2027, step .3b).** The code is written, and every fault named here has been planted in throwaway copies of it, one at a
-> time: 230 in all (72, 52 and 98 by three helpers of the coder, 8 by the test writer for dispute D1). Each turned its check red for the reason of its rule; the
+> **Where it stands (02-01-2027, step .8).** The code is written, and every fault named here has been planted in throwaway copies of it, one at a
+> time: 230 up to step .4 (72, 52 and 98 by three helpers of the coder, 8 by the test writer for dispute D1), and 36 at step .8, by the test writer, for the checks
+> that were written or changed there and for four of Codex's (Section 7). Each turned its check red for the reason of its rule; the
 > last column of Sections 1 and 3 says which variants. What a fault could not touch is named there too. Section 6 is older: it shows what the coverage pass of step .2 had
-> tried beside a rough 1.1 of its own. The lists of the faults and their results lie outside git (`C:\Apps-dev\_claude-scratch\planted`) until 1.1 is closed.
+> tried beside a rough 1.1 of its own. The lists of the faults and their results lie outside git (`C:\Apps-dev\_claude-scratch\planted`, those of
+> step .8 in `t11_settle_faults` beside it) until 1.1 is closed.
 >
 > **For the author:** nothing here needs an answer from you.
 
@@ -18,25 +20,26 @@ this check. *Variants*: how many there are; "—" is none.
 
 ---
 
-## 1. The new checks: 87 in five files, 275 with their variants
+## 1. The new checks: 89 in five files, 287 with their variants
 
 
 ### `tests/test_send_texts.py`: the words (plan, Section 10.2)
 
-10 checks, 44 with their variants.
+11 checks, 47 with their variants.
 
 | Check | Variants | Rule | The break | Seen red at step .3 |
 |---|---|---|---|---|
 | `test_question_before_resume` | 10 | C4 extended, 7.1 no. 1 and 2 | Leave the "Attention" out; separately, name all addresses | yes: 4 of 6, 1 of 2, 2 of 3 and 1 of 3 ticked (in the other six everybody is ticked); 6 clients, start not known, 4 of 6 ticked (the other seven name two clients at most) |
 | `test_question_before_retry` | 5 | C4 extended, 7.1 no. 3 | Leave the "Attention" out; separately, name all addresses | yes: 1 of 2 and 2 of 5 ticked (in the other three everybody is ticked); 5 clients (the other four name two at most) |
 | `test_question_before_a_preview_run` | 6 | C16, 7.1 no. 4 and 5 (Q37) | Leave the sentence about emails sent by hand out | yes: all 6 |
-| `test_messages_word_for_word` | — | Section 7, 8.2 | Change one word | yes (one other word in each of the 19 texts, one at a time) |
+| `test_messages_word_for_word` | — | Section 7, 8.2 | Change one word | yes (one other word in each of the 19 texts, one at a time). At step .8 `RUN_CANNOT_BE_READ` has taken the place of no. 17: yes |
 | `test_words_during_a_run` | 6 | Q26, Q27, Q32, C16 | Say "going out" in Preview mode | yes: the 3 in Preview mode (in a real run these words are right) |
 | `test_words_about_failed_clients` | 3 | Q34, 7.1 no. 14 | Name all addresses | yes: 5 clients (one or two are all named anyway) |
 | `test_words_of_a_preview_run` | 5 | C16, 7.1 no. 15 and 16 | Say "sent" | yes: all 5 (the end of the run); all 5 (the line of an email) |
 | `test_start_is_written_as_people_do` | 4 | 8.2, Section 9 | Let the error through | yes: none, empty, damaged (as saved: that moment can be read) |
 | `test_addresses_are_named_client_by_client` (own) | 3 | 8.2 | Name four addresses; separately, count addresses in the place of clients | yes: four (the others have three clients at most); counted by addresses, one fault each: four, three (nobody: there is nothing to count) |
 | `test_closing_waits_thirty_seconds` (own) | — | 8.1, Q32 | Another number in `config.py` | yes |
+| `test_stopped_preview_run_names_its_button` (own) | 3 | C16, 7.1 no. 17, 7.2 | Name Start Sending whatever the button was; separately, another name for Resume Previous, and for Retry; separately, one other word in the text | yes, at step .8: resume, retry (after Start that name is right); resume; retry; all 3 |
 
 ### `tests/test_client_folder_reading.py`: one reading of a client folder counts as a whole (Section 10.3)
 
@@ -61,7 +64,7 @@ this check. *Variants*: how many there are; "—" is none.
 
 ### `tests/test_safe_buttons.py`: questions, what is sent, the saved session, Preview mode (Section 10.4)
 
-29 checks, 95 with their variants.
+30 checks, 104 with their variants.
 
 | Check | Variants | Rule | The break | Seen red at step .3 |
 |---|---|---|---|---|
@@ -72,6 +75,7 @@ this check. *Variants*: how many there are; "—" is none.
 | `test_retry_with_nobody_ticked_keeps_its_button` | — | P56 | Hide the button | yes |
 | `test_retry_counts_those_who_failed_before_a_resume` (own) | — | 8.6, Q34 | At the click on Resume forget the clients whose email had failed before | yes |
 | `test_retry_stays_when_nobody_fails_in_the_resume` (own; dispute D1) | 2 | 8.6, BH1, Q34 | When nobody fails in the Resume, forget those who failed before it, as version 1.8.0 did; separately, after a restart do not take them from the record; separately, name only those of the last go before another list; separately, let the click on Retry reach only those of the last go | yes, at step .4: each of the four |
+| `test_run_that_has_gone_on_elsewhere_is_not_continued` (own) | — | P68, C3 | Go on as long as somebody is waiting; separately, do not ask at all who is waiting now | yes, at step .8: both |
 | `test_start_asks_as_before` | — | C4, Section 7.2 | Another word | yes |
 | `test_buttons_send_what_is_on_the_screen` | 16 | C31, Q25 (G48) | Use the emails of the last opening | yes: all 16 |
 | `test_click_keeps_its_emails_while_its_question_stands_open` (own) | 4 | C31, Section 8.6 | After the Yes read the emails of the tab once more | yes: all 4 |
@@ -81,16 +85,16 @@ this check. *Variants*: how many there are; "—" is none.
 | `test_golden_emails_in_preview_mode` | — | C16, R35, point 161 | Display without the files | yes |
 | `test_delay_holds_for_resume_and_retry` | — | R30, point 199 | Launch Retry with 0 | yes |
 | `test_mailbox_stays_through_a_run` | 2 | R36, point 200 | Select the first one in `set_emails()` | yes: both |
-| `test_session_is_saved_first_and_last` | 4 | C33, Change 1 (k) (G70) | Save between the record and the worker; separately, after the worker; separately, not at the end | yes: start, resume, retry (a Preview run opens no record, so it has no such moment); yes: all 4; yes: all 4 |
+| `test_session_is_saved_first_and_last` | 7 | C33, Change 1 (k) (G70) | Save between the record and the worker; separately, after the worker; separately, not at the end. New at step .8: at the end save the session of the click once more (Codex's review, 8); separately, do not save after a Cancel, after a stop by three failures, after an error of the worker; separately, save a correction during the run; separately, save only behind the box | yes, planted again at step .8: all but preview, each button at its own place (a Preview run opens no record, so it has no such moment); all 7; all 7. New: all 7; cancelled, stopped, worker error, each by its own fault; all 7; all but cancelled (no box comes there) |
 | `test_session_that_cannot_be_saved_at_the_end_harms_nothing` | — | P55 | Show a box, or keep the buttons grey | yes: a box; yes: grey buttons |
 | `test_saved_session_is_not_touched_during_a_run` | 2 | C33, P60 | Save the session there, at File › Save Session, and separately at the forced end | yes: save session; yes: closed anyway (each fault touches only its own variant) |
 | `test_run_does_not_start_when_the_session_cannot_be_saved` | 4 | C33, Q33 | Go on when the save has failed | yes: all 4 |
 | `test_crash_brings_back_what_was_being_sent` | — | C33, Change 1 (k) (G70) | Do not save at the start | yes |
 | `test_automatic_save_goes_on_after_a_run` | — | R39, C33, point 189 | Leave it paused | yes |
-| `test_preview_run_leaves_every_record_alone` | 12 | C16, Change 1 (c) (G3, G145, G146) | Record it; separately, do not bring the buttons back | yes: all 12; yes: the 6 with waiting or failed (in the others no button stood there before, so none can be missing) |
+| `test_preview_run_leaves_every_record_alone` | 16 | C16, Change 1 (c) (G3, G145, G146), 8.6 | Record it; separately, do not bring the buttons back; separately, not after an error of the worker | yes, planted again at step .8: all 16; the 8 with waiting or failed (in the others no button stood there before, so none can be missing). New: waiting and failed, each with broken off |
 | `test_two_locks_keep_a_preview_run_out_of_the_record` (own) | — | C16, 8.6 | Go on noting after an error of the worker; separately, let the worker of a Preview run note; separately, let the end of a Preview run close the record | yes; yes; yes |
 | `test_preview_run_by_resume_or_retry_changes_nothing` | 2 | C16 (G3) | Close the record | yes: both |
-| `test_preview_run_never_says_sent` | 4 | C16, Change 1 (l) (G73) | One of today's words | yes: all 4 |
+| `test_preview_run_never_says_sent` | 5 | C16, Change 1 (l) (G73), 7.2 | One of today's words. New at step .8: another sign in front of an opened email, of the line after Cancel, of the line of 17; separately, when the worker breaks off: leave the error, or the sentence below it, out of the box; `Error occurred` in the status line; the last line of a real run, or one without the sign of its failures | yes, planted again at step .8: all 5. New: all 5; cancelled; stopped; broken off, each of the five times |
 | `test_preview_then_a_real_run` | — | C16 (G73) | Take the run for a Preview one still; separately, let `is_preview_run()` follow the tick | yes; yes |
 | `test_log_line_of_a_preview_batch` | 2 | C16, Section 7.2 (G73) | Today's words | yes: both |
 | `test_progress_list_at_the_end_of_a_preview_run` | 2 | C16, Section 8.5 | Today's words | yes: both |
@@ -119,7 +123,7 @@ this check. *Variants*: how many there are; "—" is none.
 | `test_closing_when_the_worker_breaks_off` (own) | — | C30, P51 | Do not tell `run_told` after an error of the worker | yes |
 | `test_run_that_ends_while_the_closing_question_stands_open` | — | C30, Q32 | Wait for a run that has ended | yes |
 | `test_outlook_does_not_finish_the_last_email` | 8 | C30, P51 | Ask without an address; separately, end at once in the third case | yes: all 8; yes: finished meanwhile and Yes, real and preview (in no other story does a Yes come after the run has ended) |
-| `test_slow_save_is_never_cut_off` | 2 | C30, P51 | Ask only whether the run goes | yes: both |
+| `test_slow_save_is_never_cut_off` | 2 | C30, P51, 8.8 | Ask only whether the run goes. New at step .8: leave the log at `nobody knows whether it went` | yes, planted again at step .8: both. New: when 13 is answered (in the other story no question comes, and nothing about closing stands in the log) |
 | `test_open_box_at_the_end_of_a_run_brings_no_question` | — | C30, P51 | Leave the clock running | yes |
 | `test_thread_that_is_only_ending_is_waited_for` (own) | 4 | P61 | Do not wait for the old thread, in each of the four places alone; separately, let Refresh ask whether the thread of the last attempt runs | yes: all 4, each by its own place alone; yes: another attempt to connect (the click is passed over) |
 
@@ -480,3 +484,36 @@ The rough 1.1 is deleted: the coder writes the code from the plan alone.
 | 8.8 | clock goes on behind the run | `test_open_box_at_the_end_of_a_run_brings_no_question` |
 | 8.8 every 30 seconds | clock runs only once | `test_slow_save_is_never_cut_off[when the time is over]` |
 | C33, R39 | auto-save goes on during a run | `test_automatic_save_goes_on_after_a_run` |
+
+---
+
+## 7. Step .8 (02-01-2027): what Codex's review has shown about the checks
+
+**Finding 8 was right, and the hole was wider than it says.** `test_session_is_saved_first_and_last` had the same letter and the same ticks at the beginning of
+the run and at its end. So no check noticed when the session of the click was saved once more at the end, and the corrections made during the run were lost with it;
+nor when the last save was missing after a Cancel, after a stop by three failures or after an error of the worker. These four faults were planted beside the checks as
+they were: all 472 in the nine files that look at a session stayed green, each time. Now each fault is noticed.
+
+**Seven rules that steps .6 and .7 have added to the plan or made exact.** Each of these faults was planted beside the checks as they were, and 430 of them stayed green every
+time: those of the five new files, of both files of steps .5 to .7, of the send flow and of the record of a run.
+
+| Rule | The fault | Noticed now by |
+|---|---|---|
+| 7.2, the signs | Another sign in front of an opened email | `test_preview_run_never_says_sent`, all 5 |
+| 7.2, the signs | Another sign in front of the line of 17 | the same, [stopped] |
+| 7.2, a run in Preview mode that breaks off | The box does not say which error it was | the same, [broken off] |
+| 7.2, a run in Preview mode that breaks off | Its last line has no sign of the failures | the same, [broken off] |
+| 8.6, which buttons are shown | After such a run Resume and Retry of the run before are gone | `test_preview_run_leaves_every_record_alone`, [waiting-broken off] and [failed-broken off] |
+| P68 | Resume goes on although the run has gone on elsewhere while its question stood open | `test_run_that_has_gone_on_elsewhere_is_not_continued` |
+| 8.8 | The log leaves it at `nobody knows whether it went`, although the answer is just being noted down | `test_slow_save_is_never_cut_off`, [when 13 is answered] |
+
+**The 28 checks of steps .5 to .7** stand in `tests/test_breakit_1_1_client_mail.py` (14 of Codex's) and `tests/test_regressions_1_1.py` (14 of the coder's). Ten of Codex's and all of
+the coder's were red on the code before its repair, as `Phase 1.1 Codex break-it checks.md`, `Phase 1.1 Codex code review.md` and the head of the second file say. Four of
+Codex's were green from the start, and no paper says that anybody has seen them red. At step .8 one fault was planted for each, and each turned its check red:
+
+| Check | Rule | The fault |
+|---|---|---|
+| `test_preview_after_restart_does_not_choose_whose_failures_to_recover` | P62 | After a restart a Resume in Preview mode takes the clients whose email had failed from the record already, by the ticks of that moment |
+| `test_abandoned_scan_error_cannot_release_retry_or_supply_its_files` | P52, C31 | The error of a reading that was given up ends the waiting |
+| `test_worker_error_does_not_hide_a_failure_from_new_session` | P63, Q34 | After an error of the worker nobody keeps whose email had failed |
+| `test_two_changes_of_mind_after_cancel_do_not_cancel_twice` | P65 | Closing cancels a run that was cancelled already once more |

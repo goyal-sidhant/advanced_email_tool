@@ -1037,7 +1037,8 @@ class MainWindow(QMainWindow):
         )
         # Nothing that may be slow stands between this look and the end
         if self.tab_send.get_address_in_hand() is None:
-            self.logger.info("Not closed yet: Outlook has answered after all, and that is noted down first")
+            what_follows = "" if is_preview else ", and that is noted down first"
+            self.logger.info(f"Not closed yet: Outlook has answered after all{what_follows}")
             self._close_when_run_has_ended()
             return
         self._end_program()

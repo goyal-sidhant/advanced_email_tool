@@ -6,7 +6,7 @@ PURPOSE: The words about a run that came with version 1.9.0: questions, messages
 
 CONTAINS:
 - TITLE_...                 — the titles of the boxes
-- messages in capitals      — those without a number or an address
+- messages in capitals      — those without a number or an address; the names of the buttons
 - ask_to_resume()           — the question before Resume Previous
 - ask_to_retry()            — the question before Retry Failed
 - ask_to_open()             — the question before any run in Preview mode
@@ -456,12 +456,9 @@ def describe_preview_stop(button: str) -> str:
         button (str): BUTTON_START, BUTTON_RESUME or BUTTON_RETRY: the one this run was begun with.
 
     RETURNS:
-        str
+        str: with BUTTON_START word for word as the author approved it.
     """
     return (
         f"{PREVIEW_STOPPED_LINE} Perhaps Outlook is not available. Nothing was sent.\n\n"
         f"Please check Outlook, then click {button} again."
     )
-
-
-PREVIEW_STOPPED = describe_preview_stop(BUTTON_START)  # as the author approved it

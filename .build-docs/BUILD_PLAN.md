@@ -21,7 +21,7 @@
 | Sub-phase | .1 Plan | .2 Tests | .3 Code | .4 Disputes | .5 Break-it | .6 Review | .7 Answers | .7b | .8 Settle | .9 Close |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 0.1 The safety net | done 26-12-2026 | done 28-12-2026 | done 28-12-2026 (the gate) | skipped: no disputes | done 28-12-2026, one pass by Codex | with .5 | done 28-12-2026 | declined | with .7 | done 28-12-2026 |
-| 1.1 Safe buttons | done 02-01-2027 | done 02-01-2027 | done 02-01-2027 | done 02-01-2027, one dispute | done 02-01-2027 | done 02-01-2027 | in progress | — | — | — |
+| 1.1 Safe buttons | done 02-01-2027 | done 02-01-2027 | done 02-01-2027 | done 02-01-2027, one dispute | done 02-01-2027 | done 02-01-2027 | done 02-01-2027 | asked | done 02-01-2027 | — |
 | 1.2 The record of a run | — | — | — | — | — | — | — | — | — | — |
 | 1.3 A failed save, a changed email | — | — | — | — | — | — | — | — | — | — |
 
@@ -401,7 +401,9 @@ tests; Assumption S):
   app forget the clients still waiting (G145). *Added 02-01-2027:* the question of 1.1 before another
   list is opened ("the app can no longer offer them for Retry") is not true any more once the app
   remembers them, so the plan of 1.2 names that question, its words in *New Session* and *Load
-  Profile*, and their checks.
+  Profile*, and their checks. Question 11 also has to tell a file that another program holds for a
+  moment from a damaged one: today, when that happens just as the Send tab is opened, nothing says that a
+  run is unfinished, and Start Sending emails the first clients again (G210, found at 1.1).
 
 #### 1.3 A failed save stops the run; a changed email is announced
 

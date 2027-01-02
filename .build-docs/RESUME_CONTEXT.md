@@ -120,7 +120,7 @@
 
 1. **The Build Plan is approved** (21-11-2026, Decided 43). If the author later asks for a change
    to it, change the plan, its change log and the Decisions Log, and commit.
-2. **Now: sub-phase 1.1 (safe buttons), step .7, the answers to Codex's review.** 0.1 is closed (28-12-2026). In 1.1 Claude goes on from
+2. **Now: sub-phase 1.1 (safe buttons), the question of .7b, then step .9, the close.** 0.1 is closed (28-12-2026). In 1.1 Claude goes on from
    step to step without a "next" and stops for three things only: the words on the screen, whether a second Codex review
    is wanted, and the author's sitting (Decided 67). The author wants it lean: no rounds of checkers beyond the nine
    steps (Decided 53). In this order:
@@ -134,11 +134,11 @@
      (`Phase 1.1 test disputes.md`).
    - **.5 is done:** Codex's 14 checks (`Phase 1.1 Codex break-it checks.md`); what they found is repaired.
    - **.6 is done:** Codex's review, word for word, with the answers below it: `Phase 1.1 Codex code review.md`.
-   - **Now .7 and .8:** an independent checker rebuilds each scenario on the old and the new code; the test writer settles what was handed to it. **Then the question to the
-     author whether a second review by Codex is wanted** (a stop, Decided 67).
+   - **.7 and .8 are done:** every finding is answered, the independent checker has confirmed every repair, the test writer has settled what was handed to it (all below the review).
+   - **Now a stop (Decided 67):** the author says whether a second review by Codex is wanted (.7b). **Then .9:** the sitting with the practice window *of the second working copy*
+     (`C:\Apps-dev\advanced_email_tool\tests\manual\Practice Window.bat`; the coder has gone through its steps: `coder/sitting_1_1.py` in the scratch folder), the gate, the close.
    - **P48 settles P2:** the project folder was moved forward for the last time with the commit of step .2. From the first change of an app file until
      the author's yes at the close of 1.1 it stays there. **Do not move it forward, and never edit there.**
-   - **Then .7 to .9** as the Build Plan breaks them down at the end of its block 1.1.
    - **Where the work is done:** in the second working copy, `C:\Apps-dev\advanced_email_tool` (a git worktree of this
      repository, branch `record-of-a-run`: P1). Until step .2 the project folder inside OneDrive was moved forward after every
      commit with `git merge --ff-only record-of-a-run` (P2); that comes back at the close of 1.1. Tests run only there or in a throwaway copy,
@@ -248,8 +248,8 @@
 - 02-01-2027 | 1.1.4 Disputes | done | D1: the check was wrong in its last line, the code stays. The whole suite: 1134 passed, 1 skipped of 1135. Next: .5, Codex tries to break the code.
 - 02-01-2027 | 1.1.5 Break-it tests | done | 14 checks by Codex, 10 of them red: two serious defects, six small ones, two cases the plan is silent on.
 - 02-01-2027 | 1.1.6 Fixes + code review | done | All ten are repaired. Codex's review: nine findings, two blocking.
-- 02-01-2027 | 1.1.7 Answers | in progress | Seven repaired, each with a check that was red first; one handed to the test writer, one left with its reason. The whole suite: 1165 passed,
-  1 skipped of 1166. Next: an independent checker on the old and the new code; .8, the test writer.
+- 02-01-2027 | 1.1.7 Answers | done | Seven repaired, each with a check that was red first; an independent checker confirmed every repair, and its "random person" found nothing in 575 sittings.
+- 02-01-2027 | 1.1.8 Settle | done | The whole suite: 1185 passed, 1 skipped of 1186. **Waiting for the author: is a second review by Codex wanted (.7b)?** Then .9, the author's sitting.
 
 ## Hard-won lessons
 

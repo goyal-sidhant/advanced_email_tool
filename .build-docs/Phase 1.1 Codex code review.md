@@ -162,3 +162,32 @@ Each finding was made to happen first, by a check that is red on commit `26c3529
 
 **Handed to the test writer (step .8):** finding 8; and the words that steps .6 and .7 have added to the plan's Section 7.2 (`RUN_CANNOT_BE_READ`, no. 17 for the other two buttons, the end of a run in Preview mode that breaks
 off): they are held by the coder's own checks and by one of Codex's, not by `tests/test_send_texts.py`.
+
+## The rulings of the test writer (step .8, 02-01-2027)
+
+| What | Ruling |
+|---|---|
+| Finding 8 | Codex is right; the check was too weak. It now corrects the letter, the files for everyone and the ticks during the run, and looks at the file before the run has ended and after it; the ends after which Resume matters (cancelled, stopped, an error of the worker) came in as well. The app was right as it is |
+| The words added to Section 7.2 | Held word for word now: `RUN_CANNOT_BE_READ`, no. 17 for each of the three buttons, and the end of a run in Preview mode that breaks off |
+| Finding 9, left by the coder | The answer stands: the plan gives these words for every Cancel and every close, and the pause ends within a tenth of a second |
+| What was left of findings 2 and 3 | Both stand: G98 is undecided, and `data/checkpoint.py` is not changed in 1.1 |
+| Found on the way | P68 (a run that has gone on elsewhere is not continued) and the line in the log after an answer at the last moment had no check; both have one now. So have the signs in front of the lines in Preview mode |
+
+36 faults were planted for it, one at a time; each was noticed (the evidence file, its Section 7).
+
+## The independent checker (step .7, 02-01-2027)
+
+A sub-agent on Opus 5.6 that had not seen how the code came about rebuilt each of the nine findings, and each of the ten failures of the break-it checks, with tools of its own (real nested boxes, real Windows locks on the files, programs that
+really died, workbooks of 25,000 rows) on the code before its repair and on the code after it. **Every one happened on the old code, and every repair holds**; the two that were left (8 for the test writer, 9) are rightly left.
+
+Beyond the findings it let a "random person" use the repaired code: 575 sittings with about 550 runs, an Outlook that hangs and refuses, locks, deaths of the app, and many closings on a slow disk. A model compared every run with the screen at its click. **No email
+twice, no wrong letter or file, no failed client lost, no crash, no window left grey.** On the code before the review the same random person found findings 1, 2 and 3.
+
+| It also found | What was done |
+|---|---|
+| The reason of `Resume Failed` was read from the file in two looks; refused, free, refused within one click, the box said that there was nothing to resume | One look for both questions |
+| P68 compared only who is waiting, not which run it is: another run with the same clients waiting could take its place during the question | The run is compared too |
+| In Preview mode the line `Not closed yet: …, and that is noted down first` was not quite true: such a run notes nothing | There it ends before the comma |
+| The head of `test_regressions_1_1.py` said that each check had been red, and two had not | Said there |
+| Older than 1.1: when the progress file is held by another program at the very moment the Send tab is opened, neither *Resume Previous* nor a word about the unfinished run appears; whoever then clicks *Start Sending* emails those who have theirs already once more | G210, for 1.2 (its question 11): the plan of 1.1, Section 14 |
+| Older than 1.1: a second face of G98. *New Session* during a *Refresh*: the old rows come back with everybody ticked while the tab says `No file selected` | Noted with G98, which is not decided yet: the plan of 1.1, Section 14 |

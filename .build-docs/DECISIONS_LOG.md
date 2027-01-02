@@ -1296,8 +1296,11 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
   cases on which the plan is silent. Report word for word, with each failure sorted: `Phase 1.1 Codex break-it checks.md`.
 - 02-01-2027 | 1.1.6 Fixes + code review | done | All ten are repaired (P66, P67). Codex's review of all code of 1.1 (`Phase 1.1 Codex code review.md`): nine findings, two of
   them blocking: an answer of Outlook during the last log line of a forced end was lost, and *New Session* while a workbook is being read could end the program.
-- 02-01-2027 | 1.1.7 Answers | in progress | Seven findings are repaired, each with a check that was red first (P68, P69); one goes to the test writer, one is left with its
-  reason. The whole suite: 1165 passed, 1 skipped of 1166. Next: an independent checker rebuilds each scenario on the old and the new code.
+- 02-01-2027 | 1.1.7 Answers | done | Seven findings are repaired, each with a check that was red first (P68, P69); one went to the test writer, one is left with its
+  reason. An independent checker rebuilt all nineteen points on the old and the new code: every repair holds. Its "random person" used the app in 575 sittings: no email
+  twice, no wrong letter or file, nobody lost, no crash. Four tiny points of it are repaired; G210 and a second face of G98 are noted for later.
+- 02-01-2027 | 1.1.8 Settle | done | The test writer made the check of finding 8 stronger, held the new words, and gave P68 a check it did not have; 36 planted faults,
+  each noticed. The whole suite: 1185 passed, 1 skipped of 1186. Next: the question to the author whether a second review by Codex is wanted (.7b).
 
 ### Exchanges
 
