@@ -1306,7 +1306,8 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
   Meanwhile, tests and documents only: three checks for rules that no check had held (the coder's own sweep), and a line for each of the coder's checks in the evidence file.
 - 02-01-2027 | 1.1.9 Close | done, but for the author's yes | No second review (Decided 70). The sitting is done, by Claude on the author's own screen and at the author's
   word (Decided 71): every step went as planned. The nine points of the gate are met (plan of 1.1, Section 17): 1188 passed, 1 skipped of 1189, three times, side by side in
-  three clean copies. The staff note for version 1.9.0 is written and tried. **Waiting for the author: may 1.1 be closed, and version 1.9.0 brought into the usual project folder (P48)?**
+  three clean copies. The staff note for version 1.9.0 is written and tried. Waiting for the author's yes.
+- 02-01-2027 | 1.1 closed | done | The author's yes: "yes, close it and bring 1.9.0 into my project folder". The project folder is moved forward to version 1.9.0.
 
 ### Exchanges
 
@@ -1451,3 +1452,9 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
 - **Open, for the author:** the yes to close 1.1; then whether 1.9.0 goes to the office on its own (advised, as a small rehearsal), for which office-PC check 1 and the three facts from the server
   are needed (Build Plan, Section 7); two looks into Excel before a staff note is handed out (does a code such as 001 show as 1 on tab 4; does a code also stand in other
   clients' file names, in a year or a date); whether "the office in-charge" is right (Assumption AB); BH9, BH22.
+
+#### 02-01-2027 | Session 3 | Message 4
+- **Discussed:** Whether 1.1 may be closed and version 1.9.0 brought into the usual project folder. The author: "yes, close it and bring 1.9.0 into my project folder".
+- **Decided:** (numbers continue)
+  72. **1.1 is closed, and version 1.9.0 goes into the usual project folder (author, 02-01-2027).** P48 has done its work for 1.1; it holds again from the first change of an app file in 1.2.
+- **Open, for the author:** as under *The close of 1.1*, but for the yes.

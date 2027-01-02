@@ -89,13 +89,11 @@ Check of 26-12-2026.md`, G210 in the plan of 1.1, Section 14); of these G146, G1
 repaired with 1.9.0, G201 is decided, and the others wait for my word.
 > **Sub-phase 0.1 The safety net is closed (28-12-2026)**: a test run can no longer touch the
 > office's data, the real Outlook or another program.
-> **Sub-phase 1.1 Safe buttons · Step .9 Close · done but for my yes (02-01-2027)**: version 1.9.0 is built, checked
+> **Sub-phase 1.1 Safe buttons is closed (02-01-2027)**: version 1.9.0 is built, checked
 > by Codex and an independent checker, and tried by Claude on my own screen at my word (Decided 71); no second
 > review (Decided 70). 1188 tests pass, 1 is skipped (T7, which only I run). In 1.1 Claude went on from step to
 > step and stopped only for what I alone can decide (Decided 67); I want the work lean (Decided 53).
-> **From step .3 of 1.1 until my yes at its close the current documents and the code stand in the second working
-> copy, `C:\Apps-dev\advanced_email_tool`; my usual project folder stays as it is (P48).**
-> **Next:** my yes; then whether 1.9.0 goes to the office on its own; then 1.2, the record of a run, with its questions.
+> **Next:** whether 1.9.0 goes to the office on its own; then 1.2, the record of a run, with its questions.
 > Updated at the end of every step (Build Loop rule 1).
 
 ---

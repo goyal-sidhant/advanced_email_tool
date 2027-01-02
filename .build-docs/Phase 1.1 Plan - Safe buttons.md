@@ -4,7 +4,7 @@
 > app: what is built, in which order, with which words, and how we know it is right. The test writer writes the checks from this
 > file and from the Brief, before any code, so it is long and exact on purpose (Build Loop rule 4).
 >
-> **Status: BUILT, and the gate is met (02-01-2027, Section 17); it waits for the author's yes to close.** Approved for tests on 02-01-2027. Codex has checked it; each of its 19 points is settled or answered (Section 15). The checks are
+> **Status: BUILT AND CLOSED (02-01-2027; the gate: Section 17).** Approved for tests on 02-01-2027. Codex has checked it; each of its 19 points is settled or answered (Section 15). The checks are
 > written (02-01-2027); where their writers found this plan unclear or wrong, it has been corrected (Section 15.1).
 >
 > **For the author, in six lines.** Resume Previous and Retry Failed ask before they send. Every button sends what is on the screen

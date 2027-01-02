@@ -1,10 +1,6 @@
 # RESUME_CONTEXT — Advanced Email Tool
 
 > Read this first in a cold session, then CLAUDE.md, the Brief and the newest Decisions Log session.
->
-> **Where the current papers and the code stand (since 02-01-2027, until the author's yes at the close of 1.1):** in the second working copy,
-> `C:\Apps-dev\advanced_email_tool`. The project folder inside OneDrive stays at the last state in which only documents and checks had changed (P48).
-> If you read this in the project folder, go on reading there.
 
 ## Where we are
 
@@ -27,7 +23,7 @@
 - **The Build Plan is approved** (`.build-docs/BUILD_PLAN.md`; the author's "Go ahead" on
   21-11-2026, Decided 43). **Sub-phase 0.1, the safety net, is closed (28-12-2026)**: its closing entry stands at
   the end of Session 2 in the Decisions Log. **1.1, safe buttons, the first sub-phase that changes the app, is built, checked and
-  tried (02-01-2027, version 1.9.0) and waits for the author's yes** (*Exact next action*, step 2); its closing entry stands at the end of Session 3.
+  tried (02-01-2027, version 1.9.0), and closed with the author's yes on 02-01-2027**; its closing entry stands at the end of Session 3.
   The first repair is "the record of a run": Change 1 of the Brief, widened to points
   (a)-(l), 19 defects (G1-G3, G5, G43, G44-G48, G70, G71, G73-G76, G78, G116, G129), contracts
   C29-C33 added, the author's answers Q21-Q25. Four sub-phases: 0.1 the safety net (tests only), 1.1
@@ -125,13 +121,10 @@
 
 1. **The Build Plan is approved** (21-11-2026, Decided 43). If the author later asks for a change
    to it, change the plan, its change log and the Decisions Log, and commit.
-2. **Now: the author's yes to close 1.1 (safe buttons).** Everything else of its nine steps is done (02-01-2027; gate: plan of 1.1, Section 17). The question to the
-   author: may 1.1 be closed, and version 1.9.0 brought into the usual project folder? **After a yes, in this order:**
-   - In the second working copy take out the notes that say where the current documents stand (the box at the top of this file, the sentence in CLAUDE.md, *Current Phase*), put "closed"
-     into the tracker of the Build Plan, CLAUDE.md, *Step status* and Session 3, and commit.
-   - Move the project folder forward: `git -C "<project folder>" merge --ff-only record-of-a-run`, after looking that `git status` is clean there. It stands at b1659a0 until then (P48): **do not
-     move it forward before the yes, and never edit there.** From then on it follows after every commit that changes only documents and tests, as before (P2), until an app file changes in 1.2 (P48, P71).
-   - Then the author decides whether 1.9.0 goes to the office on its own (advised). Before a first release: step 4 below and the Build Plan, Section 7. Claude prepares the release folder
+2. **1.1 (safe buttons) is closed (02-01-2027).** The project folder has been moved forward to version 1.9.0; from now on it follows after every commit that changes only documents and
+   tests (`git -C "<project folder>" merge --ff-only record-of-a-run`, after looking that `git status` is clean there: P2). From the first change of an app file in 1.2 until the author's yes at
+   its close it stays where it is again (P48). Never edit there. **Now, in this order:**
+   - The author decides whether 1.9.0 goes to the office on its own (advised). Before a first release: step 4 below and the Build Plan, Section 7. Claude prepares the release folder
      only when asked; the author releases.
    - Then 1.2, step .1, with its questions (Build Plan, Section 3: the block of 1.2, broken into its nine steps).
    - **Pace:** in 1.1 Claude went on from step to step and stopped only for what the author alone can decide (Decided 67). Ask whether that holds for 1.2. Lean: no rounds of checkers beyond the nine
@@ -247,7 +240,8 @@
 - 02-01-2027 | 1.1.7 Answers | done | Seven repaired, each with a check that was red first; an independent checker confirmed every repair, and its "random person" found nothing in 575 sittings.
 - 02-01-2027 | 1.1.8 Settle | done | The whole suite: 1185 passed, 1 skipped of 1186. **Waiting for the author: is a second review by Codex wanted (.7b)?** Then .9, the author's sitting.
 - 02-01-2027 | 1.1.9 Close | done, but for the author's yes | No second review (Decided 70); the sitting done by Claude on the author's screen, at their word (Decided 71); the gate is met: 1188 passed, 1 skipped of
-  1189, three times side by side; version 1.9.0, its entry in `CHANGELOG.md` and its staff note are there; 1.2 is broken into nine steps. **Waiting for the author: may 1.1 be closed, and version 1.9.0 brought into the usual project folder (P48)?**
+  1189, three times side by side; version 1.9.0, its entry in `CHANGELOG.md` and its staff note are there; 1.2 is broken into nine steps. Waiting for the author's yes.
+- 02-01-2027 | 1.1 closed | done | The author: "yes, close it and bring 1.9.0 into my project folder". The project folder is moved forward to version 1.9.0. Next: whether it goes to the office; then 1.2, step .1, its questions.
 
 ## Hard-won lessons
 

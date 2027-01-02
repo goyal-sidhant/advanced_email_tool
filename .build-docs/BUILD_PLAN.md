@@ -6,7 +6,7 @@
 > nine steps of the Build Loop in CLAUDE.md, one step per "next".
 >
 > **Status: approved by you on 21-11-2026 ("Go ahead"; Decisions Log, Decided 43). Sub-phase 0.1 is
-> closed (28-12-2026). 1.1 is built, checked and tried (02-01-2027, version 1.9.0) and waits for your yes to close it.
+> closed (28-12-2026), and so is 1.1 (02-01-2027, version 1.9.0); 1.2 comes next.
 > Nothing has gone to the office yet.**
 > Your approval covers the order of the work and the new files listed in Section 4. It does
 > not approve any wording on screen or any of the questions in Section 3: each of those comes to you
@@ -22,14 +22,14 @@
 | Sub-phase | .1 Plan | .2 Tests | .3 Code | .4 Disputes | .5 Break-it | .6 Review | .7 Answers | .7b | .8 Settle | .9 Close |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 0.1 The safety net | done 26-12-2026 | done 28-12-2026 | done 28-12-2026 (the gate) | skipped: no disputes | done 28-12-2026, one pass by Codex | with .5 | done 28-12-2026 | declined | with .7 | done 28-12-2026 |
-| 1.1 Safe buttons | done 02-01-2027 | done 02-01-2027 | done 02-01-2027 | done 02-01-2027, one dispute | done 02-01-2027 | done 02-01-2027 | done 02-01-2027 | no: you left it to Claude | done 02-01-2027 | done 02-01-2027, waits for your yes |
+| 1.1 Safe buttons | done 02-01-2027 | done 02-01-2027 | done 02-01-2027 | done 02-01-2027, one dispute | done 02-01-2027 | done 02-01-2027 | done 02-01-2027 | no: you left it to Claude | done 02-01-2027 | done 02-01-2027 |
 | 1.2 The record of a run | — | — | — | — | — | — | — | — | — | — |
 | 1.3 A failed save, a changed email | — | — | — | — | — | — | — | — | — | — |
 
 "—" means not started. **0.1 is closed (28-12-2026):** a test run can no longer touch the office's data, the
 real Outlook or another program; 865 checks pass; you have run T7 and tried the practice window ("both parts
-worked, nothing odd"). **1.1 has gone through its nine steps (02-01-2027):** version 1.9.0, 1188 checks pass, and the
-sitting was done by Claude on your own screen, as you asked. **Now:** your yes to close it. Then you decide whether 1.9.0 goes
+worked, nothing odd"). **1.1 is closed (02-01-2027):** version 1.9.0, 1188 checks pass, and the
+sitting was done by Claude on your own screen, as you asked. **Now:** you decide whether 1.9.0 goes
 to the office on its own (Section 7), and 1.2 begins with its questions.
 
 ---
@@ -617,3 +617,4 @@ app on one PC cannot see a run going on another PC, because all PCs share one da
 | 28-12-2026 | The twelve questions of 1.1 answered: its block says what it closes on top and which files are touched; Section 8 follows | Decisions Log, Session 3, Decided 55 to 66 |
 | 28-12-2026 | 0.1 closed: the tracker, the note under it, a pointer in 1.1 to what 0.1 has found for it, and 1.1 broken into its nine steps | Your word after the sitting: "both parts worked, nothing odd, go ahead" (Decisions Log, Session 2, Message 13) |
 | 02-01-2027 | 1.1 gone through its nine steps: the tracker, the notes under it, its block; 1.2 broken into its nine steps, with what 1.1 has found for it; Section 7 says when 1.9.0 is best released and which staff note goes with it | The close of 1.1 (Decisions Log, Session 3, Decided 68 to 71) |
+| 02-01-2027 | 1.1 closed: the tracker and the notes at the top | Your word: "yes, close it and bring 1.9.0 into my project folder" (Decisions Log, Session 3, Decided 72) |
