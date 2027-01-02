@@ -704,7 +704,9 @@ for you to decide.*
 - G205-G209 — five more, found on 28-12-2026 while the checks of 0.1 were written (1 MEDIUM, 4 LOW). Same
   file, Section 9.
 - **Decided on 28-12-2026 with the questions of sub-phase 1.1, not yet built:** G10 (Q32), G14, G50 and
-  G65 (Q30), G40, G103 and G206 (Q29), G61 (Q31), G160 (Q27); and G146 closes with Change 1 (c).
+  G65 (Q30), G40, G103 and G206 (Q29), G61 (Q31), G160 (Q27); and G146 closes with Change 1 (c). By the
+  same repair, as Claude's reading of Q30 (Assumption AM): G63 and G64; and with the emails put together
+  afresh: G181.
 
 *Seen in use (Q16, 03-11-2026) — not one of the audit's gaps, and probably not the app:*
 - **Emails sent with client files show twice in Sent.** A "2" appears beside each one, and opening

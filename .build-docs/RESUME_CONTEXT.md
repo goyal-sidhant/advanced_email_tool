@@ -116,17 +116,15 @@
 
 1. **The Build Plan is approved** (21-11-2026, Decided 43). If the author later asks for a change
    to it, change the plan, its change log and the Decisions Log, and commit.
-2. **Now: sub-phase 1.1 (safe buttons), step .1, plan + plan check.** 0.1 is closed (28-12-2026). In 1.1 Claude goes on from
+2. **Now: sub-phase 1.1 (safe buttons), step .2, tests first.** 0.1 is closed (28-12-2026). In 1.1 Claude goes on from
    step to step without a "next" and stops for three things only: the words on the screen, whether a second Codex review
    is wanted, and the author's sitting (Decided 67). The author wants it lean: no rounds of checkers beyond the nine
    steps (Decided 53). In this order:
    - **The questions of 1.1 are answered** (28-12-2026, Decided 55 to 66; Brief, Q26 to Q37), each as recommended.
-   - **The words for the screen** go to the author as a list, for their yes.
-   - **Then the plan,** `.build-docs/Phase 1.1 Plan - Safe buttons.md`. Read for it, to the last line: what step .1 names in
-     CLAUDE.md; the full entries of its defects (G2, G3, G4, G10, G14, G40 and G43 in the audit, Section 7; those from G44 on in the
-     bug hunt's details; G145, G146, G160 and G206 in the check of 26-12-2026); that check's Section 2.3, points 12 to 17;
-     Section 15 of the plan of 0.1; the rows that name 1.1 in `Phase 0.1 points left open.md`; and `Phase 0.1 marked checks.md`,
-     the 53 lines under "1.1".
+   - **The plan** is `.build-docs/Phase 1.1 Plan - Safe buttons.md`, approved for tests (02-01-2027): the words of its Section 7 by the author (Decided
+     68), the rest checked by Codex (its Section 15). Codex runs on GPT-6.3-Astra at Ultra for 1.1: the author's word, so `--model
+     gpt-6.3-astra` is passed in each job (Decided 69).
+   - **Now .2:** the test writers write the checks of its Sections 10 and 11 before any code, in throwaway copies.
    - **P48 settles P2:** while only documents and tests change, the project folder is moved forward after every commit. From
      the first change of an app file until the author's yes at the close of 1.1 it stays where it is, and its CLAUDE.md
      points to the second working copy.
@@ -231,6 +229,8 @@
   .1, its questions to the author.
 - 28-12-2026 | 1.1.1 Plan + plan check | in progress | The twelve questions are answered, each as recommended (Decided 55 to 66); the
   words for the screen come next, then the plan and Codex's check of it.
+- 02-01-2027 | 1.1.1 Plan + plan check | done | The 17 messages approved (Decided 68); the plan checked by Codex (19 points, settled) and approved
+  for tests; no app file changed. Next: .2, tests first.
 
 ## Hard-won lessons
 

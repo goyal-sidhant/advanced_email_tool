@@ -1280,6 +1280,8 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
 
 - 28-12-2026 | 1.1.1 Plan + plan check | in progress | The twelve questions are answered (Decided 55 to 66); the words for the screen
   come next, then the plan and Codex's check of it.
+- 02-01-2027 | 1.1.1 Plan + plan check | done | The words are approved (Decided 68); the plan is written, tried once in a throwaway copy,
+  checked by Codex (19 points, 8 blocking; all settled but one that is left on purpose: G62) and approved for tests. No app file changed.
 
 ### Exchanges
 
@@ -1316,3 +1318,30 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
   of T7; a time in the proof of the fence; 66 new points, not 61; which questions hold two points; ten marked checks of G71, not nine;
   what a run leaves in the temporary folder; two rows of the open points that were settled already.
 - **Open:** the words for the screen, for the author's yes; then the plan.
+
+#### 02-01-2027 | Session 3 | Message 2
+- **Discussed:** The author, about the list of 17 messages: "What answers do you want from me for this?" Claude: only one, whether the
+  wording is fine. Claude also corrected a sentence of its own: on 28-12-2026 it had said that it goes on with the plan meanwhile, and
+  did not; its work had stopped with that message. Then, about Codex, the author: "6.3".
+- **Decided:** (numbers continue)
+  68. **The words for the screen (author, 02-01-2027):** all 17 as proposed; they stand word for word in the plan of 1.1, Section 7.1.
+  69. **Codex on GPT-6.3-Astra at Ultra for 1.1 as well (author, 02-01-2027: "6.3").** The author's Codex settings still name
+      GPT-6.2-Astra at Ultra, and Claude leaves them alone: it asks for 6.3 in each job. So this exception to "never pass `--model`"
+      (CLAUDE.md, *Roles*) stands for 1.1 too.
+- **The plan** (`Phase 1.1 Plan - Safe buttons.md`) was tried once in a throwaway copy before it was written down: with the repair
+  built roughly, 777 of the 865 checks stayed green, and each of the 88 that turned red is one the plan replaces or changes. Closing the
+  real window during a run was tried on an invisible desktop: the program ends cleanly, also when Outlook does not answer.
+- **P-flags** P49 to P59 (the plan, Section 5). Those with the most weight: what counts as another list (P50); closing waits without
+  freezing the window, at most 30 seconds (P51); one reading of a client folder counts as a whole (P52).
+- **Assumptions** (they stand unless the author objects; told to them):
+  - **AM.** Two more faults of the same kind are closed in the same lines: another folder chosen while one is being read (G63), and New Session
+    during a reading (G64). Question Q30 had named only the Rescan and the profile.
+  - **AN.** Words that follow from the approved ones (one email instead of several, a run in Preview mode, a cancelled one) are not asked about one by
+    one; the author sees them in the practice window (the plan, Section 7.2).
+- **Codex's check of the plan** (GPT-6.3-Astra at Ultra, seen in its session log): 19 points, 8 of them blocking; report word for word in
+  `Phase 1.1 Codex plan check.md`, answers in the plan, Section 15. The weightiest: *File › Save Session* during a run would have put another
+  campaign in the place of the one being sent (now message 11, **P60**); and closing after 30 seconds could have cut off the noting down of an
+  email that had just gone. **P61:** a thread that is only just ending is waited for. P54 is withdrawn.
+- **Left on purpose:** G62. What somebody types in the HTML view of the letter counts only after *Hide HTML*, as today. It is an older fault of the
+  letter box that nobody has decided yet.
+- **Open:** nothing for the author. Next: .2, the checks, before any code.

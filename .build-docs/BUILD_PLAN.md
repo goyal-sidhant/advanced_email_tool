@@ -21,7 +21,7 @@
 | Sub-phase | .1 Plan | .2 Tests | .3 Code | .4 Disputes | .5 Break-it | .6 Review | .7 Answers | .7b | .8 Settle | .9 Close |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 0.1 The safety net | done 26-12-2026 | done 28-12-2026 | done 28-12-2026 (the gate) | skipped: no disputes | done 28-12-2026, one pass by Codex | with .5 | done 28-12-2026 | declined | with .7 | done 28-12-2026 |
-| 1.1 Safe buttons | in progress | — | — | — | — | — | — | — | — | — |
+| 1.1 Safe buttons | done 02-01-2027 | in progress | — | — | — | — | — | — | — | — |
 | 1.2 The record of a run | — | — | — | — | — | — | — | — | — | — |
 | 1.3 A failed save, a changed email | — | — | — | — | — | — | — | — | — | — |
 
@@ -208,8 +208,8 @@ tests; Assumption S):
   changes do not reach the run; closing the app finishes the email in hand first; and the app asks before
   clients whose emails failed are left behind.
 - **Closes:** G2, G3, G43, G46, G47, G48, G70, G73, G78 — nine defects, seven of them HIGH. **By your answers
-  of 28-12-2026 also** G65, G14, G50 and G61 (HIGH), G4, G10, G40, G103, G160 and G206; and with them G146 and
-  the Preview-mode case of G145.
+  of 28-12-2026 also** G65, G14, G50 and G61 (HIGH), G4, G10, G40, G103, G160 and G206; and with them G146, G181,
+  the Preview-mode case of G145, and G63 and G64 (HIGH, the same lines as G14: Assumption AM).
 - **Builds:** Change 1 (a), (c), (f), (g), the first half of (h) (a changed email is sent as it is
   now), (k) and the Preview-mode part of (l); contracts C4 (extended), C16, the first half of C30,
   C31 (sent as on screen), C33, and C18 (the first half of Change 3).
