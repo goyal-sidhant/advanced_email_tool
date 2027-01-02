@@ -69,6 +69,8 @@ technical jargon — explain it on first use.
   send safely with version 1.8.0 until the repairs are in (26-12-2026)
 - `.build-docs/Staff note - sending client emails (version 1.9.0).docx` — The same page for
   version 1.9.0 (02-01-2027); it goes out with that release, not before
+- `.build-docs/Release 1.9.0 - steps.docx` — My steps for the first release, on one page
+  (02-01-2027)
 - `.build-docs/context/` — Dummy sample files only (made-up clients, PANs and
   example.com addresses). Never real client data in this repository
 - `.build-docs/readme_template.md` — The README format, for when the user README is
@@ -93,7 +95,9 @@ repaired with 1.9.0, G201 is decided, and the others wait for my word.
 > by Codex and an independent checker, and tried by Claude on my own screen at my word (Decided 71); no second
 > review (Decided 70). 1188 tests pass, 1 is skipped (T7, which only I run). In 1.1 Claude went on from step to
 > step and stopped only for what I alone can decide (Decided 67); I want the work lean (Decided 53).
-> **Next:** whether 1.9.0 goes to the office on its own; then 1.2, the record of a run, with its questions.
+> **Now: the release of 1.9.0 to the office (my yes of 02-01-2027, Decided 73).** It waits for my steps A and B
+> (`.build-docs/Release 1.9.0 - steps.docx`); I copy the files to the server myself, after Claude's "go". **Then** 1.2,
+> the record of a run, with its questions.
 > Updated at the end of every step (Build Loop rule 1).
 
 ---

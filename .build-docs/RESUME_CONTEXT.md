@@ -124,8 +124,12 @@
 2. **1.1 (safe buttons) is closed (02-01-2027).** The project folder has been moved forward to version 1.9.0; from now on it follows after every commit that changes only documents and
    tests (`git -C "<project folder>" merge --ff-only record-of-a-run`, after looking that `git status` is clean there: P2). From the first change of an app file in 1.2 until the author's yes at
    its close it stays where it is again (P48). Never edit there. **Now, in this order:**
-   - The author decides whether 1.9.0 goes to the office on its own (advised). Before a first release: step 4 below and the Build Plan, Section 7. Claude prepares the release folder
-     only when asked; the author releases.
+   - **The release of 1.9.0 (the author's yes of 02-01-2027, Decided 73).** It waits for steps A and B of `.build-docs/Release 1.9.0 - steps.docx`, which the author does. Everything lies in `C:\Apps-dev\Release 1.9.0`. When the
+     author says that A and B are done: (1) look by name only whether `.app_data` was copied along; if so, tell them, and never open it; (2) compare `1 Old files from the server` with version 1.8.0 (commit f5b9511) by
+     `coder/compare_folders.py` in the scratch folder: a file that differs was changed by hand, and is a question for the author; (3) read `Result of the check.txt` if they send it (expected: 1188 passed, 1 skipped);
+     (4) make the third folder: `py -3.14 -B C:\Apps-dev\_claude-scratch\release\make_release.py server "C:\Apps-dev\Release 1.9.0\3 New files for the server"` (it takes what is saved in git), and compare it with the tested state;
+     (5) write "go". **The author copies to the server; Claude never does.** After their step C: write the release into the Decisions Log, CLAUDE.md, the Brief and the Build Plan, and move `main` forward to the released commit (it
+     shows what the office runs).
    - Then 1.2, step .1, with its questions (Build Plan, Section 3: the block of 1.2, broken into its nine steps).
    - **Pace:** in 1.1 Claude went on from step to step and stopped only for what the author alone can decide (Decided 67). Ask whether that holds for 1.2. Lean: no rounds of checkers beyond the nine
      steps (Decided 53). Codex on GPT-6.3-Astra at Ultra was the author's word for 1.1 (Decided 69) and for 0.1: `--model gpt-6.3-astra` in each job, as long as their settings name 6.2.
@@ -242,6 +246,7 @@
 - 02-01-2027 | 1.1.9 Close | done, but for the author's yes | No second review (Decided 70); the sitting done by Claude on the author's screen, at their word (Decided 71); the gate is met: 1188 passed, 1 skipped of
   1189, three times side by side; version 1.9.0, its entry in `CHANGELOG.md` and its staff note are there; 1.2 is broken into nine steps. Waiting for the author's yes.
 - 02-01-2027 | 1.1 closed | done | The author: "yes, close it and bring 1.9.0 into my project folder". The project folder is moved forward to version 1.9.0. Next: whether it goes to the office; then 1.2, step .1, its questions.
+- 02-01-2027 | Release of 1.9.0 | in progress | The author: "yes, take 1.9.0 to the office now" (Decided 73). Everything is prepared in `C:\Apps-dev\Release 1.9.0`; waiting for the author's steps A and B.
 
 ## Hard-won lessons
 

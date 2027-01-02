@@ -29,8 +29,8 @@
 "—" means not started. **0.1 is closed (28-12-2026):** a test run can no longer touch the office's data, the
 real Outlook or another program; 865 checks pass; you have run T7 and tried the practice window ("both parts
 worked, nothing odd"). **1.1 is closed (02-01-2027):** version 1.9.0, 1188 checks pass, and the
-sitting was done by Claude on your own screen, as you asked. **Now:** you decide whether 1.9.0 goes
-to the office on its own (Section 7), and 1.2 begins with its questions.
+sitting was done by Claude on your own screen, as you asked. **Now:** 1.9.0 goes
+to the office on its own (your yes of 02-01-2027; Section 7). Then 1.2 begins with its questions.
 
 ---
 
@@ -533,7 +533,9 @@ and its live sitting is done. 0.1 is never released. You decide at each close wh
   three things, when nobody has the app open (for 1.1 best, and for 1.2 only, when no run is unfinished either): keep a copy
   of the server's current app files, which is your way back; copy the release folder's files over
   them; and, in the server's app folder, run one line once, `py -3.14 -m compileall -q .`, which
-  prepares the files so that the app starts quickly (Standard 13).
+  prepares the files so that the app starts quickly (Standard 13). *(Since 1.9.0 the release folder brings
+  these prepared files along, so the line is not needed: P72. Your steps for 1.9.0, one by one:
+  `Release 1.9.0 - steps.docx`.)*
 - **Going back:** if a release misbehaves, copy the kept files back, again only when nobody has the
   app open, and run the same one line again. After 1.2 has been in use, go back only when no run is
   unfinished: an older version does not know the new record of a run, so for a run left unfinished
@@ -618,3 +620,4 @@ app on one PC cannot see a run going on another PC, because all PCs share one da
 | 28-12-2026 | 0.1 closed: the tracker, the note under it, a pointer in 1.1 to what 0.1 has found for it, and 1.1 broken into its nine steps | Your word after the sitting: "both parts worked, nothing odd, go ahead" (Decisions Log, Session 2, Message 13) |
 | 02-01-2027 | 1.1 gone through its nine steps: the tracker, the notes under it, its block; 1.2 broken into its nine steps, with what 1.1 has found for it; Section 7 says when 1.9.0 is best released and which staff note goes with it | The close of 1.1 (Decisions Log, Session 3, Decided 68 to 71) |
 | 02-01-2027 | 1.1 closed: the tracker and the notes at the top | Your word: "yes, close it and bring 1.9.0 into my project folder" (Decisions Log, Session 3, Decided 72) |
+| 02-01-2027 | Section 7 and the note under the tracker: 1.9.0 goes to the office on its own, and the release folder brings its compiled files | Your word: "yes, take 1.9.0 to the office now" (Decisions Log, Session 3, Decided 73) |

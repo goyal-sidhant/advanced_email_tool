@@ -1458,3 +1458,17 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
 - **Decided:** (numbers continue)
   72. **1.1 is closed, and version 1.9.0 goes into the usual project folder (author, 02-01-2027).** P48 has done its work for 1.1; it holds again from the first change of an app file in 1.2.
 - **Open, for the author:** as under *The close of 1.1*, but for the yes.
+
+#### 02-01-2027 | Session 3 | Message 5
+- **Discussed:** Whether 1.9.0 goes to the office now, before the next repair. The author: "yes, take 1.9.0 to the office now".
+- **Decided:** (numbers continue)
+  73. **Version 1.9.0 goes to the office on its own, before 1.2 (author, 02-01-2027).** As agreed, the author makes the release; Claude prepares it, compares the old files, and says when it can go ahead.
+- **Prepared by Claude,** in `C:\Apps-dev\Release 1.9.0` (outside git and outside OneDrive): an empty folder for the old files from the server; a folder with everything for the check on one office PC (Decided 46), started by a
+  double-click; and the author's steps on one page (`Release 1.9.0 - steps.docx`, here in `.build-docs` as well). The folder with the new files is added only when the old files have been compared and the check is green, so
+  that nothing can be copied too early.
+- **Tried:** the check, by its own start file, in a folder with spaces in its name; the new files byte by byte against the tested state (commit dcb4e36; only `CHANGELOG.md` and `ROADMAP.md` differ, by the close); the app started from a
+  copy of the new files with Outlook refused: its window opens as version 1.9.0 and closes cleanly.
+- **P72** (technical): the folder with the new files brings its compiled files along. So the one line of the Build Plan, Section 7 (`py -3.14 -m compileall -q .` on the server), is not needed: fewer things to do by hand there.
+- **P73** (technical): the check installs nothing but the test tool itself (`pytest` 9.1.1), after asking, and not the whole list of `requirements-dev.txt`: an office PC that lacks something the app needs is to be noticed, not mended
+  by the check.
+- **Open, for the author:** steps A and B of the page: the old files from the server without `.app_data`; how the app got onto the server; whether OneDrive syncs that folder; the check on one office PC.
