@@ -352,7 +352,7 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
     length of the shortest client code) and BH22 (whether any email uses a picture from the firm's
     website).
   - **Needs an office PC** (cannot be checked in the cloud):
-    1. Run the app's tests there (`py -m pytest` in the app folder; expect 82 passed) and note the
+    1. **Done on 02-01-2027 (author: passed), with version 1.9.0, before the first release.** Run the app's tests there (`py -m pytest` in the app folder; expect 82 passed) and note the
        Windows, Python, PyQt5, pywin32 and openpyxl versions (`py -m pip list`). **Changed
        21-11-2026: do not run the tests in the live shared folder.** Until sub-phase 0.1 of the Build
        Plan is closed, a test run writes into the office's real log and reads the real saved lists
@@ -1489,3 +1489,11 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
   neither a test run nor the practice window nor T7 starts beside a data folder (P4). If staff are not to see them, git can leave them out of that folder. P72 is not needed on this way.
 - **The author's steps are rewritten** (`Release 1.9.0 - steps.docx`): the check on one office PC; a look at the server folder; the pull; three things to look at; then the word "released" confirms it.
 - **Open:** the author's yes to put version 1.9.0 into `main` on GitHub; then their steps.
+
+#### 02-01-2027 | Session 3 | Message 8
+- **Discussed:** The author's results: "1. Passed / 2. Passed". Claude had named five steps and asked whether it may put version 1.9.0 into `main` and push it to GitHub.
+- **How Claude read it, and said so:** step 1, the check on one office PC with both its parts (the automatic checks, and one made-up email in the real Outlook), and step 2, the look at the server's folder, have passed. So office-PC
+  check 1 is done (Decided 46). With the author's words before ("yes, take 1.9.0 to the office now"; "If we push it to main, I can also get the files to get up to date using the pull latest repo in the server") that is the go
+  for `main`.
+- **Done by Claude:** `main` moved forward from version 1.8.0 (f5b9511) to this state, version 1.9.0, without any merge work, and pushed to GitHub. Nothing of it reaches the office before the author pulls on the server.
+- **Open, for the author:** the pull; the three looks at the app; the new staff page; the word "released".

@@ -96,8 +96,8 @@ repaired with 1.9.0, G201 is decided, and the others wait for my word.
 > by Codex and an independent checker, and tried by Claude on my own screen at my word (Decided 71); no second
 > review (Decided 70). 1188 tests pass, 1 is skipped (T7, which only I run). In 1.1 Claude went on from step to
 > step and stopped only for what I alone can decide (Decided 67); I want the work lean (Decided 53).
-> **Now: the release of 1.9.0 to the office (my yes of 02-01-2027, Decided 73),** by `main` on GitHub and a pull on
-> the server, which I make myself (Decided 74; my steps: `.build-docs/Release 1.9.0 - steps.docx`). It is released when
+> **Now: the release of 1.9.0 to the office (my yes of 02-01-2027, Decided 73).** The check on one office PC has passed, and
+> `main` on GitHub is at version 1.9.0. What is left is the pull on the server, which I make myself (Decided 74; my steps: `.build-docs/Release 1.9.0 - steps.docx`). It is released when
 > I write "released". **Then** 1.2, the record of a run, with its questions.
 > Updated at the end of every step (Build Loop rule 1).
 

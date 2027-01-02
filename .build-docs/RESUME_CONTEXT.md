@@ -124,8 +124,8 @@
 2. **1.1 (safe buttons) is closed (02-01-2027).** The project folder has been moved forward to version 1.9.0; from now on it follows after every commit that changes only documents and
    tests (`git -C "<project folder>" merge --ff-only record-of-a-run`, after looking that `git status` is clean there: P2). From the first change of an app file in 1.2 until the author's yes at
    its close it stays where it is again (P48). Never edit there. **Now, in this order:**
-   - **The release of 1.9.0 (the author's yes of 02-01-2027, Decided 73), by `main` and a pull on the server (Decided 74).** The app's folder on the server is a git copy of this repository. In this order: (1) the author's yes, then `main` is
-     moved forward to the newest state of `adopt-toolkit` and pushed (`git push origin main`; only with that yes); (2) the author's steps A to C in `.build-docs/Release 1.9.0 - steps.docx`: the check on one office PC (folder
+   - **The release of 1.9.0 (the author's yes of 02-01-2027, Decided 73), by `main` and a pull on the server (Decided 74).** The app's folder on the server is a git copy of this repository. In this order: (1) **done 02-01-2027:** `main`
+     is moved forward to version 1.9.0 and pushed; (2) the author's steps A to C (A and B have passed; the pull is next) in `.build-docs/Release 1.9.0 - steps.docx`: the check on one office PC (folder
      `C:\Apps-dev\Release 1.9.0\Check on one office PC`; expected 1188 passed, 1 skipped), a look at the server folder (branch `main`, nothing changed, no OneDrive), the pull, three looks. If `git status` there lists files, they were
      changed by hand: a question for the author, never to be overwritten. **The author pulls; Claude never works on the server.** (3) After their word "released": write it into the Decisions Log, CLAUDE.md, the Brief and
      the Build Plan. Way back: `git checkout f5b9511` in the server folder.
@@ -150,7 +150,7 @@
    and BH14 at 1.2; BH12 at 1.3). Each sub-phase in the Build Plan also has a "For its plan" note
    with points the check of the plan found: read it before writing that plan.
 4. Whenever the author is at an office PC: the office-PC checks listed in Session 0; write each
-   result into the Brief and Session 0 of the Decisions Log. Check 1 has changed: the tests are run
+   result into the Brief and Session 0 of the Decisions Log. Check 1 is done (02-01-2027, passed). It had changed: the tests are run
    once, after sub-phase 1.1 is closed and before the first release (Decided 46), in a copy of the project on
    that PC's own disk, never in the live shared folder. Before the first release, three facts are needed from the server (Build
    Plan, Section 7).
@@ -245,7 +245,7 @@
 - 02-01-2027 | 1.1.9 Close | done, but for the author's yes | No second review (Decided 70); the sitting done by Claude on the author's screen, at their word (Decided 71); the gate is met: 1188 passed, 1 skipped of
   1189, three times side by side; version 1.9.0, its entry in `CHANGELOG.md` and its staff note are there; 1.2 is broken into nine steps. Waiting for the author's yes.
 - 02-01-2027 | 1.1 closed | done | The author: "yes, close it and bring 1.9.0 into my project folder". The project folder is moved forward to version 1.9.0. Next: whether it goes to the office; then 1.2, step .1, its questions.
-- 02-01-2027 | Release of 1.9.0 | in progress | The author: "yes, take 1.9.0 to the office now" (Decided 73). The release goes by `main` on GitHub and a pull on the server (Decided 74). Waiting for the author's yes to push `main`, then for their steps.
+- 02-01-2027 | Release of 1.9.0 | in progress | The author: "yes, take 1.9.0 to the office now" (Decided 73). The release goes by `main` on GitHub and a pull on the server (Decided 74). The check on one office PC has passed, and `main` is at version 1.9.0. Waiting for the author's pull on the server and their word "released".
 
 ## Hard-won lessons
 
