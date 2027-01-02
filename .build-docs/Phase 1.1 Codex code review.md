@@ -1,8 +1,8 @@
 # Phase 1.1 — Codex's code review (step .6)
 
 > **What this file is.** The review of all code of sub-phase 1.1 by Codex (02-01-2027, commit `26c3529`), word for word. Codex ran on GPT-6.3-Astra at Ultra (seen in its four session
-> logs), read-only, in a clean copy, without a time limit. The answers of the coder stand below it (step .7). For the author: nothing here needs an answer from you, but for point 7,
-> whose words you see in the sitting.
+> logs), read-only, in a clean copy, without a time limit. The answers of the coder stand below it (step .7). For the author: nothing here needs an answer from you. The words of
+> point 7 stand in the plan of 1.1, Section 7.2.
 
 ---
 
@@ -156,7 +156,7 @@ Each finding was made to happen first, by a check that is red on commit `26c3529
 | 4 | should fix | yes | While one of the two questions about closing stands open, another request to close does nothing |
 | 5 | should fix | yes, but nobody can bring it about by hand | Each click gets the function that saves its own session, and hands it on |
 | 6 | should fix | yes, but nobody can bring it about by hand | The folder counts as being read until its files are taken over |
-| 7 | should fix | yes | The box names the button the run was begun with: `Resume Previous`, `Retry`, or, as the author has approved it, `Start Sending`. The two other forms follow from that text (Assumption AN); the author sees them in the sitting |
+| 7 | should fix | yes | The box names the button the run was begun with: `Resume Previous`, `Retry`, or, as the author has approved it, `Start Sending`. The two other forms follow from that text (Assumption AN; the plan, Section 7.2) |
 | 8 | should fix | yes | It is a check of the test writer: handed on to step .8 |
 | 9 | minor | yes, and left | In the pause between two emails nothing is in hand, and a cancel ends the pause within a tenth of a second. For a real run these are the words of version 1.8.0, and the line is followed at once by `Operation cancelled by user`. Nothing wrong follows from it |
 

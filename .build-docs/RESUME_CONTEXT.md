@@ -22,27 +22,30 @@
   (`Phase 0.1 facts - Check of 26-12-2026.md`, Section 2.1). **Since 28-12-2026: 865 passed, 1 skipped**
   (T7, which only the author runs): the 82, 110 of the fence, 194 of the helpers, 471 of the app and of the
   author's two tools, and 8 of Codex's, in about five minutes (two and a half in four parts side by side). With the fence the suite may run in
-  the second working copy itself: `py -3.14 -B -m pytest` from its top.
+  the second working copy itself: `py -3.14 -B -m pytest` from its top. **Since 02-01-2027 (version 1.9.0): 1188 passed, 1 skipped**
+  of 1189 (three whole runs side by side took nine minutes, one run in five parts takes two to three).
 - **The Build Plan is approved** (`.build-docs/BUILD_PLAN.md`; the author's "Go ahead" on
   21-11-2026, Decided 43). **Sub-phase 0.1, the safety net, is closed (28-12-2026)**: its closing entry stands at
-  the end of Session 2 in the Decisions Log. **Next is 1.1, safe buttons, the first sub-phase that changes the
-  app** (*Exact next action*, step 2).
+  the end of Session 2 in the Decisions Log. **1.1, safe buttons, the first sub-phase that changes the app, is built, checked and
+  tried (02-01-2027, version 1.9.0) and waits for the author's yes** (*Exact next action*, step 2); its closing entry stands at the end of Session 3.
   The first repair is "the record of a run": Change 1 of the Brief, widened to points
   (a)-(l), 19 defects (G1-G3, G5, G43, G44-G48, G70, G71, G73-G76, G78, G116, G129), contracts
   C29-C33 added, the author's answers Q21-Q25. Four sub-phases: 0.1 the safety net (tests only), 1.1
-  safe buttons, 1.2 the record of a run, 1.3 a failed save and a changed email. No code changed.
+  safe buttons, 1.2 the record of a run, 1.3 a failed save and a changed email.
 - **A fresh check of the whole app was made on 26-12-2026** (the author asked for the code to be read
   and for the next step). `.build-docs/Phase 0.1 facts - Check of 26-12-2026.md` holds 55 new points,
   G144 to G198 (5 HIGH), 21 points for the plans of 0.1, 1.1 and 1.2 (its Section 2), the known ways
   something can reach the wrong person, and habits that hold until the repairs are in. Its Section 7
   holds six more, G199 to G204 (none HIGH), from Codex's check of the plan, and its Section 9 five more,
-  G205 to G209, found while the checks were written. Decided so far: G160 and G206 (with the questions of
-  1.1), and G201, which Change 1 (h) covers. The bug hunt's index does not list these points.
+  G205 to G209, found while the checks were written. G210 stands in the plan of 1.1, Section 14. Repaired with version 1.9.0:
+  G146, G160, G181, G206 and the Preview-mode case of G145; decided: G201, which Change 1 (h) covers. The bug hunt's index does not list
+  these points.
 - **The staff note is written (26-12-2026):** one page,
   `.build-docs/Staff note - sending client emails.docx`: how to send safely with version 1.8.0 until
   the repairs are in. The author hands it out. What the office in-charge answers when staff ask stands
-  in the Decisions Log, Session 2, Message 5. When a repair reaches the office, the note changes with
-  it: some of its points then no longer hold.
+  in the Decisions Log, Session 2, Message 5. **For version 1.9.0 there is a second one** (02-01-2027),
+  `.build-docs/Staff note - sending client emails (version 1.9.0).docx`: it goes out with that release, not before. What changes in the
+  in-charge's answers stands in Session 3, *The close of 1.1*.
 - **Questions Q1-Q20 answered on 03-11-2026** (Brief Section 10; Decisions Log, Session 0, Decided
   11-33). In short:
   - the app runs from a shared folder on the office server, started from a desktop shortcut on each
@@ -60,7 +63,9 @@
     check 13)*;
   - the safety-net tests T1-T7 are approved (Q17); a future `[DOCS]` change may correct the README
     and the other user documents (Q15).
-- **Decided, not built — Changes 1-12** (Brief Section 5; contracts C4 extended and C15-C33):
+- **Decided — Changes 1-12** (Brief Section 5; contracts C4 extended and C15-C33). Built so far, with version 1.9.0: of Change 1 what
+  sub-phase 1.1 takes (points (a), (c), (f), (g), (k), the first half of (h), the Preview part of (l), one piece of (d)), and the first half of Change 3. The
+  others are not built:
   1. Resume and Retry ask first, refuse another file or other clients, and never count Preview mode
      as sent; widened on 21-11-2026 into "the record of a run" (points (a)-(l), 19 defects), the
      change the Build Plan above builds;
@@ -86,8 +91,8 @@
   Section 3, are asked at each sub-phase's step .1. The office-PC checks (Decisions Log, Session 0, *Open*:
   checks 1-13; check 8 answered, check 7 answered by Q1 except OneDrive); the "to confirm when
   planned" points in the Brief, asked when their change is planned;
-  which of the bug hunt's other 86 defects and of the 66 new points to fix after the first
-  repair, and in what order (its 29 questions were
+  which of the bug hunt's other 86 defects (less the six that 1.1 has closed on top: G50, G61, G63, G64, G65 and half of G103)
+  and of the 67 later points (less those repaired: above) to fix after the first repair, and in what order (its 29 questions were
   answered on 21-11-2026: see below); two facts the author still has to give for those answers
   (BH9: the length of the shortest client code; BH22: whether any email uses a picture from the
   firm's website); what the cells with the client codes hold, a number shown as 001 or text (G144);
@@ -96,8 +101,8 @@
   `CLAUDE_TEMPLATE.md` gets the change of Build Loop models described below, so that future projects
   follow it (the author's call; it is not in this repository).
 - **Gap G43 (found 03-11-2026 by the consistency check, reproduced):** clicking Resume Previous
-  while a run is still going sends every email still pending a second time. Decided 21-11-2026: it
-  is repaired with Change 1, in sub-phase 1.1 of the Build Plan (contract C30).
+  while a run is still going sent every email still pending a second time. Repaired with version 1.9.0, in
+  sub-phase 1.1 (contract C30).
 - **Claude's model: Opus 5.6 for everything (26-12-2026, the author; Decided 48).** Both Claude roles
   and every sub-agent run on Opus 5.6, in place of Fable 5.2 (the author's choice of 13-11-2026,
   Decided 35). CLAUDE.md names the roles by job: **the coder** (was "Opus") and **the test
@@ -120,35 +125,26 @@
 
 1. **The Build Plan is approved** (21-11-2026, Decided 43). If the author later asks for a change
    to it, change the plan, its change log and the Decisions Log, and commit.
-2. **Now: sub-phase 1.1 (safe buttons), the question of .7b, then step .9, the close.** 0.1 is closed (28-12-2026). In 1.1 Claude goes on from
-   step to step without a "next" and stops for three things only: the words on the screen, whether a second Codex review
-   is wanted, and the author's sitting (Decided 67). The author wants it lean: no rounds of checkers beyond the nine
-   steps (Decided 53). In this order:
-   - **The questions of 1.1 are answered** (28-12-2026, Decided 55 to 66; Brief, Q26 to Q37), each as recommended.
-   - **The plan** is `.build-docs/Phase 1.1 Plan - Safe buttons.md`, approved for tests (02-01-2027): the words of its Section 7 by the author (Decided
-     68), the rest checked by Codex (its Section 15). Codex runs on GPT-6.3-Astra at Ultra for 1.1: the author's word, so `--model
-     gpt-6.3-astra` is passed in each job (Decided 69).
-   - **.2 is done (02-01-2027):** the checks are written, and red only because the code is missing. What each holds, and which fault must turn
-     it red, stands in `.build-docs/Phase 1.1 shown able to fail.md`.
-   - **.3 and .4 are done (02-01-2027):** the code stands in the second working copy; the choices made while coding are in the plan, Section 16; the one dispute is ruled
-     (`Phase 1.1 test disputes.md`).
-   - **.5 is done:** Codex's 14 checks (`Phase 1.1 Codex break-it checks.md`); what they found is repaired.
-   - **.6 is done:** Codex's review, word for word, with the answers below it: `Phase 1.1 Codex code review.md`.
-   - **.7 and .8 are done:** every finding is answered, the independent checker has confirmed every repair, the test writer has settled what was handed to it (all below the review).
-   - **Now a stop (Decided 67):** the author says whether a second review by Codex is wanted (.7b). **Then .9:** the sitting with the practice window *of the second working copy*
-     (`C:\Apps-dev\advanced_email_tool\tests\manual\Practice Window.bat`; the coder has gone through its steps: `coder/sitting_1_1.py` in the scratch folder), the gate, the close.
-   - **P48 settles P2:** the project folder was moved forward for the last time with the commit of step .2. From the first change of an app file until
-     the author's yes at the close of 1.1 it stays there. **Do not move it forward, and never edit there.**
+2. **Now: the author's yes to close 1.1 (safe buttons).** Everything else of its nine steps is done (02-01-2027; gate: plan of 1.1, Section 17). The question to the
+   author: may 1.1 be closed, and version 1.9.0 brought into the usual project folder? **After a yes, in this order:**
+   - In the second working copy take out the notes that say where the current documents stand (the box at the top of this file, the sentence in CLAUDE.md, *Current Phase*), put "closed"
+     into the tracker of the Build Plan, CLAUDE.md, *Step status* and Session 3, and commit.
+   - Move the project folder forward: `git -C "<project folder>" merge --ff-only record-of-a-run`, after looking that `git status` is clean there. It stands at b1659a0 until then (P48): **do not
+     move it forward before the yes, and never edit there.** From then on it follows after every commit that changes only documents and tests, as before (P2), until an app file changes in 1.2 (P48, P71).
+   - Then the author decides whether 1.9.0 goes to the office on its own (advised). Before a first release: step 4 below and the Build Plan, Section 7. Claude prepares the release folder
+     only when asked; the author releases.
+   - Then 1.2, step .1, with its questions (Build Plan, Section 3: the block of 1.2, broken into its nine steps).
+   - **Pace:** in 1.1 Claude went on from step to step and stopped only for what the author alone can decide (Decided 67). Ask whether that holds for 1.2. Lean: no rounds of checkers beyond the nine
+     steps (Decided 53). Codex on GPT-6.3-Astra at Ultra was the author's word for 1.1 (Decided 69) and for 0.1: `--model gpt-6.3-astra` in each job, as long as their settings name 6.2.
    - **Where the work is done:** in the second working copy, `C:\Apps-dev\advanced_email_tool` (a git worktree of this
-     repository, branch `record-of-a-run`: P1). Until step .2 the project folder inside OneDrive was moved forward after every
-     commit with `git merge --ff-only record-of-a-run` (P2); that comes back at the close of 1.1. Tests run only there or in a throwaway copy,
+     repository, branch `record-of-a-run`: P1). Tests run only there or in a throwaway copy,
      never in the project folder, and never more than about six test programs at once (lesson 21).
    - **How a test writer is started:** always a new sub-agent with a clean slate, on Opus 5.6 (state the model). The message
      that starts it names the step and the files to read (CLAUDE.md, the plan, the Brief, the fact sheets the plan cites)
      and retells nothing, also not the trials of the plan (P27). It works in a throwaway copy with Outlook blocked (lesson 14)
      and shows each check able to fail.
-   - **Kept in `C:\Apps-dev\_claude-scratch`** (outside git): `for_1_1_to_1_3`, rough versions of 1.1 to 1.3 with planted
-     mistakes (for the coder, never for a test writer), and the coder's tools (`tools`, `coder`, `gentle.py`, `make_from_commit.py`).
+   - **Kept in `C:\Apps-dev\_claude-scratch`** (outside git): `for_1_1_to_1_3`, rough versions of 1.2 and 1.3 with planted
+     mistakes, and the two made-up persons of lesson 25 (for the coder, never for a test writer), and the coder's tools (`tools`, `coder`, `gentle.py`, `make_from_commit.py`).
 3. Then 1.2 and 1.3 in that order, each through the nine steps. At each step .1: read the full
    entries of that sub-phase's defects (G1 and G5 in the audit, Section 7; the others in
    `BUG_HUNT_details_advanced_email_tool.md`; their line numbers are for v1.8.0), and ask that sub-phase's
@@ -250,8 +246,8 @@
 - 02-01-2027 | 1.1.6 Fixes + code review | done | All ten are repaired. Codex's review: nine findings, two blocking.
 - 02-01-2027 | 1.1.7 Answers | done | Seven repaired, each with a check that was red first; an independent checker confirmed every repair, and its "random person" found nothing in 575 sittings.
 - 02-01-2027 | 1.1.8 Settle | done | The whole suite: 1185 passed, 1 skipped of 1186. **Waiting for the author: is a second review by Codex wanted (.7b)?** Then .9, the author's sitting.
-- 02-01-2027 | 1.1.9 Close | in progress | Version 1.9.0 and its entry in `CHANGELOG.md` are there. Waiting for the author's sitting; then the nine points of the gate (plan, Section 13), the staff note, the records,
-  1.2 broken into nine steps, and the project folder moved forward (P48).
+- 02-01-2027 | 1.1.9 Close | done, but for the author's yes | No second review (Decided 70); the sitting done by Claude on the author's screen, at their word (Decided 71); the gate is met: 1188 passed, 1 skipped of
+  1189, three times side by side; version 1.9.0, its entry in `CHANGELOG.md` and its staff note are there; 1.2 is broken into nine steps. **Waiting for the author: may 1.1 be closed, and version 1.9.0 brought into the usual project folder (P48)?**
 
 ## Hard-won lessons
 
@@ -290,8 +286,8 @@ From the git history (each was a real failure in use) and from the adoption audi
     code (Q16).
 13. **A Send-tab button can come back in the middle of a run.** Entering the Send tab calls
     `set_emails()`, which shows Resume Previous whenever the checkpoint is "in progress" — also while
-    a run is going — and nothing stops a second sender (G43). Any change to the Send tab must keep
-    one run at a time.
+    a run is going — and nothing stops a second sender (G43). So it was until version 1.8.0; since 1.9.0 `_update_buttons()` in
+    `ui/tab_send.py` is the one place that decides. Any change to the Send tab must keep one run at a time.
 14. **On the author's PC the real Outlook is within reach.** `pywin32` and classic Outlook are
     installed there, and the project folder holds a real `.app_data`. Never run the app, the tests or
     an experiment in the project folder: copy the tracked files elsewhere (`git archive`), and put
@@ -309,8 +305,8 @@ From the git history (each was a real failure in use) and from the adoption audi
     check still said "not logged in" after the sign-in worked: start a real job to find out.
 17. **The Send tab's list is built when the tab is opened, and three buttons act on it later.**
     Start, Resume Previous and Retry Failed all use that stored list and the stored row numbers
-    (G44-G48, G74, G78). Any repair there should build the list afresh at the click and keep one
-    record of the run.
+    (G44-G48, G74, G78). So it was until version 1.8.0. Since 1.9.0 the emails are put together afresh at the click; the
+    row numbers stay until 1.2, which keeps one record of the run.
 18. **The PC's temporary folder can be emptied while you work.** On 26-12-2026, at about noon, a
     clean-up from outside emptied it, with the scratch files of running helpers in it; the lost files
     had to be rebuilt from the session's own records. Keep scratch work that must last some hours in
@@ -340,3 +336,13 @@ From the git history (each was a real failure in use) and from the adoption audi
     "Load one of the lists it offers" cost the author a useless try: there was no such list. A window can be tried without
     showing anything on the author's screen: on a second Windows desktop, with the real windows and file windows
     (`C:\Apps-dev\_claude-scratch\coder\hidden_desktop.py`, with `sitting_drive.py` as an example).
+25. **A made-up person finds what single checks do not.** One who clicks at random whatever can be clicked, beside a model that knows what must come of it (575 sittings), and one who does what the staff note
+    says and nothing else (240 stories) tried the finished 1.1. Let both go again at the end of 1.2, and let the second one break each rule once: then it must fail. (Its first version never closed the app between two runs, and so
+    missed that *Copy Log* came too late: a fresh reader of the code saw it.) They lie in
+    `C:\Apps-dev\_claude-scratch\for_1_1_to_1_3\persons`.
+26. **Never ask with a function that changes something.** The reason for "Resume Failed" was fetched from `resume_session()`: when a file was locked for a moment only, that second call took the run up without
+    anybody's Yes. Look with a function that only looks; act after the Yes, and only if what was asked about is still so.
+27. **The result of a worker comes late.** When it arrives, the list, the folder or the window it was made for may be gone: *New Session* while a workbook was being read ended the program. Every result is first compared
+    with what is on the screen now.
+28. **A program that clicks looks before its next click.** Windows names in a list only the entries in view, so a tick "set" by name on a hidden one is not set. After every click look at the state, as a person does
+    (`coder\hand.ps1`, used for the sitting of 1.1 on the author's screen; only windows of the practice program).

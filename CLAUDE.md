@@ -48,7 +48,7 @@ technical jargon — explain it on first use.
 ## Reference Documents
 - `.build-docs/PROJECT_AUDIT_advanced_email_tool.md` — Full audit of the app as it is
   at adoption (v1.8.0, 03-11-2026): features F1–F25, rules R1–R46, gaps G1–G43
-- `.build-docs/REBUILD_BRIEF_advanced_email_tool.md` — The app as it works today: my
+- `.build-docs/REBUILD_BRIEF_advanced_email_tool.md` — The app as it was at adoption, and what is built since: my
   decisions, the Contracts (C1, C2, …) and the questions only I can answer, with my answers. Every
   change starts here
 - `.build-docs/BUG_HUNT_advanced_email_tool.md` — The bug hunt of 13-11-2026: 100 further
@@ -67,36 +67,35 @@ technical jargon — explain it on first use.
   re-count evidence (see *Files the loop produces* below)
 - `.build-docs/Staff note - sending client emails.docx` — One page for the staff: how to
   send safely with version 1.8.0 until the repairs are in (26-12-2026)
+- `.build-docs/Staff note - sending client emails (version 1.9.0).docx` — The same page for
+  version 1.9.0 (02-01-2027); it goes out with that release, not before
 - `.build-docs/context/` — Dummy sample files only (made-up clients, PANs and
   example.com addresses). Never real client data in this repository
 - `.build-docs/readme_template.md` — The README format, for when the user README is
   next rewritten (the existing `README.md` stays as it is until then)
 
 ## Current Phase
-Adopted into the toolkit (Session 0, 03-11-2026): documentation only, no code
-changed; the app is at v1.8.0 (commit f5b9511). Questions Q1-Q25 answered; Changes
-1-12 are decided in the Brief but not built. The bug hunt of 13-11-2026 listed 100
-further defects (G44-G143; `.build-docs/BUG_HUNT_advanced_email_tool.md`); I answered
-its 29 questions on 21-11-2026 (BH1-BH29 in the Brief); two facts are still to come
-from me (BH9, BH22). **First repair chosen (21-11-2026): "the record of a run"** —
-Change 1 widened, 19 defects (G1-G3, G5, G43 and 14 of the bug hunt's).
-**Build Plan approved by me on 21-11-2026** (`.build-docs/BUILD_PLAN.md`:
-sub-phases 0.1, 1.1, 1.2, 1.3). No code changed. The office-PC checks (Decisions
-Log, Session 0) are still open.
+Adopted into the toolkit (Session 0, 03-11-2026) at v1.8.0 (commit f5b9511); nothing newer has gone
+to the office. Questions Q1-Q37 are answered. Changes 1-12 are decided in the Brief; built so
+far, with version 1.9.0 (not released): the first part of Change 1 and the first half of Change 3.
+The bug hunt of 13-11-2026 listed 100 further defects (G44-G143;
+`.build-docs/BUG_HUNT_advanced_email_tool.md`); I answered its 29 questions on 21-11-2026 (BH1-BH29
+in the Brief); two facts are still to come from me (BH9, BH22). **First repair chosen (21-11-2026):
+"the record of a run"** — Change 1 widened, 19 defects (G1-G3, G5, G43 and 14 of the bug hunt's).
+**Build Plan approved by me on 21-11-2026** (`.build-docs/BUILD_PLAN.md`: sub-phases 0.1, 1.1, 1.2,
+1.3). The office-PC checks (Decisions Log, Session 0) are still open. A fresh check of the whole app
+on 26-12-2026 and the work since then listed 67 more points (G144-G209 in `.build-docs/Phase 0.1 facts -
+Check of 26-12-2026.md`, G210 in the plan of 1.1, Section 14); of these G146, G160, G181 and G206 are
+repaired with 1.9.0, G201 is decided, and the others wait for my word.
 > **Sub-phase 0.1 The safety net is closed (28-12-2026)**: a test run can no longer touch the
-> office's data, the real Outlook or another program; 865 tests pass and 1 is skipped (T7, which
-> only I run); I ran T7 and tried the practice window ("both parts worked, nothing odd"). No app
-> file changed in 0.1. **Now: sub-phase 1.1 Safe buttons · Steps .7 and .8 done · then .7b (my word) and .9 Close**. Step .1
-> is done (02-01-2027): I answered its twelve questions (Decided 55 to 66; Q26 to Q37 in the Brief)
-> and approved the 17 messages for the screen (Decided 68); Codex has checked the plan, on GPT-6.3-Astra
-> at Ultra, as I want it for 1.1 (Decided 69). Steps .2 to .8 are done too: the checks, the code, one dispute, Codex's break-it checks and its review,
-> and every answer to it. 1185 tests pass, 1 is skipped (T7).
-> **From here until my yes at the close of 1.1 the current documents and the code stand in the second working
-> copy, `C:\Apps-dev\advanced_email_tool`; my usual project folder stays as it is (P48).** In 1.1 Claude goes on
-> from step to step and stops for three things: those words, whether I want a second Codex review, and
-> my sitting (Decided 67); I want it lean (Decided 53). A fresh check of the whole app on 26-12-2026,
-> Codex's check of the plan and the new checks listed 66 more points (G144-G209), all in
-> `.build-docs/Phase 0.1 facts - Check of 26-12-2026.md`; of these only G160, G201 and G206 are decided.
+> office's data, the real Outlook or another program.
+> **Sub-phase 1.1 Safe buttons · Step .9 Close · done but for my yes (02-01-2027)**: version 1.9.0 is built, checked
+> by Codex and an independent checker, and tried by Claude on my own screen at my word (Decided 71); no second
+> review (Decided 70). 1188 tests pass, 1 is skipped (T7, which only I run). In 1.1 Claude went on from step to
+> step and stopped only for what I alone can decide (Decided 67); I want the work lean (Decided 53).
+> **From step .3 of 1.1 until my yes at its close the current documents and the code stand in the second working
+> copy, `C:\Apps-dev\advanced_email_tool`; my usual project folder stays as it is (P48).**
+> **Next:** my yes; then whether 1.9.0 goes to the office on its own; then 1.2, the record of a run, with its questions.
 > Updated at the end of every step (Build Loop rule 1).
 
 ---

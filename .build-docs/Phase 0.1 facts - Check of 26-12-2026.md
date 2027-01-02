@@ -11,7 +11,9 @@
 > worked through: Section 7; and five, G205 to G209, while the checks were written (28-12-2026): Section 9. They all stand only in this file, not in the bug hunt's index; the Brief and
 > the bug hunt only point here.
 >
-> Line numbers are those of version 1.8.0 (commit `f5b9511`); the app's code has not changed since.
+> Line numbers are those of version 1.8.0 (commit `f5b9511`). **Repaired since, with version 1.9.0 (sub-phase 1.1,
+> 02-01-2027):** G146, G160, G181, G206 and the Preview-mode case of G145. One more point, **G210**, stands in the plan of 1.1,
+> Section 14.
 
 **Contents:** 1 How the check was made · 2 What it means for the plan · 3 Index of the new points ·
 4 The ways something can reach the wrong person · 5 Habits that hold until the repairs are in ·

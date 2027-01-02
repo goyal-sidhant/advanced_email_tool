@@ -4,13 +4,13 @@
 > app: what is built, in which order, with which words, and how we know it is right. The test writer writes the checks from this
 > file and from the Brief, before any code, so it is long and exact on purpose (Build Loop rule 4).
 >
-> **Status: APPROVED FOR TESTS (02-01-2027).** Codex has checked it; each of its 19 points is settled or answered (Section 15). The checks are
+> **Status: BUILT, and the gate is met (02-01-2027, Section 17); it waits for the author's yes to close.** Approved for tests on 02-01-2027. Codex has checked it; each of its 19 points is settled or answered (Section 15). The checks are
 > written (02-01-2027); where their writers found this plan unclear or wrong, it has been corrected (Section 15.1).
 >
 > **For the author, in six lines.** Resume Previous and Retry Failed ask before they send. Every button sends what is on the screen
 > at the click, and waits until the list and the client folder have been read. Only one thing goes out at a time. Preview mode
-> never counts as sent, and never says so. Closing the app during a run finishes the email in hand first. Nobody whose email
-> failed is left behind without a question. Sections 1 to 4, 7 and 13 are written for you; the others are the working detail.
+> never counts as sent, and never says so. Closing the app during a run finishes the email in hand first. Before another
+> list, a profile or a new session the app says whose email failed, and asks (closing the app or a new *Start Sending* still forgets them: 1.2). Sections 1 to 4, 7 and 13 are written for you; the others are the working detail.
 
 ---
 
@@ -108,7 +108,8 @@ still being read, put the emails together now, ask, save the session, go.
 - **AM.** G63 and G64 (another folder chosen, or New Session, while a folder is still being read) are closed too, although question Q30
   named only the Rescan and the profile: it is the same gap in the same lines, and with the old files going out it is the worse half of it.
 - **AN.** The words of Section 7.2 follow from the approved ones (one email instead of several, a run in Preview mode, the end of a
-  cancelled one) and are not asked about one by one. The author sees them in the practice window.
+  cancelled one) and are not asked about one by one. (It was meant that the author sees them in the practice window. Claude did the sitting, Decided 71: so the author is pointed to Section 7.2 at the close,
+  and may change any of them.)
 
 ---
 
@@ -386,7 +387,7 @@ The driver and some checks find their way by these names. Changing one is a disp
 ## 10. The checks
 
 They use the driver, the made-up office and the pretend Outlook of 0.1 (plan of 0.1, Sections 8 and 9), and follow its rules (its 10.1): a check names its rule or gap,
-looks at the whole end state and waits by the driver's own names. It is red before the code exists, because what the plan asks for is missing. (Of the 275 variants in the five new files 18 are green from the start, and have to be: they hold what 1.1 must not lose. The evidence file names each with its reason, in its Section 5.) After step .3 the break named here is planted in a throwaway copy of the finished code, and the check must turn red once more (`Phase 1.1 shown able to fail.md`).
+looks at the whole end state and waits by the driver's own names. It is red before the code exists, because what the plan asks for is missing. (Of the 273 variants in the five new files at step .2 18 are green from the start, and have to be: they hold what 1.1 must not lose. The evidence file names each with its reason, in its Section 5.) After step .3 the break named here is planted in a throwaway copy of the finished code, and the check must turn red once more (`Phase 1.1 shown able to fail.md`).
 S-CANCEL2, S-STOP3 and S-ERRORS2 are the standard starts of 0.1. "Waiting" is a run cancelled after 2; "failed" a run in which rows 1 and 4 failed.
 
 ### 10.1 What changes in the helpers (first of all)
@@ -615,7 +616,7 @@ Everything comes from the made-up office of 0.1. New: a damaged workbook (bytes 
 ## 14. What stays unsafe after 1.1, and what is carried forward
 
 - As the Build Plan says under 1.1: G1, G5, G44 (but for the Retry button while the app is open), G45, G74, G75, G76 and G145 (but for its Preview-mode case) wait for 1.2, G71 for 1.3, two PCs for Change 9.
-- A run left unfinished by version 1.8.0 in Preview mode still has its opened emails noted as sent, and Resume would really send the rest (G3, G146). The staff note says: do not continue such a run.
+- A run left unfinished by version 1.8.0 in Preview mode still has its opened emails noted as sent, and Resume would really send the rest (G3, G146). The staff note for 1.9.0 says: *Resume Previous* is on tab 6 before you have sent anything (an older sending, a colleague's, only a Preview)? Click neither it nor Start Sending: ask.
 - The saved session is one for all PCs (until Change 9): another PC's automatic save can replace it, so C33 holds for one PC.
 - Closing the app with failed clients left is not asked about: they are forgotten, as today (G75, 1.2). If their run is still unfinished, its next Resume brings back those who are ticked then; the others stay forgotten.
 - Message 14 says that the app can no longer offer these clients for Retry. Once 1.2 remembers them that is not true any more: its plan must name this question, its words in the other two questions, and their checks.
@@ -625,6 +626,7 @@ Everything comes from the made-up office of 0.1. New: a damaged workbook (bytes 
 - **G210** (new, older than 1.1; found by the independent checker of step .7): another program holds the progress file at the very moment the Send tab is opened → neither *Resume Previous* nor a word about the unfinished run appears, and whoever clicks
   *Start Sending* then emails those who have theirs already once more. Opened once more, the tab offers it. For 1.2, with its question 11: a file that is held for a moment is not a damaged one.
 - **G98 has a second face:** *New Session* during a *Refresh*, before the workbook is opened → the old rows come back with everybody ticked while the tab says `No file selected`. Not decided yet; best taken together with G66.
+- Of **G103** the half between two runs stays: *Refresh* beside "Send from" goes back to the first mailbox without a word (Change 8).
 - A workbook asked for while another one is being read is passed over, as today (G66). A folder that breaks off half-way still looks complete (G69).
 - An error line of Outlook still says "then use Resume to continue", also during a run in Preview mode.
 
@@ -702,3 +704,21 @@ and a *Refresh* after only the capitals of the sheet's name had changed in Excel
 - Two lines that did nothing are gone (the coder's own sweep: small changes in every line of 1.1, each in a throwaway copy). It also showed that no check noticed when the Worksheet box stayed deaf after a No, or when closing did not wait for
   a reading that is only ending, when a run in Preview mode named the button or went on with the numbers of the run before, and when a second Resume after a restart looked into the record once more; all have their check now.
 - **P70. The time left counts the pauses still to come.** With a pause of 10 seconds the line said `about 0s left` during the whole first pause. Older than 1.1; seen by the coder on a walk through the steps of the sitting.
+
+---
+
+## 17. The gate at the close (02-01-2027)
+
+The nine points of Section 13, looked at on commit dcb4e36 by a program that only reads, and by three whole runs.
+
+| Point | Seen |
+|---|---|
+| 1. The suite, three times in a clean copy | 1188 passed, 1 skipped (T7) of 1189, three times, each as one program by the documented command; side by side in three clean copies, which asks more of them than one after the other (about nine minutes) |
+| 2. Nobody marked for 1.1, every check by its name | `-m "pins_today(closes_in='1.1')"` finds none of 1189 (1.2: 54; 1.3: 12); the 95 names of Sections 9 and 10 are all there |
+| 3. A line with its break for each check | 145 new, 29 changed and 39 dropped checks, Codex's 14 among the new ones: each has its line, or its number in `Phase 1.1 Codex break-it checks.md` |
+| 4. The golden emails | Only the BCC of the campaign `and` differs from 0.1's |
+| 5. The contracts | C4 (extended), C16, C18, C30, C31 and C33 have their checks; those of C1 to C14 are green |
+| 6. The app's files | Only those of Section 8 and `CHANGELOG.md` differ from version 1.8.0 |
+| 7. A small screen | The line above the tabs is 22 px tall. On 1280 × 720 px less the taskbar tab 1 has 512 px in the place of 540; it needs 703 and was squeezed before, too. The line is there only during a run. Measured; the two pictures were looked at and are not kept |
+| 8. The sitting | Done by Claude on the author's computer, at the author's word (Decided 71): every step as planned |
+| 9. Version, change log, staff note | 1.9.0; `CHANGELOG.md` has its entry; the staff note for 1.9.0 is one page and was tried on the app. Nothing is released |

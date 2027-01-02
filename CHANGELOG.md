@@ -10,7 +10,7 @@ Sending is safer: the app asks before it sends again, and it sends what is on th
 
 #### Before emails go out
 - **Resume Previous and Retry Failed ask first.** The question says how many emails go out and to whom; for Resume also when the run was started and how many clients have their email already. If some of these clients are not ticked, it says how many would get no email.
-- **Every button sends what is on the screen at the click:** the list, the ticks, the letter, the files and the Universal BCC box. Before, an earlier campaign could still go out.
+- **Every button sends what is on the screen at the click:** the list, the ticks, the letter, the files and the Universal BCC box. Before, an earlier campaign could still go out. (In the HTML view of the letter, click *Hide HTML* first, as before.)
 - **The send buttons wait** until the Excel file and the client folder have been read, so that no client's file is missing.
 - **The session is saved first.** If that fails, nothing is sent, and the app says why.
 

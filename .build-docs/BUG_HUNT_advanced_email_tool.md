@@ -2,7 +2,8 @@
 
 > **What is this file?** The list of defects found when the whole app was read, file by file, on
 > 13-11-2026, by Claude and by Codex. It is a list **for fixing**: nothing in the app was changed.
-> The app is at v1.8.0 (commit `f5b9511`); no code file has changed since then.
+> The app was at v1.8.0 then (commit `f5b9511`); all line numbers are those of that version.
+> **Repaired since, with version 1.9.0 (sub-phase 1.1, 02-01-2027):** G46, G47, G48, G50, G61, G63, G64, G65, G70, G73, G78, and of G103 what happens during a run (between two runs *Refresh* still goes back to the first mailbox: Change 8).
 >
 > **How it fits with the other documents:** the audit (`PROJECT_AUDIT_advanced_email_tool.md`,
 > Section 7) lists the gaps known at adoption, G1 to G43. This file continues that numbering with
@@ -10,8 +11,9 @@
 >
 > **Later points:** a fresh check on 26-12-2026 found 55 more, **G144 to G198** (5 HIGH, 20 MEDIUM,
 > 30 LOW), and six more came to light the same day while Codex's check of the plan was worked
-> through, **G199 to G204** (2 MEDIUM, 4 LOW). They stand in `Phase 0.1 facts - Check of
-> 26-12-2026.md`, with their own index, and are not in the counts or the index of this file.
+> through, **G199 to G204** (2 MEDIUM, 4 LOW). **G205 to G209** came while the checks of 0.1 were written (28-12-2026). All these
+> stand in `Phase 0.1 facts - Check of 26-12-2026.md`, with their own index, and are not in the counts or the index of this file;
+> **G210** (02-01-2027) stands in `Phase 1.1 Plan - Safe buttons.md`, Section 14.
 >
 > **The three files of the hunt:**
 > - this file: the summary, the index of every defect, your questions, and a suggested order;
@@ -523,7 +525,8 @@ with you first.
 
 ## 6. What your decided changes already cover
 
-Changes 1 to 12 are decided in the Brief but not built. Built as they were worded on 13-11-2026,
+Changes 1 to 12 are decided in the Brief; since 02-01-2027 the first part of Change 1 and the first half of Change 3 are
+built (version 1.9.0), the others are not. Built as they were worded on 13-11-2026,
 they would repair these defects (Change 1 was widened on 21-11-2026 and now takes G44-G48, G70,
 G71, G73-G76, G78, G116 and G129 in full: Section 7):
 

@@ -1304,6 +1304,9 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
 - 02-01-2027 | 1.1.9 Close | in progress | The version is raised to 1.9.0 and `CHANGELOG.md` has its entry, so that the author sees the new number in the sitting. The coder has gone through
   every step of the sitting with real windows on an invisible desktop. Waiting for the author: a second review (.7b), and the sitting.
   Meanwhile, tests and documents only: three checks for rules that no check had held (the coder's own sweep), and a line for each of the coder's checks in the evidence file.
+- 02-01-2027 | 1.1.9 Close | done, but for the author's yes | No second review (Decided 70). The sitting is done, by Claude on the author's own screen and at the author's
+  word (Decided 71): every step went as planned. The nine points of the gate are met (plan of 1.1, Section 17): 1188 passed, 1 skipped of 1189, three times, side by side in
+  three clean copies. The staff note for version 1.9.0 is written and tried. **Waiting for the author: may 1.1 be closed, and version 1.9.0 brought into the usual project folder (P48)?**
 
 ### Exchanges
 
@@ -1381,3 +1384,70 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
 - **A slip without harm:** a failed command of one test writer once started the test program in the author's own project folder. The fence refused it at
   once. The coder looked: nothing there was written, and the data folder is as it was.
 - **Open:** nothing for the author. Next: .3, the code. From its first commit on the project folder stays where it is (P48).
+
+#### 02-01-2027 | Session 3 | Message 3
+- **Discussed:** The author's two answers: "1. Your call" (is a second review by Codex wanted?) and "2. Take access of my computer and do the testing as you
+  expect me to do" (the sitting).
+- **Decided:** (numbers continue)
+  70. **No second review by Codex for 1.1 (.7b).** The author left it to Claude; Claude had advised against it. The first review is answered point by point, an
+      independent checker has rebuilt every repair, the test writer has settled the rest, and a made-up person who clicks at random found nothing in 575
+      sittings. The author wants it lean (Decided 53).
+  71. **The sitting of 1.1 was done by Claude, on the author's computer, at the author's word.** The author has not gone through the steps in person; they were
+      sent one picture with the new messages as they stood on their screen, and can open the practice window at any time.
+- **How:** the practice window was started by its own file, `tests\manual\Practice Window.bat` of the second working copy, with made-up clients and the pretend
+  Outlook. Real mouse clicks; only windows of the practice program were clicked and photographed. Nothing else on the computer was opened or changed.
+- **What was seen (15:37 to 15:41), each message word for word as approved:** Start asks; during the run only Cancel can be clicked, the other tabs say that changes do not
+  reach the run, the time left is right; Cancel, then Resume ("Sent so far: 1 of 5", four emails); Preview mode ("5 emails were opened in Outlook. Nothing was sent.");
+  one email fails, Load Profile names that client and asks, Retry sends it; closing the app during a run finishes the email in hand, and the program ends; opened again,
+  Restore and Resume send the other four, nobody twice; without a run the app closes without a question.
+- **A slip of Claude's own script** in the seventh step: it had ticked no client to fail, so all five emails "went" to the pretend Outlook; the step was done again. The app
+  did nothing wrong.
+- **Small things seen, all older than 1.1,** left for later: "Completed" after a Cancel (G116, 1.2); "Recipients: 0 selected" in the restore question although the ticks come back
+  (G21); "Successfully sent 1 emails!"; "10 seconds" cut off in the box for the delay (like G117).
+
+#### 02-01-2027 | Session 3 | The close of 1.1
+- **Built (version 1.9.0):** *Resume Previous* and *Retry Failed* ask first; every button sends what is on the screen at the click, the Universal BCC included, and waits until the
+  list and the client folder have been read; one thing goes out at a time; the session is saved before a run begins; Preview mode never counts as sent and never says so; closing during a
+  run finishes and notes the email in hand; before another list, a profile or a new session the app says whose email failed, and asks (closing the app or a new *Start Sending* still forgets them: G75, 1.2). New file: `ui/send_texts.py`. Changed: `config.py`,
+  `core/attachment_matcher.py`, `core/outlook_sender.py`, `ui/components/progress_log.py`, `ui/main_window.py`, `ui/tab_attachments.py`, `ui/tab_excel.py`, `ui/tab_send.py`,
+  `CHANGELOG.md`. No saved file has another form.
+- **Closed:** G2, G3, G43, G46, G47, G48, G70, G73, G78; by the answers of 28-12-2026 also G4 (the box; Preview still does not show CC and BCC), G10, G14, G40, G50, G61, G65, G103 (during a run; the rest is Change 8), G160, G206; and with them
+  G63, G64, G146, G181 and the Preview-mode case of G145.
+- **Decisions:** 55 to 71. **P-flags:** P48 to P71 (plan, Sections 5 and 16, and below; P54 withdrawn). **Assumptions:** AM, AN.
+- **Dispute:** one (D1): the check was wrong in its last line. **Break-it checks:** 14 by Codex, 10 of them red, all repaired. **Review:** nine findings, two blocking: seven repaired, one
+  handed to the test writer, one left with its reason. **Adversarial review:** none (Decided 70).
+- **The staff note for 1.9.0** (`Staff note - sending client emails (version 1.9.0).docx`, one page, 19 points; the other note stays right as long as the office has 1.8.0). Its first version was corrected by others:
+  - The consistency critic: every new run empties the list on tab 6. So *Copy Log* has to come before each click on *Resume Previous* and *Retry*, not only before the app is closed: else the copied text names one of
+    three failed clients (tried both ways).
+  - A reader with the code beside it: **rows added, deleted or sorted in Excel** before *Resume Previous* or *Retry* bring the email to the wrong clients (G1, until 1.2), and nothing on the page forbade it; **a next letter begun during a run**
+    goes to those who are still waiting, because both buttons now send what is on the screen; after *Browse* letter and files of the last campaign are still there; a campaign that has gone out stands there as "Ready"
+    the next day (G165); "sent" means handed to Outlook, so the Outbox has to be empty (G8). All five are on the page now.
+  - Because 1.9.0 lets people close the app during a run, and every open window of the app saves its own list over the one saved session, the page is stricter than the first one in one thing: **only one person has the app open at
+    a time** (until Change 9), not only "sends".
+  - Two readers who knew only the page, and after the last rewriting two fresh ones, said for 26 and 27 situations what they would do; what they could misread is worded anew.
+- **Tried on the app:** a made-up person who does what the page says, and nothing else, went through 240 stories with 1111 runs, while the pretend Outlook refused emails, runs were cancelled, closed, cut off or died, the app was
+  closed between two runs, and clients lost their tick. Nobody was emailed twice, nobody was left out, and every email carried the letter of its click and that client's own file. Counter-checks: whoever clicks *Retry* before *Resume
+  Previous* goes wrong in 14 of 40 stories, and whoever says Yes to an "Attention" in 5 of 40.
+- **What the office in-charge answers with 1.9.0** (the other answers stay as under Session 2, Message 5; they, too, go by the texts that staff copy before each click):
+  - *The app ended by itself, or was closed although Outlook had not finished:* open it, Restore, click *Resume Previous*. One client is in doubt: the one named first behind "Next" in its question. Look for
+    their email in Outlook's Sent Items and Outbox. **Not there:** Yes. **There, and others are still waiting:** No; take this client's tick off (tab 4) and click *Resume Previous* again at once; "Attention" is right this
+    time, so Yes. **There, and nobody else is waiting:** No, and leave that button alone; it goes away with the next *Start Sending*. Is somebody left who failed before (Notepad, Sent Items)? Tick only these, *Start
+    Sending*. (Do not close the app in between: with nobody ticked it comes back with everybody ticked, G83. With 1.8.0 the answer was: never Resume.)
+  - *No Resume Previous after that, and somebody has no email:* Sent Items says who has it; tick only the others, *Start Sending*.
+  - *The app had to be closed while Retry … Failed was still there:* the Notepad names them; whoever is marked "Failed" and has no "Sent to" line after it has no email. Tick only these, *Start Sending*.
+    (Is *Resume Previous* there as well? Then that first: it brings *Retry* back.)
+  - *The same clients fail again:* correct the address in Excel without adding, deleting or sorting rows, Refresh, then *Retry … Failed*: the question must show the corrected address.
+  - *"Attention", and the missing client is not to get the email:* Yes. This client then falls out of the run (G74, until 1.2).
+  - *The question names somebody who has the email already:* rows were added, deleted or sorted in Excel since the run began (G1). No; tick only those without a "Sent to" line (Notepad, Sent Items), *Start Sending*.
+  - *After Restore it is another person's list, or an older one:* open the right Excel file with Browse, set columns, letter and files as they were, then *Resume Previous*: the names in its question must be the right ones. In
+    doubt tick only those without the email (Sent Items), *Start Sending*.
+  - *A run left over from version 1.8.0 in Preview mode:* never *Resume Previous*; begin it again with *Start Sending*.
+- **P71** (technical; it stands unless the author objects): P48 holds for every sub-phase that changes the app. From the first change of an app file in 1.2 until the author's yes at its close the project folder
+  stays where it is, as in 1.1.
+- **The consistency critic** (Opus 5.6, read-only) found 19 points, 16 of them sure; all are worked in. The weightiest beside the staff note: three papers promised more about failed clients than the app does; G103 was called
+  repaired, but only its half during a run is; the Brief still described version 1.8.0 as today in nine places.
+- **What stays unsafe until 1.2 and 1.3:** plan of 1.1, Section 14. New there: **G210** (another program holds the progress file at the moment the Send tab is opened: nothing says that a run is unfinished).
+- **Status:** 1188 passed, 1 skipped (T7) of 1189. Version 1.9.0, not released.
+- **Open, for the author:** the yes to close 1.1; then whether 1.9.0 goes to the office on its own (advised, as a small rehearsal), for which office-PC check 1 and the three facts from the server
+  are needed (Build Plan, Section 7); two looks into Excel before a staff note is handed out (does a code such as 001 show as 1 on tab 4; does a code also stand in other
+  clients' file names, in a year or a date); whether "the office in-charge" is right (Assumption AB); BH9, BH22.

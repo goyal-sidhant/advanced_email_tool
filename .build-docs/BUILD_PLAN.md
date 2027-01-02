@@ -6,7 +6,8 @@
 > nine steps of the Build Loop in CLAUDE.md, one step per "next".
 >
 > **Status: approved by you on 21-11-2026 ("Go ahead"; Decisions Log, Decided 43). Sub-phase 0.1 is
-> closed (28-12-2026) and 1.1 comes next; nothing in the app has been changed.**
+> closed (28-12-2026). 1.1 is built, checked and tried (02-01-2027, version 1.9.0) and waits for your yes to close it.
+> Nothing has gone to the office yet.**
 > Your approval covers the order of the work and the new files listed in Section 4. It does
 > not approve any wording on screen or any of the questions in Section 3: each of those comes to you
 > at the first step of its sub-phase. The questions there are short previews: where one holds two
@@ -21,14 +22,15 @@
 | Sub-phase | .1 Plan | .2 Tests | .3 Code | .4 Disputes | .5 Break-it | .6 Review | .7 Answers | .7b | .8 Settle | .9 Close |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 0.1 The safety net | done 26-12-2026 | done 28-12-2026 | done 28-12-2026 (the gate) | skipped: no disputes | done 28-12-2026, one pass by Codex | with .5 | done 28-12-2026 | declined | with .7 | done 28-12-2026 |
-| 1.1 Safe buttons | done 02-01-2027 | done 02-01-2027 | done 02-01-2027 | done 02-01-2027, one dispute | done 02-01-2027 | done 02-01-2027 | done 02-01-2027 | asked | done 02-01-2027 | in progress |
+| 1.1 Safe buttons | done 02-01-2027 | done 02-01-2027 | done 02-01-2027 | done 02-01-2027, one dispute | done 02-01-2027 | done 02-01-2027 | done 02-01-2027 | no: you left it to Claude | done 02-01-2027 | done 02-01-2027, waits for your yes |
 | 1.2 The record of a run | — | — | — | — | — | — | — | — | — | — |
 | 1.3 A failed save, a changed email | — | — | — | — | — | — | — | — | — | — |
 
 "—" means not started. **0.1 is closed (28-12-2026):** a test run can no longer touch the office's data, the
 real Outlook or another program; 865 checks pass; you have run T7 and tried the practice window ("both parts
-worked, nothing odd"). **Now:** 1.1, the first sub-phase that changes the app. Your answers, the plan and the
-checks are there; the code is being written. Its nine steps stand at the end of its block in Section 3.
+worked, nothing odd"). **1.1 has gone through its nine steps (02-01-2027):** version 1.9.0, 1188 checks pass, and the
+sitting was done by Claude on your own screen, as you asked. **Now:** your yes to close it. Then you decide whether 1.9.0 goes
+to the office on its own (Section 7), and 1.2 begins with its questions.
 
 ---
 
@@ -104,7 +106,8 @@ same run.
 
 ### 2.4 What this change is not
 
-- Not Changes 2 to 12 of the Brief, and not the other 86 defects of the bug hunt.
+- Not Changes 2 to 12 of the Brief, and not the other 86 defects of the bug hunt, but for what 1.1 closes on top by your answers
+  (Section 3, block 1.1).
 - No new look: the six tabs keep their screens. New questions, one small new window ("Who is
   left…", in 1.2) and new words come only where the rules above need them, and you approve every
   word before it is built.
@@ -204,11 +207,11 @@ tests; Assumption S):
   no longer counted, or described, as sent. The session is saved when a run starts and when it ends.
   **By your answers of 28-12-2026** the buttons also wait until the client folder has been read, so that
   nobody's own files are missing; the Universal BCC box counts as it stands at the click; only one thing
-  goes out at a time, a test email included; during a run the list is held back, and tabs 1 to 5 say that
-  changes do not reach the run; closing the app finishes the email in hand first; and the app asks before
-  clients whose emails failed are left behind.
+  goes out at a time, a test email included; during a run the list is held back, tab 1 says that another list has to wait,
+  and tabs 2 to 5 that changes do not reach the run; closing the app finishes the email in hand first; and before another list,
+  a profile or a new session the app says whose email failed, and asks.
 - **Closes:** G2, G3, G43, G46, G47, G48, G70, G73, G78 — nine defects, seven of them HIGH. **By your answers
-  of 28-12-2026 also** G65, G14, G50 and G61 (HIGH), G4, G10, G40, G103, G160 and G206; and with them G146, G181,
+  of 28-12-2026 also** G65, G14, G50 and G61 (HIGH), G4, G10, G40, G103 (during a run), G160 and G206; and with them G146, G181,
   the Preview-mode case of G145, and G63 and G64 (HIGH, the same lines as G14: Assumption AM).
 - **Builds:** Change 1 (a), (c), (f), (g), the first half of (h) (a changed email is sent as it is
   now), (k) and the Preview-mode part of (l); contracts C4 (extended), C16, the first half of C30,
@@ -216,8 +219,9 @@ tests; Assumption S):
 - **Why it comes first:** it does not change the form of any saved file, so it can go to the office
   on its own, even while a run is unfinished, and it is the quickest protection. One thing the new
   version cannot mend: a run left unfinished by version 1.8.0 that was started with Preview mode
-  ticked still has its displayed emails noted as sent, and nothing in the file says so. The staff
-  note for 1.1 says: do not continue such a run with Resume Previous; start it again.
+  ticked still has its displayed emails noted as sent, and nothing in the file says so. So 1.9.0 is best
+  released when no run is unfinished in the office (Section 7), and its staff note says: *Resume Previous* is on tab 6
+  before you have sent anything (an older sending, a colleague's, only a Preview)? Click neither it nor Start Sending: ask.
 - **Files touched:** `ui/tab_send.py`, `ui/main_window.py`, `ui/tab_excel.py` (one small addition,
   so that the Send tab can tell whether a workbook is still loading, and the list held back during a run),
   `ui/tab_attachments.py` and `core/attachment_matcher.py` (is the client folder still being read? and nothing
@@ -263,7 +267,7 @@ tests; Assumption S):
   one data folder on the server (G24). A second person who opens the app during a run is still
   offered Resume Previous for it, and one Yes sends the waiting emails a second time. Nothing in
   this change stops that; until the data folder moves to each PC (Change 9), the safe habit is one
-  person sending at a time.
+  person having the app open at a time: every open window also saves its own list over the one saved session.
 - **For its plan (points from the check of this plan):** if question 3 is answered yes,
   `ui/tab_attachments.py` joins the files touched (it answers "is the client folder still being
   read?"); if question 1 is answered yes, `ui/tab_excel.py` also holds back Browse, the Worksheet
@@ -280,13 +284,13 @@ tests; Assumption S):
   itself, what else turns red, and what changes in the helpers; `Phase 0.1 points left open.md` has the rows that
   name 1.1 (point 238 is the button that loads the made-up list in the practice window).
 
-**1.1 step by step** (the nine steps of CLAUDE.md, broken down at the close of 0.1; not started):
+**1.1 step by step** (the nine steps of CLAUDE.md, broken down at the close of 0.1; all gone through by 02-01-2027):
 
 | Step | What happens in 1.1 |
 |---|---|
 | .1 Plan + plan check | First your questions, one at a time: the nine above, the two under *For its plan* (G160; a document that is saved again during a run), and what becomes of the failed clients when another list is opened. Then the plan, `Phase 1.1 Plan - Safe buttons.md`, with the word sheet, which you approve. Before anything else it settles how app code that nobody has reviewed yet stays out of your usual project folder, beside the real data and the real Outlook (P2). Codex checks it. |
 | .2 Tests first | A test writer writes the checks of the new rules, red because the code is missing, and rewrites the checks of today's behaviour that 1.1 replaces: the 53 lines under "1.1" in `Phase 0.1 marked checks.md` and the three tests that Section 15 of the plan of 0.1 names. The practice window gets its new button. |
-| .3 Code | The coder writes `ui/send_texts.py` and changes the files named above, in the order the plan fixes, until every check is green. The golden emails stay as they are: 1.1 changes when an email is put together, never what stands in it. No real client file is needed. |
+| .3 Code | The coder writes `ui/send_texts.py` and changes the files named above, in the order the plan fixes, until every check is green. The golden emails stay as they are, but for the BCC of the campaign `and` (Q31): 1.1 changes when an email is put together, and nothing else that stands in it. No real client file is needed. |
 | .4 Disputes | Only if the coder holds a check for wrong: the test writer decides. |
 | .5 Break-it tests | Codex asks how the new code could fail without a word, and adds checks of its own (new files only). |
 | .6 Fixes + code review | The coder repairs what .5 has found; Codex reviews the code. You are asked whether you want the second, adversarial review. |
@@ -403,7 +407,22 @@ tests; Assumption S):
   remembers them, so the plan of 1.2 names that question, its words in *New Session* and *Load
   Profile*, and their checks. Question 11 also has to tell a file that another program holds for a
   moment from a damaged one: today, when that happens just as the Send tab is opened, nothing says that a
-  run is unfinished, and Start Sending emails the first clients again (G210, found at 1.1).
+  run is unfinished, and Start Sending emails the first clients again (G210, found at 1.1). *From the
+  sitting of 1.1:* for the word sheet (question 14), "Successfully sent 1 emails!", and the line that Outlook's
+  error brings, "then use Resume to continue", also in Preview mode. `Phase 0.1 points left open.md` has the rows that name 1.2.
+
+**1.2 step by step** (the nine steps of CLAUDE.md, broken down at the close of 1.1; not started):
+
+| Step | What happens in 1.2 |
+|---|---|
+| .1 Plan + plan check | First your questions: the 17 above and the one of *For its plan* (G145), one at a time on question cards, each with a recommended answer; BH1, BH2, BH13 and BH14 are confirmed with them. Then a rough trial of the repair in a throwaway copy, which showed in 1.1 where the plan was wrong before anybody had written a check. Then the plan, `Phase 1.2 Plan - The record of a run.md`, with the word sheet, which you approve. Codex checks it. |
+| .2 Tests first | A test writer writes the checks of the new rules, red because the code is missing, and rewrites the checks of today's behaviour that 1.2 replaces (54 carry its mark). First the helpers: the run stands in another file from here on, and one place of theirs reads it (plan of 0.1, P30). |
+| .3 Code | The new files first, `core/client_key.py`, `data/run_record.py`, `core/run_planner.py`, `ui/components/run_clients_dialog.py`, then the files named above, in the order the plan fixes. The golden emails stay as they are. No real client file is needed. |
+| .4 Disputes | Only if the coder holds a check for wrong: the test writer decides. |
+| .5 Break-it tests | Codex asks how the new code could fail without a word, and adds checks of its own (new files only). |
+| .6 Fixes + code review | The coder repairs what .5 has found; Codex reviews the code. You are asked whether you want the second, adversarial review. |
+| .7 Answers, .8 Settle | As in CLAUDE.md, with one independent checker, who lets the two made-up persons of 1.1 go again: one clicks at random, one does what the staff note says (RESUME_CONTEXT, lesson 25). |
+| .9 Close | Your sitting with the practice window, or Claude's on your computer if you ask for it again; version 1.10.0; `CHANGELOG.md`; the staff note, which then loses most of its last part. Released only when no run is unfinished in the office. |
 
 #### 1.3 A failed save stops the run; a changed email is announced
 
@@ -511,7 +530,7 @@ and its live sitting is done. 0.1 is never released. You decide at each close wh
 - **How:** Claude prepares the release folder when you ask: a clean copy of the closed version
   exactly as it is saved in git (so never `.app_data`), in an empty folder outside OneDrive,
   without `.build-docs`, `tests`, `CLAUDE.md`, `conftest.py`, `pytest.ini` and `requirements-dev.txt`. You then do
-  three things, when nobody has the app open (for 1.2: also when no run is unfinished): keep a copy
+  three things, when nobody has the app open (for 1.1 best, and for 1.2 only, when no run is unfinished either): keep a copy
   of the server's current app files, which is your way back; copy the release folder's files over
   them; and, in the server's app folder, run one line once, `py -3.14 -m compileall -q .`, which
   prepares the files so that the app starts quickly (Standard 13).
@@ -523,8 +542,9 @@ and its live sitting is done. 0.1 is never released. You decide at each close wh
   shows Resume Previous for an old run from before 1.2, is written into the plan of 1.2.
 - **Never:** the server's `.app_data` is not copied over, moved or deleted, and nothing is released
   from an uncommitted folder.
-- **With each release:** the version in the window title, an entry in `CHANGELOG.md`, and a
-  half-page note for staff on what is different.
+- **With each release:** the version in the window title, an entry in `CHANGELOG.md`, and the
+  staff note of that version, which replaces the page before (for 1.9.0: `Staff note - sending client emails
+  (version 1.9.0).docx`; until that release the staff go by the other one).
 
 ---
 
@@ -596,3 +616,4 @@ app on one PC cannot see a run going on another PC, because all PCs share one da
 | 28-12-2026 | Step .2 of 0.1 done. For 0.1 one pass by Codex in the place of .5 and .6, and no second review | You: "Hope we aren't over-engineering things" and "okay shorten it" (Decisions Log, Decided 53 and 54) |
 | 28-12-2026 | The twelve questions of 1.1 answered: its block says what it closes on top and which files are touched; Section 8 follows | Decisions Log, Session 3, Decided 55 to 66 |
 | 28-12-2026 | 0.1 closed: the tracker, the note under it, a pointer in 1.1 to what 0.1 has found for it, and 1.1 broken into its nine steps | Your word after the sitting: "both parts worked, nothing odd, go ahead" (Decisions Log, Session 2, Message 13) |
+| 02-01-2027 | 1.1 gone through its nine steps: the tracker, the notes under it, its block; 1.2 broken into its nine steps, with what 1.1 has found for it; Section 7 says when 1.9.0 is best released and which staff note goes with it | The close of 1.1 (Decisions Log, Session 3, Decided 68 to 71) |
