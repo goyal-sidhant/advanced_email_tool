@@ -43,6 +43,12 @@ def ensure_directories():
 # Time between sending emails (seconds) - prevents spam filter triggers
 SEND_INTERVAL = 1.5
 
+# Closing the app during a run: so long (seconds) it waits for the email in hand before it asks what to do
+CLOSE_WAIT_SECONDS = 30
+
+# A question about a run names so many addresses, and then says "and 3 more"
+ADDRESSES_NAMED = 3
+
 # Maximum attachment size warning threshold (MB)
 MAX_ATTACHMENT_SIZE_MB = 25
 

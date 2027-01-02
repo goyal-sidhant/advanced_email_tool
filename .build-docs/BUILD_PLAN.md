@@ -21,7 +21,7 @@
 | Sub-phase | .1 Plan | .2 Tests | .3 Code | .4 Disputes | .5 Break-it | .6 Review | .7 Answers | .7b | .8 Settle | .9 Close |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 0.1 The safety net | done 26-12-2026 | done 28-12-2026 | done 28-12-2026 (the gate) | skipped: no disputes | done 28-12-2026, one pass by Codex | with .5 | done 28-12-2026 | declined | with .7 | done 28-12-2026 |
-| 1.1 Safe buttons | done 02-01-2027 | done 02-01-2027 | in progress | — | — | — | — | — | — | — |
+| 1.1 Safe buttons | done 02-01-2027 | done 02-01-2027 | in progress (the code is written) | — | — | — | — | — | — | — |
 | 1.2 The record of a run | — | — | — | — | — | — | — | — | — | — |
 | 1.3 A failed save, a changed email | — | — | — | — | — | — | — | — | — | — |
 

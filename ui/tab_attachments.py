@@ -15,7 +15,7 @@ from PyQt5.QtCore import Qt, pyqtSignal, QThread, pyqtSlot
 from ui.components.file_list import FileListWidget, MatchedFileListWidget
 from ui.components.dialogs import show_error, show_info, show_folder_dialog, show_save_dialog
 from ui.components.tab_navigation import TabNavigationBar
-from core.attachment_matcher import AttachmentMatcher
+from core.attachment_matcher import AttachmentMatcher, FolderReading
 from utils import get_logger, format_bytes
 
 import config
@@ -31,13 +31,32 @@ class ScanWorker(QThread):
         super().__init__()
         self.matcher = matcher
         self.extensions = extensions
-    
+        # The folder as it is chosen now; another one may be chosen while this reading goes
+        self.directory = matcher.directory
+        self.recursive = matcher.recursive
+        self.reading: Optional[FolderReading] = None  # what it has found, once it has ended
+        self._is_given_up = False
+
     def run(self):
         try:
-            count, msg = self.matcher.scan(self.extensions)
-            self.finished.emit(count, msg)
+            self.reading = self.matcher.read_folder(
+                self.directory, self.recursive, self.extensions, self.is_given_up
+            )
+            self.finished.emit(len(self.reading.files), self.reading.error)
         except Exception as e:
             self.error.emit(str(e))
+
+    def give_up(self) -> None:
+        """
+        WHAT: Nobody wants this reading any more: it stops at its next file, and what it has found counts for nothing.
+        CALLED BY: TabAttachments → _scan_folder(), reset()
+        RETURNS: Nothing.
+        """
+        self._is_given_up = True
+
+    def is_given_up(self) -> bool:
+        """WHAT: Whether give_up() was called. CALLED BY: read_folder(), _on_scan_finished(). RETURNS: True or False."""
+        return self._is_given_up
 
 
 class TabAttachments(QWidget):
@@ -53,6 +72,7 @@ class TabAttachments(QWidget):
     
     # Signals
     attachments_changed = pyqtSignal()
+    reading_ended = pyqtSignal()  # the client folder has been read, and everything here knows its files
     navigate_previous = pyqtSignal()
     navigate_next = pyqtSignal()
 
@@ -64,7 +84,9 @@ class TabAttachments(QWidget):
         self.attachment_matcher = AttachmentMatcher()
         self._identifiers: List[str] = []
         self._scan_worker: Optional[ScanWorker] = None
-        
+        # From the request until the files are taken over: longer than the thread runs
+        self._is_scanning = False
+
         self._setup_ui()
     
     def _setup_ui(self) -> None:
@@ -280,10 +302,31 @@ class TabAttachments(QWidget):
                 self.scan_btn.setEnabled(False)
     
     def _scan_folder(self) -> None:
-        """Scan the selected folder for files."""
-        if self._scan_worker and self._scan_worker.isRunning():
+        """
+        WHAT:
+            Reads the folder shown now in a worker thread.
+
+        WHY CHANGED:
+            A folder chosen while another one was being read was never read, and the files of the first one went out
+            (G63). Now the first reading is given up, and its end begins the next.
+
+        CALLED BY:
+            → self → _browse_folder(), set_folder(), _on_scan_finished(), _on_scan_error(); the Rescan button
+
+        EDGE CASES HANDLED:
+            - A reading is going, of another folder or of the same one → it is given up, and a new one follows it
+            - The thread of the reading before is only just ending → waited for, because Qt ends the program when a
+              running thread loses its object
+
+        RETURNS:
+            None
+        """
+        if self._is_scanning:
+            self._scan_worker.give_up()
             return
-        
+        self.wait_for_ended_thread()
+        self._is_scanning = True
+
         # Update recursive setting
         self.attachment_matcher.recursive = self.recursive_check.isChecked()
         
@@ -301,7 +344,34 @@ class TabAttachments(QWidget):
     
     @pyqtSlot(int, str)
     def _on_scan_finished(self, count: int, message: str) -> None:
-        """Handle scan completion."""
+        """
+        WHAT:
+            The folder has been read: its files are taken over as a whole, and everybody is told.
+
+        WHY CHANGED:
+            Until now the files counted one by one while they were being read (G14, G50, G65).
+
+        CALLED BY:
+            → Qt, when ScanWorker tells its result
+
+        CALLS:
+            → core/attachment_matcher.py → take_over()
+            → self → _read_what_is_chosen_now()
+
+        EDGE CASES HANDLED:
+            - Another folder has been chosen meanwhile, or none (New Session) → these files count for nothing
+
+        PARAMETERS:
+            count (int), message (str): told by the worker; the line for the screen comes from take_over().
+
+        RETURNS:
+            None
+        """
+        self._is_scanning = False
+        if self._scan_worker.is_given_up():
+            self._read_what_is_chosen_now()
+            return
+        count, message = self.attachment_matcher.take_over(self._scan_worker.reading)
         self.progress_bar.setVisible(False)
         self.scan_btn.setEnabled(True)
         # Add hint about Rescan button
@@ -313,14 +383,60 @@ class TabAttachments(QWidget):
             self._update_match_statistics()
 
         self._on_attachments_changed()
-    
+        self.reading_ended.emit()
+
     @pyqtSlot(str)
     def _on_scan_error(self, error: str) -> None:
         """Handle scan error."""
+        self._is_scanning = False
+        if self._scan_worker.is_given_up():
+            self._read_what_is_chosen_now()
+            return
         self.progress_bar.setVisible(False)
         self.scan_btn.setEnabled(True)
         self.scan_status_label.setText(f"Error: {error}")
         show_error(self, "Scan Error", error)
+        self.reading_ended.emit()
+
+    def _read_what_is_chosen_now(self) -> None:
+        """
+        WHAT:
+            A reading that was given up has ended: the folder chosen meanwhile is read, or nothing when none is chosen.
+
+        WHY ADDED:
+            Every change of the folder must end with a reading of the folder that is shown (G63), and after New Session
+            no files of the campaign before may arrive (G64).
+
+        CALLED BY:
+            → self → _on_scan_finished(), _on_scan_error()
+
+        RETURNS:
+            None
+        """
+        if self.attachment_matcher.directory:
+            self._scan_folder()
+            return
+        self.progress_bar.setVisible(False)
+        self.reading_ended.emit()
+
+    def wait_for_ended_thread(self) -> None:
+        """
+        WHAT: Waits for the thread of a reading that has told its result and is only ending.
+        WHY ADDED: Qt ends the program when a thread that still runs loses its object.
+        CALLED BY: _scan_folder(); ui/main_window.py → closeEvent()
+        RETURNS: Nothing.
+        """
+        if self._scan_worker is not None and not self._is_scanning:
+            self._scan_worker.wait()
+
+    def is_reading_folder(self) -> bool:
+        """
+        WHAT: Whether the client folder chosen now has not been read to its end yet.
+        CALLED BY: ui/main_window.py → _get_reason_to_wait()
+        EDGE CASES HANDLED: no folder is chosen any more (New Session) → False, even while an old reading is ending
+        RETURNS: True or False.
+        """
+        return self._is_scanning and bool(self.attachment_matcher.directory)
     
     def _update_match_statistics(self) -> None:
         """Update match statistics display."""
@@ -515,6 +631,9 @@ class TabAttachments(QWidget):
         """Clear all attachment state (New Session)."""
         self.static_file_list.clear()
         self.matched_files_list.clear()
+        if self._is_scanning:
+            self._scan_worker.give_up()
+            self.progress_bar.setVisible(False)
         self.attachment_matcher.clear()
         self._identifiers = []
 

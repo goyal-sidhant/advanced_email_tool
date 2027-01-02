@@ -4,9 +4,10 @@ Advanced Email Tool - Main Window
 Main application window coordinating all tabs.
 """
 
-from typing import Optional, Dict, Any
+import os
+from typing import Optional, Dict, Any, List
 from PyQt5.QtWidgets import (
-    QMainWindow, QTabWidget, QWidget, QVBoxLayout,
+    QApplication, QMainWindow, QTabWidget, QWidget, QVBoxLayout, QLabel,
     QStatusBar, QMenuBar, QMenu, QAction, QMessageBox, QShortcut
 )
 from PyQt5.QtCore import Qt, QTimer
@@ -18,9 +19,10 @@ from ui.tab_attachments import TabAttachments
 from ui.tab_recipients import TabRecipients
 from ui.tab_preview import TabPreview
 from ui.tab_send import TabSend
+from ui import send_texts
 from ui.components.dialogs import show_question, show_info, show_warning, show_error, show_file_dialog, show_save_dialog
 
-from core.email_builder import EmailBuilder
+from core.email_builder import Email, EmailBuilder
 from data.session_manager import SessionManager, AutoSaveManager
 from utils import get_logger
 
@@ -46,7 +48,12 @@ class MainWindow(QMainWindow):
         self.email_builder = EmailBuilder()
         self.session_manager = SessionManager()
         self.auto_save_manager = AutoSaveManager(self.session_manager)
-        
+        # The person wants to close, and the window waits for the email in hand, but not for ever
+        self._is_closing = False
+        self._close_timer = QTimer(self)
+        self._close_timer.setSingleShot(True)
+        self._close_timer.timeout.connect(self._ask_to_close_anyway)
+
         self._setup_window()
         self._setup_menu()
         self._setup_tabs()
@@ -193,8 +200,15 @@ class MainWindow(QMainWindow):
         layout = QVBoxLayout(central_widget)
         layout.setContentsMargins(5, 5, 5, 5)
         
+        # During a run it says, above tabs 1 to 5, what a change there does (Q26, Q27)
+        self.run_line = QLabel()
+        self.run_line.setWordWrap(True)
+        self.run_line.setStyleSheet("font-weight: bold; padding: 6px;")
+        self.run_line.setVisible(False)
+        layout.addWidget(self.run_line)
+
         self.tab_widget = QTabWidget()
-        
+
         # Create tabs
         self.tab_excel = TabExcel()
         self.tab_compose = TabCompose()
@@ -300,6 +314,20 @@ class MainWindow(QMainWindow):
 
         # Recipients tab signals
         self.tab_recipients.selection_changed.connect(self._on_selection_changed)
+
+        # What the Send tab asks at a click, and what it tells about a run
+        self.tab_send.connect_to_window(
+            self._put_emails_together, self._get_reason_to_wait, self.auto_save_manager.save_now
+        )
+        self.tab_send.send_started.connect(self._on_run_started)
+        self.tab_send.run_ended.connect(self._on_run_ended)
+        self.tab_send.run_told.connect(self._close_after_run)
+
+        # Another list, and the end of a reading
+        self.tab_excel.may_leave_list = self._may_leave_failed_clients
+        self.tab_excel.another_list_opened.connect(self.tab_send.clear_leftovers)
+        self.tab_excel.reading_ended.connect(self._on_reading_ended)
+        self.tab_attachments.reading_ended.connect(self._on_reading_ended)
 
         # Tab change
         self.tab_widget.currentChanged.connect(self._on_tab_changed)
@@ -435,6 +463,7 @@ class MainWindow(QMainWindow):
             5: "Send emails via Outlook"
         }
         self.status_bar.showMessage(hints.get(index, "Ready"))
+        self._update_run_line()
 
         # Update preview when entering Preview tab
         if index == 4:  # Preview tab
@@ -450,6 +479,9 @@ class MainWindow(QMainWindow):
         self.email_builder.set_embedded_images(
             self.tab_compose.get_embedded_images()
         )
+        # The box as it stands now: until 1.9.0 it was read only when the subject or the letter changed, so an address
+        # typed last got nothing, and one that had been removed still got every email (G4, G61; C18)
+        self.email_builder.set_universal_bcc(self.tab_compose.get_universal_bcc())
 
     def _update_preview(self) -> None:
         """Update preview tab with current data."""
@@ -471,21 +503,168 @@ class MainWindow(QMainWindow):
         )
     
     def _update_send_tab(self) -> None:
-        """Update send tab with emails to send."""
-        self._sync_compose_state()
+        """
+        Update send tab with emails to send.
 
-        data = self.tab_excel.get_data()
-        selected_indices = self.tab_recipients.get_selected_indices()
-        
-        # Build emails
-        emails = []
-        for idx in selected_indices:
-            if idx < len(data):
-                email = self.email_builder.build_email(data[idx], idx)
-                emails.append(email)
-        
+        During a run the tab keeps its own list, status line and buttons, however often it is opened (G43, G78).
+        """
+        if self.tab_send.is_sending():
+            return
         self.tab_send.set_email_builder(self.email_builder)
-        self.tab_send.set_emails(emails)
+        self.tab_send.set_emails(self._put_emails_together())
+
+    def _put_emails_together(self) -> List[Email]:
+        """
+        WHAT:
+            One email for each ticked client, from the list, letter and files on the screen at this moment.
+
+        WHY ADDED:
+            The Send tab needs them at every click, not only when it is opened (C31; G47, G48).
+
+        CALLED BY:
+            → self → _update_send_tab()
+            → ui/tab_send.py → _prepare_click()
+
+        CALLS:
+            → self → _sync_compose_state()
+            → core/email_builder.py → build_email()
+
+        EDGE CASES HANDLED:
+            - A large picture in the letter and many clients → it takes seconds (G95): the pointer shows that
+
+        RETURNS:
+            list[Email]: in the order of the list.
+        """
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        try:
+            self._sync_compose_state()
+
+            data = self.tab_excel.get_data()
+            selected_indices = self.tab_recipients.get_selected_indices()
+
+            # Build emails
+            emails = []
+            for idx in selected_indices:
+                if idx < len(data):
+                    email = self.email_builder.build_email(data[idx], idx)
+                    emails.append(email)
+            return emails
+        finally:
+            QApplication.restoreOverrideCursor()
+
+    def _get_reason_to_wait(self) -> str:
+        """
+        WHAT:
+            Why no email can go out now: the list or the client folder is still being read.
+
+        WHY ADDED:
+            Emails went out with the list before (G48), or without the clients' own files (G65).
+
+        CALLED BY:
+            → ui/tab_send.py → set_emails(), _prepare_click()
+
+        RETURNS:
+            str: the message, or "" when nothing is being read.
+        """
+        if self.tab_excel.is_reading_list():
+            return send_texts.EXCEL_IS_BEING_READ_MESSAGE
+        if self.tab_attachments.is_reading_folder():
+            return send_texts.FOLDER_IS_BEING_READ_MESSAGE
+        return ""
+
+    def _on_reading_ended(self) -> None:
+        """
+        WHAT: A list or a client folder has been read: what the Preview or the Send tab shows now is made anew.
+        WHY ADDED: They showed what was there while the reading was going, and kept that (G65).
+        CALLED BY: Qt: reading_ended of the Excel tab and of the Attachments tab
+        RETURNS: Nothing.
+        """
+        in_front = self.tab_widget.currentWidget()
+        if in_front is self.tab_send:
+            self._update_send_tab()
+        elif in_front is self.tab_preview:
+            self._update_preview()
+
+    # ------------------------------------------------------------------
+    # During a run
+    # ------------------------------------------------------------------
+    def _on_run_started(self) -> None:
+        """
+        WHAT: A run has begun: another list is held back, and tabs 1 to 5 say what a change there does.
+        CALLED BY: Qt: send_started of the Send tab
+        RETURNS: Nothing.
+        """
+        self.tab_excel.hold_back(send_texts.wait_for_the_run(self.tab_send.is_preview_run()))
+        self._update_run_line()
+
+    def _on_run_ended(self) -> None:
+        """
+        WHAT: The run has ended: everything can be opened and changed again.
+        CALLED BY: Qt: run_ended of the Send tab, before the box about the run
+        RETURNS: Nothing.
+        """
+        self._close_timer.stop()
+        self.tab_excel.hold_back("")
+        self._update_run_line()
+
+    def _update_run_line(self) -> None:
+        """
+        WHAT: The line above the tabs: shown during a run on every tab but the Send tab, which shows the run itself.
+        CALLED BY: _on_run_started(), _on_run_ended(), _on_tab_changed()
+        RETURNS: Nothing.
+        """
+        in_front = self.tab_widget.currentWidget()
+        self.run_line.setText(
+            send_texts.describe_running_run(in_front is self.tab_excel, self.tab_send.is_preview_run())
+        )
+        self.run_line.setVisible(self.tab_send.is_sending() and in_front is not self.tab_send)
+
+    def _say_when_held_back(self) -> bool:
+        """
+        WHAT: During a run New Session, Load Profile and Save Session only bring a message (Q26; C33).
+        CALLED BY: _new_session(), _load_profile(), _save_session()
+        RETURNS: Whether a run is going, and the message has been shown.
+        """
+        if not self.tab_send.is_sending():
+            return False
+        show_info(
+            self, send_texts.TITLE_SENDING_IN_PROGRESS,
+            send_texts.wait_for_the_run(self.tab_send.is_preview_run())
+        )
+        return True
+
+    # ------------------------------------------------------------------
+    # Clients whose email failed, before the campaign changes
+    # ------------------------------------------------------------------
+    def _may_leave_failed_clients(self) -> bool:
+        """
+        WHAT:
+            Asks before another list is opened while clients of the last run have no email yet.
+
+        WHY ADDED:
+            The Retry button goes with its list, and until sub-phase 1.2 these clients are noted nowhere else (Q34).
+
+        CALLED BY:
+            → ui/tab_excel.py → _may_open()
+
+        RETURNS:
+            bool: True when nobody is left, or the person wants to go on.
+        """
+        addresses = self.tab_send.get_failed_clients()
+        if not addresses:
+            return True
+        return show_question(
+            self, send_texts.TITLE_FAILED_EMAILS_LEFT, send_texts.ask_before_another_list(addresses)
+        )
+
+    def _add_failed_clients(self, question: str) -> str:
+        """
+        WHAT: The question of New Session or Load Profile, and below it the clients who have no email yet, if any.
+        CALLED BY: _new_session(), _load_profile()
+        RETURNS: The text; the question alone when nobody is left.
+        """
+        addresses = self.tab_send.get_failed_clients()
+        return f"{question}\n\n{send_texts.note_failed_clients(addresses)}" if addresses else question
     
     def _get_session_state(self) -> Dict[str, Any]:
         """Get current session state for saving."""
@@ -615,15 +794,19 @@ class MainWindow(QMainWindow):
                     self.logger.info("Session restored")
     
     def _new_session(self) -> None:
-        """Start a new session."""
+        """Start a new session; not during a run."""
+        if self._say_when_held_back():
+            return
+
         reply = show_question(
             self,
             "New Session?",
-            "This will clear all current data. Continue?"
+            self._add_failed_clients("This will clear all current data. Continue?")
         )
-        
+
         if reply:
             self.session_manager.clear_session()
+            self.tab_send.clear_leftovers()
 
             # Fresh builder first, so reset-triggered signals repopulate it
             # with empty state rather than the old one
@@ -639,7 +822,9 @@ class MainWindow(QMainWindow):
             self.status_bar.showMessage("New session started")
 
     def _save_session(self) -> None:
-        """Manually save session."""
+        """Manually save session; not during a run, whose own state is saved already (C33)."""
+        if self._say_when_held_back():
+            return
         state = self._get_session_state()
         if self.session_manager.save_session(state):
             self.status_bar.showMessage("Session saved", 4000)
@@ -659,25 +844,68 @@ class MainWindow(QMainWindow):
         )
     
     def closeEvent(self, event: QCloseEvent) -> None:
-        """Handle window close event."""
+        """
+        WHAT:
+            The window is to close. During a run it asks, and after a Yes it stays until the email in hand has been
+            finished and noted; then it closes by itself (Q32).
+
+        WHY CHANGED:
+            It closed while the run was still going: the email in hand could go out without being noted, and the client
+            got it again with Resume Previous (G10).
+
+        CALLED BY:
+            → Qt: the X, File › Exit, and _close_after_run()
+
+        CALLS:
+            → ui/tab_send.py → cancel_run(), wait_for_ended_threads()
+            → self → _ask_to_close_anyway(), when Outlook does not finish that email in time
+
+        EDGE CASES HANDLED:
+            - Closed once more while it waits → nothing new happens
+            - The run has ended while the question stood open → closes at once
+            - The email in hand was the last one → the box at the end of the run comes first, as always
+
+        PARAMETERS:
+            event (QCloseEvent): refused as long as the run goes.
+
+        RETURNS:
+            None
+        """
         # Check if sending
         if self.tab_send.is_sending():
+            if self._is_closing:
+                event.ignore()
+                return
             reply = QMessageBox.question(
                 self,
-                "Sending in Progress",
-                "Emails are still being sent. Are you sure you want to exit?\n\n"
-                "Progress will be saved and can be resumed.",
+                send_texts.TITLE_SENDING_IN_PROGRESS,
+                send_texts.ask_to_close(self.tab_send.is_preview_run()),
                 QMessageBox.Yes | QMessageBox.No
             )
-            
             if reply != QMessageBox.Yes:
                 event.ignore()
                 return
-        
+            if self.tab_send.is_sending():
+                event.ignore()
+                self._close_when_run_has_ended()
+                return
+
+        self.tab_send.wait_for_ended_threads()
+        self.tab_excel.wait_for_ended_thread()
+        self.tab_attachments.wait_for_ended_thread()
+
         # Save session
         self.auto_save_manager.save_now()
         self.auto_save_manager.stop()
+        self._save_window_place()
+        event.accept()
 
+    def _save_window_place(self) -> None:
+        """
+        WHAT: The last thing the app does before it ends: the size and place of the window, and a line in the log.
+        CALLED BY: closeEvent(), _ask_to_close_anyway()
+        RETURNS: Nothing.
+        """
         # Remember window geometry for next launch
         from utils.file_utils import save_preference
         save_preference(
@@ -686,7 +914,108 @@ class MainWindow(QMainWindow):
         )
 
         self.logger.info("Application closing")
-        event.accept()
+
+    def _close_when_run_has_ended(self) -> None:
+        """
+        WHAT:
+            Cancels the run and closes the window as soon as the email in hand is finished.
+
+        WHY ADDED:
+            See closeEvent().
+
+        CALLED BY:
+            → self → closeEvent(), after the person's Yes
+
+        EDGE CASES HANDLED:
+            - Meanwhile nothing in the window can be clicked, and the line at the bottom says what it waits for
+
+        RETURNS:
+            None
+        """
+        self._set_closing(True)
+        self._close_timer.start(config.CLOSE_WAIT_SECONDS * 1000)
+        self.tab_send.cancel_run()
+
+    def _set_closing(self, is_closing: bool) -> None:
+        """
+        WHAT: The window waits to close, or no longer: its menus and tabs are greyed out meanwhile.
+        CALLED BY: _close_when_run_has_ended(), _close_after_run(), _ask_to_close_anyway()
+        RETURNS: Nothing.
+        """
+        self._is_closing = is_closing
+        self._close_timer.stop()
+        self.centralWidget().setEnabled(not is_closing)
+        self.menuBar().setEnabled(not is_closing)
+        self.status_bar.showMessage(
+            send_texts.describe_closing(self.tab_send.is_preview_run()) if is_closing else "Ready"
+        )
+
+    def _close_after_run(self) -> None:
+        """
+        WHAT: A run has ended, and its box has been closed: when the person wanted to close the app, it closes now.
+        CALLED BY: Qt: run_told of the Send tab
+        RETURNS: Nothing.
+        """
+        if self._is_closing:
+            self._set_closing(False)
+            self.close()
+
+    def _ask_to_close_anyway(self) -> None:
+        """
+        WHAT:
+            Outlook has not finished the email in hand in time: the person decides whether the app closes all the same.
+
+        WHY ADDED:
+            A question of Outlook behind other windows, or an Outlook that hangs, would otherwise keep the app open for
+            ever.
+
+        CALLED BY:
+            → Qt, config.CLOSE_WAIT_SECONDS after _close_when_run_has_ended(), when the window still waits
+
+        EDGE CASES HANDLED:
+            - Outlook has answered, and the app is still noting that down on a slow disk → it goes on waiting: closed now,
+              it would not know of an email that went, and Resume would send it again. The same after a Yes
+            - The run has ended while this question stood open → after a Yes the window closes in the usual way
+            - No → the app stays open; the run is cancelled, and Resume Previous offers the others when it has ended
+            - The program ends here → the session stays as it was saved when the run started (C33)
+
+        RETURNS:
+            None
+        """
+        address = self.tab_send.get_address_in_hand()
+        if address is None:
+            self._close_timer.start(config.CLOSE_WAIT_SECONDS * 1000)
+            return
+        self._set_closing(False)
+        is_preview = self.tab_send.is_preview_run()
+        if not show_question(
+            self, send_texts.TITLE_SENDING_IN_PROGRESS, send_texts.ask_to_close_anyway(address, is_preview)
+        ):
+            return
+        if not self.tab_send.is_sending():
+            self.close()
+            return
+        if self.tab_send.get_address_in_hand() is None:
+            self._close_when_run_has_ended()
+            return
+        self.logger.warning(
+            f"Closed while Outlook was still opening the email to {address}; nothing was sent" if is_preview
+            else f"Closed while Outlook was still busy with the email to {address}: nobody knows whether it went"
+        )
+        self.auto_save_manager.stop()
+        self._save_window_place()
+        self._end_program()
+
+    @staticmethod
+    def _end_program() -> None:
+        """
+        WHAT: Ends the program at once, although a thread is still waiting for Outlook.
+        WHY ADDED: The usual way out destroys that thread, and Qt then ends the program with an error report.
+        CALLED BY: _ask_to_close_anyway(), as its last step
+        ASSUMPTIONS: every file of the app is written as a whole (C8), so nothing can be cut off here.
+        RETURNS: Never.
+        """
+        os._exit(0)
 
     def _get_profile_state(self) -> Dict[str, Any]:
         """
@@ -770,9 +1099,11 @@ class MainWindow(QMainWindow):
             self.logger.error(f"Profile save error: {e}")
 
     def _load_profile(self) -> None:
-        """Load settings from a profile file."""
+        """Load settings from a profile file; not during a run. Afterwards tab 1 is in front (Q36)."""
         import json
-        import os
+
+        if self._say_when_held_back():
+            return
 
         # Get load path
         load_path = show_file_dialog(
@@ -801,14 +1132,18 @@ class MainWindow(QMainWindow):
             reply = show_question(
                 self,
                 "Load Profile?",
-                f"Load profile from:\n{os.path.basename(load_path)}\n\n"
-                f"This will replace your current settings.\n"
-                f"Continue?"
+                self._add_failed_clients(
+                    f"Load profile from:\n{os.path.basename(load_path)}\n\n"
+                    f"This will replace your current settings.\n"
+                    f"Continue?"
+                )
             )
 
             if not reply:
                 return
 
+            self.tab_send.clear_leftovers()
+            self.tab_widget.setCurrentWidget(self.tab_excel)
             self._apply_profile(profile)
 
             show_info(self, "Profile Loaded", "Profile loaded successfully!")

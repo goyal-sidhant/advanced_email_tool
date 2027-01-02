@@ -277,3 +277,29 @@ class ProgressLog(QWidget):
         
         self.set_summary(f"Done: {success_count}/{total}")
         self.hide_progress()
+
+    def end_preview(self, message: str, opened_count: int, fail_count: int) -> None:
+        """
+        WHAT:
+            Marks the end of a run in Preview mode: the line, and the summary above the list. Nothing here says "sent".
+
+        WHY ADDED:
+            A run that only opened its emails ended with "Completed: Email sending (8 successful)" (G73).
+
+        CALLED BY:
+            → ui/tab_send.py → _finish_preview_run()
+
+        PARAMETERS:
+            message (str): the whole line, from ui/send_texts.py.
+            opened_count (int): how many emails Outlook has opened.
+            fail_count (int): how many it has not.
+
+        RETURNS:
+            None
+        """
+        if fail_count == 0:
+            self.log_info(message)
+        else:
+            self.log_warning(message)
+        self.set_summary(f"Opened: {opened_count}/{opened_count + fail_count}")
+        self.hide_progress()

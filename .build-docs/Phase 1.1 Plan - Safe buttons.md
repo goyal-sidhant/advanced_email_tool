@@ -266,7 +266,7 @@ During a **Rescan** of the same folder the files read before go on counting unti
 | `is_preview_run() -> bool` | Whether the newest run only opens its emails |
 | `get_address_in_hand() -> str \| None` | Whose email Outlook has in hand at this moment; None between two emails, and from the moment Outlook has answered, also while the app is still noting that down. Asked of the worker itself (`SendWorker.address_in_hand`, set in its thread), because a signal comes later |
 | `cancel_run() -> None` | As the Cancel button |
-| `wait_for_run_thread() -> None` | P61: waits for the thread of a run that has told its result |
+| `wait_for_ended_threads() -> None` | P61: waits for the threads of a run, a test email or an attempt to connect that have told their result; never for one that is still at work (tabs 1 and 3 have `wait_for_ended_thread()`) |
 | `get_failed_clients() -> list[str]` | The addresses behind *Retry Failed*, in the order of the list |
 | `clear_leftovers() -> None` | The emails, both buttons, the progress list and the numbers of the campaign before go, and the clients behind *Retry Failed* are forgotten: no later run brings them back, and nobody is asked about them a second time. The status line says `Ready`. The record of an unfinished run on the disk stays |
 
@@ -280,7 +280,7 @@ During a **Rescan** of the same folder the files read before go on counting unti
 
 "A run is going" lasts until its end has been handled, also after Cancel while an email is still in hand. **Which buttons are shown** stays as today: Resume when the
 tab is opened, or made anew after a reading (P58), while the record is unfinished, and after a run that was cancelled or stopped; Retry after a real run in which an email failed, until the next real run or `clear_leftovers()`. Both are
-hidden while a run goes. After a worker error neither comes back by itself; Resume does when the tab is opened again. After a run in Preview mode both stand as before it.
+hidden while a run goes. After a worker error neither comes back by itself; when the tab is opened again Resume does, and Retry too if an email had failed before the error (P63). After a run in Preview mode, also one that broke off, both stand as before it.
 
 **Every click on one of the four send buttons**, in this order; whatever stops it changes nothing that came before:
 
@@ -656,4 +656,16 @@ Six test writers (Opus 5.6, each with a clean slate; five wrote, the last one jo
 
 ## 16. Choices made while coding
 
-*(to come, word for word, at step .3)*
+Made at step .3 (02-01-2027). None changes what the author has decided.
+
+- **P62. Who is behind *Retry Failed*** is kept in the Send tab as row and address, from the run's own emails, not from what is ticked or read meanwhile. At the first Resume after the app was closed
+  only the record knows who had failed: those who are ticked then are taken from it. Clients who were left with a Yes for another list do not come back, also not when the same run is
+  resumed later in the same sitting.
+- **P63. After an error of the worker** the clients whose email had failed before it are not lost: *Retry Failed* comes back with *Resume Previous* when the tab is opened again. (Version 1.8.0 forgot them.)
+- **P64. The record of a real run is closed first,** before the session is saved and before anything is shown: whatever goes wrong afterwards, the run on the disk is right. One function opens a record (`_open_record()`), one
+  closes it (`_close_record()`).
+- **P65. Cancel, too, is switched by `_update_buttons()`.** Closing the app after a click on Cancel does not cancel a second time, so the progress list has that line once.
+- A run in Preview mode remembers at its start which of the two buttons are shown, and puts them back at its end.
+- When a test email has gone out while something is still being read, the status line says that, not `Ready`.
+- `keep_first_sentence()` in `ui/send_texts.py` is the one function beyond Section 8.2: it makes the status line out of message 6 or 7.
+- A file chosen with *Browse…* or dropped carries a mark through its reading (`is_chosen_anew`), so that the same file chosen again counts as another list, and a *Refresh* does not (P50).

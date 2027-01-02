@@ -4,7 +4,8 @@ Advanced Email Tool - Excel Tab
 Tab for loading Excel files and mapping columns to email fields.
 """
 
-from typing import Optional, Dict, List, Any
+import os
+from typing import Callable, Optional, Dict, List, Any
 from PyQt5.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QGroupBox,
     QPushButton, QLabel, QComboBox, QTableWidget,
@@ -15,6 +16,7 @@ from PyQt5.QtWidgets import (
 from PyQt5.QtCore import Qt, pyqtSignal, QThread
 from PyQt5.QtGui import QColor, QBrush
 
+from ui import send_texts
 from core.excel_handler import ExcelHandler
 from core.validators import is_valid_email
 from ui.components.dialogs import show_error, show_info, show_file_dialog, show_save_dialog
@@ -73,7 +75,9 @@ class TabExcel(QWidget):
     mapping_changed = pyqtSignal(dict)  # Emits column mapping
     navigate_previous = pyqtSignal()  # Navigation signal
     navigate_next = pyqtSignal()  # Navigation signal
-    
+    another_list_opened = pyqtSignal()  # The list just read is not the one that stood here
+    reading_ended = pyqtSignal()  # A workbook has been read, or could not be, and everything here knows it
+
     def __init__(self, parent=None):
         """Initialize the Excel tab."""
         super().__init__(parent)
@@ -84,6 +88,15 @@ class TabExcel(QWidget):
         self._columns: List[str] = []
         self._data: List[Dict[str, Any]] = []
         self._load_worker: Optional[ExcelLoadWorker] = None
+        # From the request until the rows stand in the window: longer than the thread runs
+        self._is_loading = False
+        # Why nothing may be opened now, for the person; "" when it may (set by the main window during a run)
+        self._reason_to_wait = ""
+        # File, sheet, first row and first column of the list on the screen; None as long as there is none
+        self._place_of_list: Optional[tuple] = None
+        self._sheet_index_on_screen = -1  # its place in the Worksheet box, for a change that was answered with No
+        # Asked before another list is opened; set by the main window
+        self.may_leave_list: Optional[Callable[[], bool]] = None
 
         self._setup_ui()
 
@@ -98,7 +111,10 @@ class TabExcel(QWidget):
         path = self._dropped_excel_path(event)
         if path is not None:
             event.acceptProposedAction()
-            self._load_file(path)
+            if self._reason_to_wait:
+                show_info(self, send_texts.TITLE_SENDING_IN_PROGRESS, self._reason_to_wait)
+            elif self._may_open(None):
+                self._load_file(path)
 
     @staticmethod
     def _dropped_excel_path(event) -> Optional[str]:
@@ -372,8 +388,8 @@ class TabExcel(QWidget):
             filter=config.EXCEL_FILTER,
             remember_key="excel"
         )
-        
-        if file_path:
+
+        if file_path and self._may_open(None):
             self._load_file(file_path)
     
     def _load_file(self, file_path: str) -> None:
@@ -384,7 +400,7 @@ class TabExcel(QWidget):
             file_path: Path to Excel file
         """
         self.logger.info(f"Loading file: {file_path}")
-        self._start_load(file_path, on_success=self._update_ui_after_load)
+        self._start_load(file_path, on_success=self._update_ui_after_load, is_chosen_anew=True)
 
     def _start_load(
         self,
@@ -392,44 +408,168 @@ class TabExcel(QWidget):
         sheet_name: Optional[str] = None,
         start_row: Optional[int] = None,
         start_col: Optional[int] = None,
-        on_success=None
+        on_success=None,
+        is_chosen_anew: bool = False
     ) -> None:
-        """Run an Excel load in a worker thread with the controls disabled."""
-        if self._load_worker and self._load_worker.isRunning():
-            return  # a load is already in flight
+        """
+        Run an Excel load in a worker thread with the controls disabled.
 
-        import os
+        is_chosen_anew: a file was chosen or dropped. It counts as another list even when it is the same file once
+        more, because the person has been asked as if it were one (see _may_open).
+        """
+        if self._is_loading:
+            return  # a load is already in flight
+        self.wait_for_ended_thread()
+
         self.row_count_label.setText(f"Loading {os.path.basename(file_path)}…")
+        self._is_loading = True
         self._set_loading(True)
 
         self._load_worker = ExcelLoadWorker(
             self.excel_handler, file_path, sheet_name, start_row, start_col
         )
         self._load_worker.finished_load.connect(
-            lambda ok, error: self._on_load_finished(ok, error, file_path, on_success)
+            lambda ok, error: self._on_load_finished(
+                ok, error, file_path, on_success, (start_row or 1, start_col or 1), is_chosen_anew
+            )
         )
         self._load_worker.start()
 
-    def _on_load_finished(self, ok: bool, error: str, file_path: str, on_success) -> None:
-        """Handle worker completion on the UI thread."""
+    def _on_load_finished(
+        self, ok: bool, error: str, file_path: str, on_success, start: tuple = (1, 1), is_chosen_anew: bool = False
+    ) -> None:
+        """
+        WHAT:
+            A workbook has been read, or could not be: its rows come into the window, and everybody is told.
+
+        WHY CHANGED:
+            What the Send tab still holds of the list before must go with that list (G47), and while something is being
+            read nothing may be sent (G48, C31).
+
+        CALLED BY:
+            → Qt, when ExcelLoadWorker tells its result
+
+        EDGE CASES HANDLED:
+            - It could not be read → the list on the screen stays, and so does what the Send tab holds of it
+            - The same file, sheet and start as before (Refresh) → the same list: another_list_opened is not told
+            - The first list of this window, or after New Session → there is no list before
+
+        PARAMETERS:
+            ok (bool), error (str): what the worker tells.
+            file_path (str): the file.
+            on_success (Callable | None): brings the rows into the window.
+            start (tuple[int, int]): the row of the headings and the first column it was read from.
+            is_chosen_anew (bool): see _start_load().
+
+        RETURNS:
+            None
+        """
+        self._is_loading = False
         self._set_loading(False)
 
         if not ok:
             self.row_count_label.setText("")
             show_error(self, "Error Loading File", error)
+            self.reading_ended.emit()
             return
 
         self._file_path = file_path
+        place = self._describe_place(file_path, self.excel_handler.worksheet.title, *start)
+        is_another_list = self._place_of_list is not None and (is_chosen_anew or place != self._place_of_list)
+        self._place_of_list = place
+        if is_another_list:
+            self.another_list_opened.emit()
         if on_success:
             on_success()
+        self.reading_ended.emit()
 
     def _set_loading(self, loading: bool) -> None:
-        """Toggle controls while a load is in flight."""
-        self.browse_btn.setEnabled(not loading)
+        """Toggle controls while a load is in flight, or while a run holds the list back."""
+        is_free = not loading and not self._reason_to_wait
         has_file = bool(self._file_path)
-        for widget in (self.reload_btn, self.validate_btn, self.apply_offset_btn):
-            widget.setEnabled(not loading and has_file)
-        self.sheet_combo.setEnabled(not loading and self.sheet_combo.count() > 0)
+        self.browse_btn.setEnabled(is_free)
+        self.validate_btn.setEnabled(not loading and has_file)
+        for widget in (self.reload_btn, self.apply_offset_btn):
+            widget.setEnabled(is_free and has_file)
+        self.sheet_combo.setEnabled(is_free and self.sheet_combo.count() > 0)
+
+    def is_reading_list(self) -> bool:
+        """
+        WHAT: Whether a workbook is still being read, or its rows do not stand in the window yet.
+        CALLED BY: ui/main_window.py → _get_reason_to_wait()
+        RETURNS: True or False.
+        """
+        return self._is_loading
+
+    def wait_for_ended_thread(self) -> None:
+        """
+        WHAT: Waits for the thread of a reading that has told its result and is only ending.
+        WHY ADDED: Qt ends the program when a thread that still runs loses its object.
+        CALLED BY: _start_load(); ui/main_window.py → closeEvent()
+        RETURNS: Nothing.
+        """
+        if self._load_worker is not None and not self._is_loading:
+            self._load_worker.wait()
+
+    def hold_back(self, reason: str) -> None:
+        """
+        WHAT:
+            During a run nothing here may open another list: Browse, Worksheet, Refresh and Apply are greyed out, and a
+            file dropped onto the tab brings this message. An empty text lets everything go again.
+
+        WHY ADDED:
+            The list on the screen changed under a run that went on with the old one (Q26, G160).
+
+        CALLED BY:
+            → ui/main_window.py → _on_run_started(), _on_run_ended()
+
+        PARAMETERS:
+            reason (str): the message, or "".
+
+        RETURNS:
+            None
+        """
+        self._reason_to_wait = reason
+        self._set_loading(self._is_loading)
+
+    @staticmethod
+    def _describe_place(file_path: str, sheet_name: str, start_row: int, start_col: int) -> tuple:
+        """
+        WHAT: Where a list stands: the file however it is written, its sheet, the row of its headings, its first column.
+        CALLED BY: _on_load_finished(), _reload_file(), _reload_with_offset()
+        RETURNS: A tuple; two lists are the same when theirs are equal.
+        """
+        return os.path.normcase(os.path.abspath(file_path)), sheet_name, start_row, start_col
+
+    def _may_open(self, place: Optional[tuple]) -> bool:
+        """
+        WHAT:
+            Whether this list may be opened. Before another one than that on the screen the main window is asked: it
+            asks the person when clients of the last run have no email yet.
+
+        WHY ADDED:
+            Retry Failed goes with its list, and nobody may be lost without a word (Q34).
+
+        CALLED BY:
+            → self → _browse_file(), dropEvent(), _on_sheet_changed(), _reload_file(), _reload_with_offset()
+
+        EDGE CASES HANDLED:
+            - Refresh, or Apply with the numbers it was read with → the same list, no question
+            - Refresh while the Worksheet box names another sheet than the one that was read (G42) → another list
+            - A workbook is being read already → no question: the app passes the request over (G66)
+
+        PARAMETERS:
+            place (tuple | None): of the list to be opened; None when a file was chosen or dropped, which always counts
+                as another list.
+
+        RETURNS:
+            bool
+        """
+        if self._is_loading or self.may_leave_list is None:
+            return True
+        if place is not None and place == self._place_of_list:
+            return True
+        return self.may_leave_list()
 
     def _status_message(self, message: str) -> None:
         """Show a transient message in the main window's status bar."""
@@ -440,7 +580,6 @@ class TabExcel(QWidget):
     def _update_ui_after_load(self) -> None:
         """Update UI after successful file load."""
         # Update file label
-        import os
         filename = os.path.basename(self._file_path)
         self.file_label.setText(filename)
         self.file_label.setToolTip(self._file_path)
@@ -468,13 +607,20 @@ class TabExcel(QWidget):
             return
 
         sheet_name = self.sheet_combo.currentText()
+        if not self._may_open(self._describe_place(self._file_path, sheet_name, 1, 1)):
+            # The person stays with the list on the screen, so the box names its sheet again
+            self.sheet_combo.blockSignals(True)
+            self.sheet_combo.setCurrentIndex(self._sheet_index_on_screen)
+            self.sheet_combo.blockSignals(False)
+            return
         self._start_load(self._file_path, sheet_name, on_success=self._load_sheet_data)
     
     def _load_sheet_data(self) -> None:
         """Load data from current sheet and update UI."""
         self._columns = self.excel_handler.get_columns()
         self._data = self.excel_handler.get_data(filtered=False)
-        
+        self._sheet_index_on_screen = self.sheet_combo.currentIndex()
+
         # Update row count
         count = len(self._data)
         self.row_count_label.setText(f"{count} row{'s' if count != 1 else ''}")
@@ -695,6 +841,9 @@ class TabExcel(QWidget):
         current_mapping = self.get_column_mapping()
         current_row_offset = self.start_row_spin.value()
         current_col_offset = self.start_col_spin.value()
+        place = self._describe_place(self._file_path, current_sheet, current_row_offset, current_col_offset)
+        if not self._may_open(place):
+            return
 
         def after_reload():
             self._load_sheet_data()
@@ -794,6 +943,7 @@ class TabExcel(QWidget):
         """Clear all loaded data and UI state (New Session)."""
         self.excel_handler.close()
         self._file_path = None
+        self._place_of_list = None
         self._columns = []
         self._data = []
 
@@ -884,6 +1034,8 @@ class TabExcel(QWidget):
 
         # Load with offset (in a worker thread)
         sheet_name = self.sheet_combo.currentText() if self.sheet_combo.currentIndex() >= 0 else None
+        if not self._may_open(self._describe_place(self._file_path, sheet_name, start_row, start_col)):
+            return
         self._start_load(
             self._file_path, sheet_name,
             start_row=start_row, start_col=start_col,
@@ -991,7 +1143,6 @@ class TabExcel(QWidget):
         Returns:
             True if the file exists and the load was started
         """
-        import os
         if not os.path.exists(file_path):
             return False
 

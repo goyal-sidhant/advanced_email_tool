@@ -239,6 +239,8 @@
   for tests; no app file changed. Next: .2, tests first.
 - 02-01-2027 | 1.1.2 Tests first | done | 86 new checks in five files (273 with variants), 18 proofs of the helpers; 24 older checks changed, 39 dropped.
   On the app as it is: 802 passed, 325 failed, 1 skipped of 1128, red only because 1.1 is not built. Next: .3, the code.
+- 02-01-2027 | 1.1.3 Code | in progress | .3a is done: the code is written; 1124 passed, 3 failed (one dispute, D1), 1 skipped of 1128. Now .3b: the faults of
+  `Phase 1.1 shown able to fail.md` are planted in throwaway copies of the finished code; then .4, the ruling on D1.
 
 ## Hard-won lessons
 

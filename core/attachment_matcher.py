@@ -6,13 +6,23 @@ Uses exact substring matching in filenames (case-insensitive).
 """
 
 import os
-from typing import List, Dict, Tuple, Optional, Any
+from dataclasses import dataclass, field
+from typing import Callable, List, Dict, Tuple, Optional, Any
 from pathlib import Path
 from datetime import datetime
 
 from utils import get_logger, scan_directory, check_path_accessible, format_bytes
 
 import config
+
+
+@dataclass
+class FolderReading:
+    """What one reading of a client folder has found: (full path, name, size) of each file, and an error, if any."""
+
+    files: List[Tuple[str, str, int]] = field(default_factory=list)
+    total_size: int = 0
+    error: str = ""
 
 
 class AttachmentMatcher:
@@ -59,7 +69,11 @@ class AttachmentMatcher:
         self.file_index = []
         self.matches = {}
         self.scan_time = None
-        
+        # The counts of the folder before say nothing about this one: with them, clients were matched against a
+        # folder that had not been read yet (G50)
+        self.total_files = 0
+        self.total_size = 0
+
         self.logger.info(f"Attachment directory set: {directory} (recursive={recursive})")
         return True, ""
     
@@ -75,35 +89,88 @@ class AttachmentMatcher:
         """
         if not self.directory:
             return 0, "No directory set"
-        
-        self.logger.info(f"Scanning directory: {self.directory}")
-        
-        self.file_index = []
-        self.matches = {}  # results cached from a previous scan are stale now
-        self.total_size = 0
+        return self.take_over(self.read_folder(self.directory, self.recursive, extensions))
 
+    def read_folder(
+        self,
+        directory: str,
+        recursive: bool,
+        extensions: Optional[List[str]] = None,
+        is_given_up: Optional[Callable[[], bool]] = None
+    ) -> FolderReading:
+        """
+        WHAT:
+            Reads the names and sizes of the files in a folder and hands them back. It changes nothing in this matcher.
+
+        WHY ADDED:
+            A reading used to fill the list of files one by one. Whoever was matched meanwhile got no file or a part of
+            them, and that answer was remembered (G14, G50, G65); and the files of a folder that had been left in the
+            meantime went out (G63, G64). Now a reading counts as a whole, when take_over() is called with it, or not at all.
+
+        CALLED BY:
+            → self → scan()
+            → ui/tab_attachments.py → ScanWorker.run(), in a worker thread
+
+        CALLS:
+            → utils/file_utils.py → scan_directory()
+
+        EDGE CASES HANDLED:
+            - Another folder is chosen meanwhile → is_given_up() says so, and the reading stops at its next file
+            - The reading breaks off with an error → what was found until then, with the error
+
+        PARAMETERS:
+            directory (str): the folder.
+            recursive (bool): whether its subfolders are read too.
+            extensions (list[str] | None): only files with these endings; None: all.
+            is_given_up (Callable | None): asked before each file.
+
+        RETURNS:
+            FolderReading
+        """
+        self.logger.info(f"Scanning directory: {directory}")
+        reading = FolderReading()
         try:
-            for full_path, filename, size in scan_directory(
-                self.directory, 
-                self.recursive,
-                extensions
-            ):
-                self.file_index.append((full_path, filename, size))
-                self.total_size += size
-            
-            self.total_files = len(self.file_index)
-            self.scan_time = datetime.now()
-            
-            formatted_size = format_bytes(self.total_size)
-            status = f"Found {self.total_files} files ({formatted_size})"
-            
-            self.logger.info(status)
-            return self.total_files, status
-            
+            for full_path, filename, size in scan_directory(directory, recursive, extensions):
+                if is_given_up is not None and is_given_up():
+                    break
+                reading.files.append((full_path, filename, size))
+                reading.total_size += size
         except Exception as e:
             self.logger.error(f"Error scanning directory: {e}", exc_info=True)
-            return 0, f"Error scanning: {e}"
-    
+            reading.error = f"Error scanning: {e}"
+        return reading
+
+    def take_over(self, reading: FolderReading) -> Tuple[int, str]:
+        """
+        WHAT:
+            From now on the clients are matched against the files of this reading. Every answer given before is forgotten.
+
+        WHY ADDED:
+            See read_folder().
+
+        CALLED BY:
+            → self → scan()
+            → ui/tab_attachments.py → _on_scan_finished(), in the window's own thread, like every question to this matcher:
+              so nobody can ask while the files are being exchanged
+
+        PARAMETERS:
+            reading (FolderReading): what read_folder() has handed back.
+
+        RETURNS:
+            tuple[int, str]: the number of files (0 after an error), and the line for the screen.
+        """
+        self.file_index = reading.files
+        self.matches = {}
+        self.total_files = len(reading.files)
+        self.total_size = reading.total_size
+        self.scan_time = datetime.now()
+        if reading.error:
+            return 0, reading.error
+
+        status = f"Found {self.total_files} files ({format_bytes(self.total_size)})"
+        self.logger.info(status)
+        return self.total_files, status
+
     def match_identifier(self, identifier: str) -> List[Tuple[str, str, int]]:
         """
         Find all files matching an identifier.

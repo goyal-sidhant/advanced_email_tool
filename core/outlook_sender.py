@@ -509,10 +509,14 @@ class OutlookSender:
                 progress_callback(idx + 1, len(emails), email, success, message)
 
             if consecutive_failures >= self.MAX_CONSECUTIVE_FAILURES:
+                # A run in Preview mode leaves nothing to resume
+                what_next = (
+                    "Nothing was sent." if display_only
+                    else "Fix the problem, then use Resume to continue."
+                )
                 results['aborted_reason'] = (
                     f"Stopped after {consecutive_failures} consecutive failures — "
-                    "Outlook may be unavailable. Fix the problem, then use "
-                    "Resume to continue."
+                    f"Outlook may be unavailable. {what_next}"
                 )
                 self.logger.error(results['aborted_reason'])
                 break
@@ -522,8 +526,9 @@ class OutlookSender:
             if idx < len(emails) - 1:
                 self._interruptible_sleep(interval, cancel_check)
 
+        what_happened = "displayed, none sent" if display_only else "sent"
         self.logger.info(
-            f"Batch complete: {results['sent']} sent, "
+            f"Batch complete: {results['sent']} {what_happened}, "
             f"{results['failed']} failed, "
             f"cancelled={results['cancelled']}"
         )

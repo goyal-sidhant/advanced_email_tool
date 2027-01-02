@@ -1285,6 +1285,9 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
 - 02-01-2027 | 1.1.2 Tests first | done | Six test writers wrote 86 new checks in five files (273 with their variants) and 18 proofs of the helpers;
   24 older checks hold a new rule, 39 are gone because a new one says more. The whole suite on the app as it is: 802 passed, 325 failed, 1 skipped of
   1128, each red one only because 1.1 is not built yet. Evidence: `Phase 1.1 shown able to fail.md`. No app file changed.
+- 02-01-2027 | 1.1.3 Code | in progress | .3a, the code, is written in the locked order, each file's checks green before the next. The whole suite: 1124 passed,
+  3 failed, 1 skipped of 1128; the three are one dispute (D1, `Phase 1.1 test disputes.md`). Still to do, .3b: the faults of the evidence file are planted in the
+  finished code.
 
 ### Exchanges
 
