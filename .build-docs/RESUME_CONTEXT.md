@@ -124,12 +124,11 @@
 2. **1.1 (safe buttons) is closed (02-01-2027).** The project folder has been moved forward to version 1.9.0; from now on it follows after every commit that changes only documents and
    tests (`git -C "<project folder>" merge --ff-only record-of-a-run`, after looking that `git status` is clean there: P2). From the first change of an app file in 1.2 until the author's yes at
    its close it stays where it is again (P48). Never edit there. **Now, in this order:**
-   - **The release of 1.9.0 (the author's yes of 02-01-2027, Decided 73).** It waits for steps A and B of `.build-docs/Release 1.9.0 - steps.docx`, which the author does. Everything lies in `C:\Apps-dev\Release 1.9.0`. When the
-     author says that A and B are done: (1) look by name only whether `.app_data` was copied along; if so, tell them, and never open it; (2) compare `1 Old files from the server` with version 1.8.0 (commit f5b9511) by
-     `coder/compare_folders.py` in the scratch folder: a file that differs was changed by hand, and is a question for the author; (3) read `Result of the check.txt` if they send it (expected: 1188 passed, 1 skipped);
-     (4) make the third folder: `py -3.14 -B C:\Apps-dev\_claude-scratch\release\make_release.py server "C:\Apps-dev\Release 1.9.0\3 New files for the server"` (it takes what is saved in git), and compare it with the tested state;
-     (5) write "go". **The author copies to the server; Claude never does.** After their step C: write the release into the Decisions Log, CLAUDE.md, the Brief and the Build Plan, and move `main` forward to the released commit (it
-     shows what the office runs).
+   - **The release of 1.9.0 (the author's yes of 02-01-2027, Decided 73), by `main` and a pull on the server (Decided 74).** The app's folder on the server is a git copy of this repository. In this order: (1) the author's yes, then `main` is
+     moved forward to the newest state of `adopt-toolkit` and pushed (`git push origin main`; only with that yes); (2) the author's steps A to C in `.build-docs/Release 1.9.0 - steps.docx`: the check on one office PC (folder
+     `C:\Apps-dev\Release 1.9.0\Check on one office PC`; expected 1188 passed, 1 skipped), a look at the server folder (branch `main`, nothing changed, no OneDrive), the pull, three looks. If `git status` there lists files, they were
+     changed by hand: a question for the author, never to be overwritten. **The author pulls; Claude never works on the server.** (3) After their word "released": write it into the Decisions Log, CLAUDE.md, the Brief and
+     the Build Plan. Way back: `git checkout f5b9511` in the server folder.
    - Then 1.2, step .1, with its questions (Build Plan, Section 3: the block of 1.2, broken into its nine steps).
    - **Pace:** in 1.1 Claude went on from step to step and stopped only for what the author alone can decide (Decided 67). Ask whether that holds for 1.2. Lean: no rounds of checkers beyond the nine
      steps (Decided 53). Codex on GPT-6.3-Astra at Ultra was the author's word for 1.1 (Decided 69) and for 0.1: `--model gpt-6.3-astra` in each job, as long as their settings name 6.2.
@@ -246,7 +245,7 @@
 - 02-01-2027 | 1.1.9 Close | done, but for the author's yes | No second review (Decided 70); the sitting done by Claude on the author's screen, at their word (Decided 71); the gate is met: 1188 passed, 1 skipped of
   1189, three times side by side; version 1.9.0, its entry in `CHANGELOG.md` and its staff note are there; 1.2 is broken into nine steps. Waiting for the author's yes.
 - 02-01-2027 | 1.1 closed | done | The author: "yes, close it and bring 1.9.0 into my project folder". The project folder is moved forward to version 1.9.0. Next: whether it goes to the office; then 1.2, step .1, its questions.
-- 02-01-2027 | Release of 1.9.0 | in progress | The author: "yes, take 1.9.0 to the office now" (Decided 73). Everything is prepared in `C:\Apps-dev\Release 1.9.0`; waiting for the author's steps A and B.
+- 02-01-2027 | Release of 1.9.0 | in progress | The author: "yes, take 1.9.0 to the office now" (Decided 73). The release goes by `main` on GitHub and a pull on the server (Decided 74). Waiting for the author's yes to push `main`, then for their steps.
 
 ## Hard-won lessons
 

@@ -33,7 +33,8 @@ technical jargon — explain it on first use.
   Windows 11 (26H2) and Python 3.14.9 (my answer, 03-11-2026). Standard 13 covers both settings; moving this app onto it (Python
   3.14 with the py launcher, a windowless `.bat` launcher) is a change I approve first.
 - **Shared apps folder:** the app's folder lives in a shared folder on the office
-  server (my answer, 03-11-2026), so every user shares its `.app_data` (see User data).
+  server (my answer, 03-11-2026), so every user shares its `.app_data` (see User data). It is a git
+  copy of this repository; I bring it up to date by a pull from `main` (my words, 02-01-2027).
 - **How users start it:** a desktop shortcut on each PC, pointing into the shared
   server folder (my answer, 03-11-2026). What the shortcut runs (`python.exe` or
   `pythonw.exe` with `main.py`) is not recorded; README and QUICKSTART say
@@ -95,9 +96,9 @@ repaired with 1.9.0, G201 is decided, and the others wait for my word.
 > by Codex and an independent checker, and tried by Claude on my own screen at my word (Decided 71); no second
 > review (Decided 70). 1188 tests pass, 1 is skipped (T7, which only I run). In 1.1 Claude went on from step to
 > step and stopped only for what I alone can decide (Decided 67); I want the work lean (Decided 53).
-> **Now: the release of 1.9.0 to the office (my yes of 02-01-2027, Decided 73).** It waits for my steps A and B
-> (`.build-docs/Release 1.9.0 - steps.docx`); I copy the files to the server myself, after Claude's "go". **Then** 1.2,
-> the record of a run, with its questions.
+> **Now: the release of 1.9.0 to the office (my yes of 02-01-2027, Decided 73),** by `main` on GitHub and a pull on
+> the server, which I make myself (Decided 74; my steps: `.build-docs/Release 1.9.0 - steps.docx`). It is released when
+> I write "released". **Then** 1.2, the record of a run, with its questions.
 > Updated at the end of every step (Build Loop rule 1).
 
 ---

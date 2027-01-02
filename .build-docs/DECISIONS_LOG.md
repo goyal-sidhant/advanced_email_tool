@@ -1472,3 +1472,20 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
 - **P73** (technical): the check installs nothing but the test tool itself (`pytest` 9.1.1), after asking, and not the whole list of `requirements-dev.txt`: an office PC that lacks something the app needs is to be noticed, not mended
   by the check.
 - **Open, for the author:** steps A and B of the page: the old files from the server without `.app_data`; how the app got onto the server; whether OneDrive syncs that folder; the check on one office PC.
+
+#### 02-01-2027 | Session 3 | Message 6
+- **Discussed:** The author: "are we not merging it in the main flow in GitHub?" Claude: yes, when the office has the version, because `main` is to show what the office runs (Build Plan, Section 6). GitHub holds all the
+  work already, in `adopt-toolkit`.
+
+#### 02-01-2027 | Session 3 | Message 7
+- **Discussed:** The author: "If we push it to main, I can also get the files to get up to date using the pull latest repo in the server", and what they have to do to confirm the release.
+- **Learned,** the first of the three facts about the server: the app's folder there is a git copy of this repository, brought up to date by a pull.
+- **Decided:** (numbers continue)
+  74. **The release goes by `main` on GitHub and a pull on the server (the author's way, 02-01-2027),** not by copying a folder. So `main` moves at the release itself, just before the pull, and no longer only
+      afterwards (this changes Build Plan, Section 6).
+- **Rehearsed** with a made-up GitHub and a made-up server folder that had version 1.8.0 and a data folder: after the pull it holds version 1.9.0, and the data folder is the same, byte by byte; `git checkout f5b9511` brings version
+  1.8.0 back, again without touching the data; and when a file there was changed by hand, git refuses the pull and changes nothing. So the old files need not be copied and compared any more: `git status` on the server shows the same.
+- **P74** (technical; told to the author): the pull also brings the working papers (`.build-docs`, `CLAUDE.md`) and the checks (`tests` and its settings) into the app's folder on the server. They hold no client data and do no harm there:
+  neither a test run nor the practice window nor T7 starts beside a data folder (P4). If staff are not to see them, git can leave them out of that folder. P72 is not needed on this way.
+- **The author's steps are rewritten** (`Release 1.9.0 - steps.docx`): the check on one office PC; a look at the server folder; the pull; three things to look at; then the word "released" confirms it.
+- **Open:** the author's yes to put version 1.9.0 into `main` on GitHub; then their steps.

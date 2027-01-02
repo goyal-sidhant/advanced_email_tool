@@ -508,7 +508,8 @@ of test files are fixed in each sub-phase plan.
   app. The work is done on a new branch, `record-of-a-run`, started from `adopt-toolkit`. `main`
   is moved only to a version that is on the server, so from the first release on `main` shows what
   the office runs (whether the server holds exactly version 1.8.0 today is still to be checked:
-  Section 7).
+  Section 7). *(02-01-2027: you bring the server's folder up to date by a pull from `main`. So `main` moves at the
+  release itself, just before that pull: Decided 74.)*
 - **Standards.** New files follow the coding standards in full. In existing files only the
   functions a sub-phase touches get them; nothing else is reformatted or moved.
 
@@ -526,7 +527,13 @@ and its live sitting is done. 0.1 is never released. You decide at each close wh
   by eye: copy the server's app folder, without `.app_data`, to a folder on your PC, and Claude
   compares it file by file with version 1.8.0. If any file there differs, someone changed it by
   hand, and a release would overwrite that change. *(26-12-2026: the third is better settled
-  early, because 0.1 writes down version 1.8.0 as what the office has.)*
+  early, because 0.1 writes down version 1.8.0 as what the office has.)* *(02-01-2027: the first is answered. The
+  folder is a git copy of this project, so the third is seen there by `git status`, and nothing has to be copied.)*
+- **Since 02-01-2027 a release goes by pull (Decided 74).** With your yes Claude moves `main` on GitHub to the closed version. You
+  then do your steps (for 1.9.0: `Release 1.9.0 - steps.docx`): the check on one office PC, a look at the server's folder, the pull, three
+  looks at the app, and the word "released". The pull leaves `.app_data` alone and refuses when somebody has changed a file there by
+  hand. It brings the working papers and the checks along, which do no harm there (P74). The way back is one line, `git checkout` with the
+  number of the version before. The next two points describe the way by a release folder, for a place without git.
 - **How:** Claude prepares the release folder when you ask: a clean copy of the closed version
   exactly as it is saved in git (so never `.app_data`), in an empty folder outside OneDrive,
   without `.build-docs`, `tests`, `CLAUDE.md`, `conftest.py`, `pytest.ini` and `requirements-dev.txt`. You then do
@@ -621,3 +628,4 @@ app on one PC cannot see a run going on another PC, because all PCs share one da
 | 02-01-2027 | 1.1 gone through its nine steps: the tracker, the notes under it, its block; 1.2 broken into its nine steps, with what 1.1 has found for it; Section 7 says when 1.9.0 is best released and which staff note goes with it | The close of 1.1 (Decisions Log, Session 3, Decided 68 to 71) |
 | 02-01-2027 | 1.1 closed: the tracker and the notes at the top | Your word: "yes, close it and bring 1.9.0 into my project folder" (Decisions Log, Session 3, Decided 72) |
 | 02-01-2027 | Section 7 and the note under the tracker: 1.9.0 goes to the office on its own, and the release folder brings its compiled files | Your word: "yes, take 1.9.0 to the office now" (Decisions Log, Session 3, Decided 73) |
+| 02-01-2027 | Sections 6 and 7: a release goes by `main` on GitHub and a pull on the server | Your words: "If we push it to main, I can also get the files to get up to date using the pull latest repo in the server" (Decisions Log, Session 3, Decided 74) |
