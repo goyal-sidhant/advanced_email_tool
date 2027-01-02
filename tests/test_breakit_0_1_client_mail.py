@@ -7,7 +7,7 @@ PURPOSE: Record which clients get which letters and files in version 1.8.0 when 
 CONTAINS:
 - Resume in two windows, the last failed email and a corrected file on Retry
 - A file replaced during sending, a saved tick outside the list and unchecked copies
-- A letter left open in View HTML and a profile loaded over Preview
+- A letter left open in View HTML, and Preview while another list or a Refresh comes in
 
 DEPENDS ON:
 - tests/conftest.py and tests/support/ for the fenced window, made-up office and pretend Outlook
@@ -22,6 +22,9 @@ CHANGE LOG:
 | 28-12-2026 | Changed | Settled by the test writer (step .8): none of them  |
 |            |         | shows a new fault; two markers, three descriptions, |
 |            |         | and one check reads the record, not the file (P30)  |
+| 02-01-2027 | Changed | Sub-phase 1.1, step .2 (its plan, Section 11): G181 |
+|            |         | closes, so two checks of the new rule stand in the  |
+|            |         | place of the one that wrote the fault down          |
 """
 
 import json
@@ -261,27 +264,41 @@ def test_hiding_html_after_load_profile_sends_the_previous_clients_letter(app, o
     assert (item.subject, item.body_text) == ("Audit papers for Indus Mills", old_letter)
 
 
-@pins_today(gap="G181", closes_in="not decided", note="1.1 may cure it first")
-def test_refresh_preview_keeps_the_old_clients_after_a_profile_load(app, office, outlook, wait_until):
+def test_preview_shows_the_new_clients_after_a_profile_load(app, office):
     """
-    pins today's behaviour — G181; change only through the Brief.
-    Refresh Preview shows the new letter for Asha even though the new run sends to Indus and the other audit clients.
+    G181, Q36. A profile is loaded while Preview is in front: the app goes to tab 1, and Preview, opened again, shows
+    the new clients with their own letter, also after Refresh Preview.
     """
     app.ready_to_send()
     assert app.preview(0)["to"] == "asha@example.com"
     preview = app.window.tab_preview
-    app.load_profile(office.other_profile)
-    assert app.set_up()["rows"] == office.other_clients
-    assert app.window.tab_widget.currentWidget() is preview
-    wait_until(lambda: app.window.email_builder.subject_template == office.other_subject, message="new subject")
-    # app.preview() would leave this tab and enter it again, which clears the stale list.
-    preview.refresh_btn.click()
-    assert (preview.to_display.text(), preview.subject_display.text()) == (
-        "asha@example.com", "Audit papers for Asha Traders"
-    )
 
-    app.open_send_tab()
-    app.click_start()
-    app.wait_run_end()
-    assert outlook.sent_to() == [client["Email"] for client in office.other_clients]
-    assert outlook.items[0].subject == "Audit papers for Indus Mills"
+    app.load_profile(office.other_profile)
+
+    assert app.window.tab_widget.currentIndex() == 0
+    new = ("indus@example.org", "Audit papers for Indus Mills")
+    seen = app.preview(0)
+    assert (seen["to"], seen["subject"]) == new
+    preview.refresh_btn.click()
+    assert (preview.to_display.text(), preview.subject_display.text()) == new
+
+
+def test_refresh_that_ends_brings_an_open_preview_up_to_date(app, office):
+    """
+    G181, P58. Preview is opened while a Refresh is still reading. When that ends, it shows the corrected address,
+    without being opened again. (Another list, or another client folder: tests/test_client_folder_reading.py.)
+    """
+    app.ready_to_send()
+    office.edit_workbook(office.flow_list, lambda book: setattr(book.active["C2"], "value", "asha.new@example.com"))
+    reading = app.hold_next_load()
+    app.refresh_list(wait=False)
+    reading.wait_until_reached()
+    assert app.preview(0)["to"] == "asha@example.com"
+
+    reading.release()
+    app.wait_for_reads()
+
+    # Read off the tab as it is: app.preview() would open it again, and that has always brought it up to date
+    preview = app.window.tab_preview
+    assert app.window.tab_widget.currentWidget() is preview
+    assert preview.to_display.text() == "asha.new@example.com"

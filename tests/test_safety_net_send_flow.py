@@ -1,8 +1,9 @@
 """
 FILE: tests/test_safety_net_send_flow.py
 
-PURPOSE: Writes down how the Send tab of version 1.8.0 works: what a run hands to Outlook, what each button does and
-         when it can be clicked, and what the tab says (T6; plan of 0.1, Section 10.4).
+PURPOSE: Writes down how the Send tab works: what a run hands to Outlook, what each button does and when it can be
+         clicked, and what the tab says. As version 1.8.0 does it (T6; plan of 0.1, Section 10.4), but where sub-phase
+         1.1 has brought a new rule (its plan, Section 11).
 
 CONTAINS:
 - what the checks compare with: the eight clients, the Send tab when it is ready, small readers
@@ -12,7 +13,7 @@ CONTAINS:
     Cancel and an email in hand; what a person changes while a run is going or stands still
     the connection to Outlook, and what the app says about Outlook's errors
     the test email; Refresh beside "Send from"; closing during a run; the log
-- eleven checks the plan does not name, two of them for faults that nobody had written down
+- ten checks the plan does not name, one of them for a fault that nobody had written down
 
 DEPENDS ON:
 - tests/conftest.py → the fixtures `app`, `office`, `outlook`, `dialogs`, `programs`, `new_outlook_calls`
@@ -27,7 +28,9 @@ HOW TO READ IT:
   Send tab in front. A row is the place of a client in the list, counted from 0. "Handed" is handed to Outlook.
 - A check with the marker pins_today writes down a known fault exactly as it is. The repair that its marker names
   replaces the check, on purpose; every other check here must stay green.
-- After Resume Previous and Retry Failed no check compares the whole list of boxes: 1.1 makes both ask first.
+- After Resume Previous and Retry Failed no check compares the whole list of boxes: both ask first since 1.1, and
+  tests/test_safe_buttons.py says what. What else 1.1 has brought for the time of a run, a test email and a close is
+  looked at closely in tests/test_one_thing_at_a_time.py.
 - Only the full run and the three standard starts look into the progress file. Every other check reads run_record().
 
 CHANGE LOG:
@@ -38,6 +41,12 @@ CHANGE LOG:
 | 28-12-2026 | Changed | What the checkers of these rows found (points 174, 197, 198, 204, 205 and 207)     |
 | 28-12-2026 | Changed | What Codex found (step .7): five checks look closer whether, and how often, each   |
 |            |         | email was really sent                                                              |
+| 02-01-2027 | Changed | Sub-phase 1.1: the driver also names the Refresh beside "Send from", so READY does |
+| 02-01-2027 | Changed | Sub-phase 1.1 (its plan, Section 11): five checks hold its new rules. Four checks  |
+|            |         | and one variant are gone, for tests/test_one_thing_at_a_time.py says the same and  |
+|            |         | more: G40, G46, G160 by another list, G206, and G103 during a run                  |
+| 02-01-2027 | Changed | Sub-phase 1.1, its coverage pass: one comment said of a restart what its plan does |
+|            |         | not want (8.7); the line behind it now compares the whole progress list            |
 """
 
 # Group 1: Python standard library
@@ -133,6 +142,7 @@ READY = {
     "resume": "hidden",
     "retry": "hidden",
     "test": "📧 Send Test Email First",
+    "refresh": "Refresh",
     "mailbox": "office@example.com (Office)",
     "delay": "1 seconds",
     "preview": "unticked",
@@ -352,6 +362,8 @@ NOT_CONNECTED = READY | {"start": "greyed out: ▶ Start Sending", "mailbox": ""
 DURING_A_RUN = READY | {
     "start": "greyed out: ▶ Start Sending",
     "cancel": "⬛ Cancel",
+    "test": "greyed out: 📧 Send Test Email First",
+    "refresh": "greyed out: Refresh",
     "mailbox": "greyed out: office@example.com (Office)",
     "delay": "greyed out: 1 seconds",
     "preview": "greyed out: unticked",
@@ -373,14 +385,13 @@ MOMENTS = {
     "after preview mode": (READY | {"preview": "ticked"}, ONLINE),
     "worker error": (READY, ONLINE),
 }
-CAN_BE_CLICKED_DURING_A_RUN = pins_today(gap="G40", closes_in="1.1", note="question 2")
 
 
 def check_that_only_cancel_can_be_used(app):
     """
     [Send] 3, C5: whatever else has happened in the middle of a run, nobody can start a second one, this one can be
-    stopped, and the app knows that it is sending, so that the X still asks. Resume, Retry and the test button are left
-    out: 1.1 changes what they do during a run (G43, G40).
+    stopped, and the app knows that it is sending, so that the X still asks. Every button is looked at where the check
+    compares with DURING_A_RUN.
     """
     buttons = app.buttons()
     five = "start", "cancel", "mailbox", "delay", "preview"
@@ -421,28 +432,22 @@ def bring_to(moment, app, outlook, monkeypatch):
         app.run_stopped_by_three_failures()
     elif moment == "with errors":
         app.run_with_failures()
-    elif moment in ("complete", "after preview mode"):
-        app.set_preview_mode(moment == "after preview mode")
+    elif moment == "complete":
         app.click_start()
         app.wait_run_end()
+    elif moment == "after preview mode":
+        app.set_preview_mode(True)
+        app.click_start()
+        app.wait_run_end(constants.TITLE_COMPLETE_IN_PREVIEW_MODE)
     elif moment == "worker error":
         monkeypatch.setattr(app.send_tab.outlook_sender, "send_emails_batch", raise_a_made_up_error)
         app.click_start()
         app.wait_run_end(constants.TITLE_SEND_ERROR)
 
 
-@pytest.mark.parametrize(
-    "moment",
-    [
-        pytest.param(moment, marks=CAN_BE_CLICKED_DURING_A_RUN) if moment in ("running", "cancelling") else moment
-        for moment in MOMENTS
-    ],
-)
+@pytest.mark.parametrize("moment", MOMENTS)
 def test_buttons_in_every_state(moment, app, outlook, monkeypatch):
-    """
-    `running` and `cancelling` pin today's behaviour — G40; change only through the Brief: the test email can be sent
-    during a run (met in passing). Otherwise [Send] 3: what is shown, what can be clicked, and what stands there.
-    """
+    """[Send] 3, C30 (G40): what is shown, what can be clicked, and what stands there; during a run only Cancel can."""
     bring_to(moment, app, outlook, monkeypatch)
     seen, online = MOMENTS[moment]
     assert what_a_person_sees(app) == seen
@@ -713,14 +718,20 @@ def test_nobody_ticked_starts_nothing(app, outlook, dialogs):
 
 
 def test_preview_mode_only_displays(app, outlook, dialogs):
-    """R35: with Preview mode ticked Outlook shows the eight emails and sends none."""
+    """R35, C16: with Preview mode ticked Outlook shows the eight emails and sends none, and both boxes say so."""
     app.ready_to_send()
     app.set_preview_mode(True)
     app.click_start()
-    app.wait_run_end()
+    app.wait_run_end(constants.TITLE_COMPLETE_IN_PREVIEW_MODE)
 
-    text = "Are you sure you want to display 8 emails?"
-    assert boxes(dialogs)[0] == ("question", constants.TITLE_CONFIRM_DISPLAY, text)
+    question = (
+        "Open 8 emails in Outlook? Nothing is sent.\n\n"
+        "If you send some of them yourself from Outlook, this app does not note it."
+    )
+    assert [(title, text) for _, title, text in boxes(dialogs)] == [
+        (constants.TITLE_CONFIRM_DISPLAY, question),
+        (constants.TITLE_COMPLETE_IN_PREVIEW_MODE, "8 emails were opened in Outlook. Nothing was sent."),
+    ]
     assert outlook.displayed_to() == ADDRESSES
     assert outlook.sent_to() == []
 
@@ -798,7 +809,8 @@ def test_cancel_while_an_email_is_going_out(app, outlook, dialogs):
 def test_email_in_hand_when_the_app_dies_goes_out_twice(app, outlook, dialogs):
     """
     Pins today's behaviour — G10; change only through the Brief: Outlook has the third email already when the app dies,
-    the record does not know it, and Resume hands it a second time without a word (the first limit of C30).
+    the record does not know it, and Resume hands it a second time (the first limit of C30). Its question names that
+    client like the others who are waiting, and nothing says that this one may have the email.
     """
     app.ready_to_send()
     app.save_session()
@@ -815,8 +827,11 @@ def test_email_in_hand_when_the_app_dies_goes_out_twice(app, outlook, dialogs):
     assert app.wait_run_end().text == "Successfully sent 6 emails!"
 
     assert outlook.sent_to() == ADDRESSES[:3] + ADDRESSES[2:]
-    said = [text for _, _, text in boxes(dialogs, boxes_before)] + app.progress_history()
-    assert [text for text in said if "chandra" in text.lower()] == ["✓ Sent to: chandra@example.com"]
+    said = [line for _, _, text in boxes(dialogs, boxes_before) for line in text.splitlines()] + app.progress_history()
+    assert [line for line in said if "chandra" in line.lower()] == [
+        "Next: chandra@example.com, deepak@example.com, eshan@example.com and 3 more",
+        "✓ Sent to: chandra@example.com",
+    ]
 
 
 # =============================================================================
@@ -848,16 +863,17 @@ def new_email(row):
 @pytest.mark.parametrize(
     "when",
     [
-        pytest.param("during the run", marks=pins_today(gap="G160", closes_in="1.1", note="new question")),
+        "during the run",
         pytest.param("before resume", marks=pins_today(gap="G201", closes_in="1.3")),
         pytest.param("before retry", marks=pins_today(gap="G201", closes_in="1.3")),
     ],
 )
 def test_letter_changed_after_start(when, app, office, outlook, dialogs):
     """
-    Pins today's behaviour — G160, G201; change only through the Brief: a correction made during the run looks accepted,
-    but the run goes on with the old letter; one made after a stop is sent to those who are left (as Change 1 (h) wants
-    it, Q24), and nothing says that the clients of one run have got two versions.
+    `before resume` and `before retry` pin today's behaviour — G201; change only through the Brief: a correction made
+    after a stop is sent to those who are left (as Change 1 (h) wants it, Q24), and nothing says that the clients of one
+    run have got two versions. `during the run` is the rule of Q27 (G160): the run goes on with the old letter, and the
+    line above the tabs says so.
     """
     app.ready_to_send()
     if when == "during the run":
@@ -880,7 +896,13 @@ def test_letter_changed_after_start(when, app, office, outlook, dialogs):
     assert boxes(dialogs, boxes_before) == []
 
     if when == "during the run":
-        check_that_only_cancel_can_be_used(app)
+        assert what_a_person_sees(app) == DURING_A_RUN
+        app.window.tab_widget.setCurrentWidget(app.window.tab_compose)
+        assert app.window.run_line.isVisibleTo(app.window)
+        assert app.window.run_line.text() == (
+            "Emails are going out. Changes made here do not change this run. "
+            "To correct it: Cancel on the Send tab, correct, then Resume Previous."
+        )
         park.release()
         app.wait_run_end()
         assert [as_handed(item) for item in outlook.items] == [flow_email(row) for row in ALL_EIGHT]
@@ -901,74 +923,15 @@ def test_letter_changed_after_start(when, app, office, outlook, dialogs):
     assert [text for _, _, text in boxes(dialogs, boxes_before) if WORDS_OF_A_CHANGE.search(text)] == []
 
 
-@pytest.mark.parametrize("by", ["new session", "load profile", "another workbook"])
-@pins_today(gap="G160", closes_in="1.1", note="question 1")
-def test_setup_replaced_during_a_run(by, app, office, outlook, dialogs):
-    """
-    Pins today's behaviour — G160; change only through the Brief: during a run the app takes a new session, a profile or
-    another list without a word about the run, which goes on with the campaign it began with.
-    """
-    app.ready_to_send()
-    flow_campaign = app.set_up()
-    park = app.park_at_pause(2)
-    app.click_start()
-    park.wait_until_reached()
-    boxes_before = len(dialogs.shown)
-
-    other_list = {
-        "workbook": office.other_list.as_posix(),
-        "rows": office.other_clients,
-        "ticked": [0, 1, 2, 3, 4],
-    }
-    if by == "new session":
-        app.new_session()
-        its_boxes = [constants.TITLE_NEW_SESSION_QUESTION]
-        differs = {"workbook": None, "rows": [], "ticked": [], "subject": "", "body_text": "", "everyone": [],
-                   "client_folder": "", "columns": dict.fromkeys(flow_campaign["columns"]) | {"identifier_logic": "OR"}}
-    elif by == "load profile":
-        app.load_profile(office.other_profile)
-        its_boxes = [constants.TITLE_LOAD_PROFILE_QUESTION, constants.TITLE_PROFILE_LOADED]
-        differs = other_list | {
-            "subject": office.other_subject,
-            "body_text": plain_text(office.other_body),
-            "everyone": [office.other_notice.as_posix()],
-            "client_folder": office.other_folder.as_posix(),
-        }
-    else:
-        app.browse_list(office.other_list)
-        its_boxes = []
-        differs = other_list
-    assert [title for _, title, _ in boxes(dialogs, boxes_before)] == its_boxes
-    assert app.set_up() == flow_campaign | differs
-    check_that_only_cancel_can_be_used(app)
-
-    park.release()
-    assert app.wait_run_end().text == "Successfully sent 8 emails!"
-    assert [as_handed(item) for item in outlook.items] == [flow_email(row) for row in ALL_EIGHT]
-    record = app.run_record()
-    assert (record["open"], record["planned"], record["sent"]) == (False, ALL_EIGHT, ALL_EIGHT)
-
-
 # =============================================================================
 # THE CONNECTION TO OUTLOOK
 # =============================================================================
-@pytest.mark.parametrize(
-    "story",
-    [
-        "refused then connected",
-        "offline",
-        pytest.param("start was on", marks=pins_today(gap="G46", closes_in="1.1")),
-    ],
-)
+@pytest.mark.parametrize("story", ["refused then connected", "offline"])
 def test_connection_states(story, app, outlook):
-    """
-    `start was on` pins today's behaviour — G46; change only through the Brief: a run begun before the connection leaves
-    Start on (met in passing). Feature F16: what stands beside the mailbox, and when Start can be clicked.
-    """
+    """Feature F16: what stands beside the mailbox, and when Start can be clicked."""
     def start_can_be_clicked():
         return app.buttons()["start"]["enabled"]
 
-    refused_line = "✗ Outlook not available: Failed to connect to Outlook: made-up connection refusal"
     if story == "offline":
         outlook.offline = True
         app.connect_outlook()
@@ -976,38 +939,22 @@ def test_connection_states(story, app, outlook):
         assert start_can_be_clicked()
         return
 
-    if story == "refused then connected":
-        assert (app.online_text(), start_can_be_clicked()) == ("Not connected", False)
-        hold = outlook.hold_connection()
-        app.connect_outlook(succeeds=False)
-        assert (app.online_text(), start_can_be_clicked()) == (CONNECTING, False)
-        outlook.refuse_connection()
-        hold.release()
-        app.wait_connection_end()
-        assert (app.online_text(), start_can_be_clicked()) == (NOT_AVAILABLE, False)
-        assert app.progress_lines() == [refused_line]
-
-        outlook.allow_connection()
-        app.open_send_tab()
-        app.refresh_mailboxes()
-        assert (app.online_text(), start_can_be_clicked()) == (ONLINE, True)
-        assert app.progress_lines() == [refused_line, CONNECTED_LINE]
-        return
-
-    app.ready_to_send()
-    app.run_cancelled_after(2)
-    outlook.refuse_connection()
-    app = app.restart("yes")
-    app.open_send_tab()
-    app.click_resume()
-    app.wait_run_end(constants.TITLE_SENDING_STOPPED)
-    assert (app.online_text(), start_can_be_clicked()) == (NOT_AVAILABLE, True)
+    refused_line = "✗ Outlook not available: Failed to connect to Outlook: made-up connection refusal"
+    assert (app.online_text(), start_can_be_clicked()) == ("Not connected", False)
     hold = outlook.hold_connection()
-    app.refresh_mailboxes()
+    app.connect_outlook(succeeds=False)
     assert (app.online_text(), start_can_be_clicked()) == (CONNECTING, False)
+    outlook.refuse_connection()
     hold.release()
     app.wait_connection_end()
     assert (app.online_text(), start_can_be_clicked()) == (NOT_AVAILABLE, False)
+    assert app.progress_lines() == [refused_line]
+
+    outlook.allow_connection()
+    app.open_send_tab()
+    app.refresh_mailboxes()
+    assert (app.online_text(), start_can_be_clicked()) == (ONLINE, True)
+    assert app.progress_lines() == [refused_line, CONNECTED_LINE]
 
 
 @pins_today(gap="G8", closes_in="not decided")
@@ -1162,33 +1109,6 @@ def test_error_outside_an_email_frees_the_buttons(app, dialogs, monkeypatch):
 # =============================================================================
 # THE TEST EMAIL, AND REFRESH BESIDE "SEND FROM"
 # =============================================================================
-@pins_today(gap="G40", closes_in="1.1", note="question 2")
-def test_test_email_during_a_run(app, outlook, dialogs):
-    """
-    Pins today's behaviour — G40; change only through the Brief: a test email can be sent in the middle of a run, and
-    the status line then says `Ready` although the run is going. The run itself is not disturbed.
-    """
-    app.ready_to_send()
-    park = app.park_at_pause(2)
-    app.click_start()
-    park.wait_until_reached()
-    app.click_test_email()
-    app.wait_test_email_end()
-    assert outlook.sent_to() == [*ADDRESSES[:2], OFFICE_ADDRESS]
-    assert app.status_text() == "Ready: 8 emails to send"
-    assert app.worker.isRunning()
-    check_that_only_cancel_can_be_used(app)
-
-    park.release()
-    app.wait_run_end()
-    assert outlook.sent_to() == [*ADDRESSES[:2], OFFICE_ADDRESS, *ADDRESSES[2:]]
-    titles = [constants.TITLE_SEND_TEST_EMAIL, constants.TITLE_TEST_SENT, constants.TITLE_COMPLETE]
-    assert [title for _, title, _ in boxes(dialogs)] == [constants.TITLE_CONFIRM_SEND, *titles]
-    assert app.status_text() == "Complete: 8 sent, 0 failed"
-    record = app.run_record()
-    assert (record["open"], record["sent"]) == (False, ALL_EIGHT)
-
-
 @pytest.mark.parametrize("why", ["no", "refused"])
 def test_test_email_that_does_not_go_out(why, app, outlook, dialogs):
     """C14, feature F18: answered with No nothing happens; a refused one is told, and can be sent once more."""
@@ -1211,29 +1131,6 @@ def test_test_email_that_does_not_go_out(why, app, outlook, dialogs):
     assert what_a_person_sees(app) == READY
     assert app.run_record() is None
     assert outlook.sent_to() == []
-
-
-@pins_today(gap="G103", closes_in="1.1", note="question 2")
-def test_refresh_during_a_run_moves_the_rest_to_the_first_mailbox(app, outlook):
-    """
-    Pins today's behaviour — G103; change only through the Brief: Refresh beside "Send from" can be clicked during a
-    run, and the emails that are left go from the first mailbox.
-    """
-    outlook.accounts = list(TWO_MAILBOXES)
-    app.ready_to_send()
-    app.choose_mailbox(SECOND_ADDRESS)
-    park = app.park_at_pause(2)
-    app.click_start()
-    park.wait_until_reached()
-    app.refresh_mailboxes()
-    check_that_only_cancel_can_be_used(app)
-    park.release()
-    app.wait_run_end()
-
-    assert outlook.sent_to() == ADDRESSES
-    assert mailboxes_used(outlook) == [SECOND_ADDRESS] * 2 + [OFFICE_ADDRESS] * 6
-    record = app.run_record()
-    assert (record["open"], record["sent"]) == (False, ALL_EIGHT)
 
 
 @pins_today(gap="G103", closes_in="Change 8")
@@ -1260,14 +1157,11 @@ def test_refresh_between_runs_goes_back_to_the_first_mailbox(app, outlook, dialo
 # =============================================================================
 # CLOSING DURING A RUN, AND THE LOG
 # =============================================================================
-@pytest.mark.parametrize(
-    "answer", ["no", pytest.param("yes", marks=pins_today(gap="G10", closes_in="1.1", note="question 4"))]
-)
+@pytest.mark.parametrize("answer", ["no", "yes"])
 def test_closing_during_a_run(answer, app, office, outlook, dialogs):
     """
-    `yes` pins today's behaviour — G10; change only through the Brief: the window closes, and nobody stops the run or
-    waits for the email in hand. `no` is sound: the window stays, and the run goes on. (What becomes of the run when the
-    program itself ends, no check can show.)
+    C30, C33, Q32 (G10): the X asks. After a No the run goes on and nothing has been saved; after a Yes the run is
+    cancelled, and only when it has ended the window closes by itself, and the session is on the disk.
     """
     import config
 
@@ -1275,31 +1169,35 @@ def test_closing_during_a_run(answer, app, office, outlook, dialogs):
     park = app.park_at_pause(2)
     app.click_start()
     park.wait_until_reached()
-    (config.SESSIONS_DIR / config.SESSION_FILE).unlink(missing_ok=True)  # from 1.1 on a run saves one when it starts
+    (config.SESSIONS_DIR / config.SESSION_FILE).unlink(missing_ok=True)  # the one that was saved when the run started
 
     dialogs.answer(constants.TITLE_SENDING_IN_PROGRESS, answer)
-    has_closed = app.window.close()
+    assert not app.window.close(), "the window has closed in the middle of the run"
 
-    text = "Emails are still being sent. Are you sure you want to exit?\n\nProgress will be saved and can be resumed."
+    text = (
+        "Emails are still being sent. Are you sure you want to exit?\n\n"
+        "The email being sent now is finished first. You can continue with the other clients later: "
+        "open the app again and click Resume Previous."
+    )
     assert boxes(dialogs) == [SEND_QUESTION, ("question", constants.TITLE_SENDING_IN_PROGRESS, text)]
-    stays_open = answer == "no"
-    assert has_closed is not stays_open
-    assert app.window.auto_save_manager._timer.isActive() is stays_open
-    session = app.session()
-    if stays_open:
-        assert session is None
-        check_that_only_cancel_can_be_used(app)
+    assert app.session() is None
+    if answer == "no":
+        assert what_a_person_sees(app) == DURING_A_RUN
+        assert app.window.auto_save_manager._timer.isActive()
+        park.release()
+        app.wait_run_end()
     else:
-        assert session is not None, "no session was saved at the close"
+        park.release()
+        assert app.wait_until_closed() == []
+        session = app.session()
+        assert session is not None, "no session was saved by the time the window had closed"
         assert session["excel_file_path"] == office.flow_list.as_posix()
         assert session["selected_recipients"] == ALL_EIGHT
-    assert app.worker.isRunning()
 
-    park.release()
-    app.wait_run_end()
-    assert outlook.sent_to() == ADDRESSES
+    rows = ALL_EIGHT if answer == "no" else [0, 1]
+    assert outlook.sent_to() == [ADDRESSES[row] for row in rows]
     record = app.run_record()
-    assert (record["open"], record["sent"]) == (False, ALL_EIGHT)
+    assert (record["open"], record["sent"]) == (answer == "yes", rows)
 
 
 @pins_today(gap="G112", closes_in="Change 9")
@@ -1326,7 +1224,7 @@ def test_log_lines_of_a_run(app):
 # =============================================================================
 # CHECKS THE PLAN DOES NOT NAME
 # Nine hold sound behaviour of the Send tab that no row of Sections 10.4 and 10.5 holds: every later version must keep
-# it. The last two pin faults that came to light while this file was written: G205 and G206
+# it. The last one pins a fault that came to light while this file was written: G205
 # =============================================================================
 @pytest.mark.parametrize("how", ["in one go", "cancelled and resumed"])
 def test_only_ticked_clients_get_an_email(how, app, outlook, dialogs):
@@ -1493,8 +1391,8 @@ def test_finished_run_is_not_offered_again(app):
     app.open_send_tab()
     assert what_a_person_sees(app) == READY
     assert app.status_text() == "Ready: 8 emails to send"
-    # From 1.1 on a list that arrives empties the progress list; whether before the connection or after it is chance
-    assert [line for line in app.progress_lines() if line != CONNECTED_LINE] == []
+    # The list that comes back is the first of this window, so it takes nothing away (plan of 1.1, 8.7)
+    assert app.progress_lines() == [CONNECTED_LINE]
 
 
 @pins_today(gap="G205", closes_in="Change 8")
@@ -1517,31 +1415,3 @@ def test_mailbox_without_an_address_is_passed_over(app, outlook, dialogs):
     assert boxes(dialogs) == [SEND_QUESTION, ALL_SENT_BOX]
     assert app.progress_lines() == LINES_OF_A_FULL_RUN
     assert warnings_in_the_log(app) == []
-
-
-@pins_today(gap="G206", closes_in="1.1", note="question 2")
-def test_run_begun_during_a_test_email(app, outlook):
-    """
-    Pins today's behaviour — G206; change only through the Brief: while a test email is still going out, only its own
-    button is off; Start can be clicked, and when that email ends, the status line says `Ready` in the middle of the run
-    (G40 the other way round).
-    """
-    app.ready_to_send()
-    hold = outlook.hold_send(1)
-    app.click_test_email()
-    hold.wait_until_reached()
-    assert app.status_text() == "Sending test email..."
-    assert what_a_person_sees(app) == READY | {"test": "greyed out: 📧 Send Test Email First"}
-    park = app.park_at_pause(2)
-    app.click_start()
-    park.wait_until_reached()
-    assert outlook.sent_to() == ADDRESSES[:2]
-
-    hold.release()
-    app.wait_test_email_end()
-    assert app.status_text() == "Ready: 8 emails to send"
-    assert app.worker.isRunning()
-    check_that_only_cancel_can_be_used(app)
-    park.release()
-    app.wait_run_end()
-    assert outlook.sent_to() == [OFFICE_ADDRESS, *ADDRESSES]

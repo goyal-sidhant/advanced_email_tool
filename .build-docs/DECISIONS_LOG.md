@@ -1282,6 +1282,9 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
   come next, then the plan and Codex's check of it.
 - 02-01-2027 | 1.1.1 Plan + plan check | done | The words are approved (Decided 68); the plan is written, tried once in a throwaway copy,
   checked by Codex (19 points, 8 blocking; all settled but one that is left on purpose: G62) and approved for tests. No app file changed.
+- 02-01-2027 | 1.1.2 Tests first | done | Six test writers wrote 86 new checks in five files (273 with their variants) and 18 proofs of the helpers;
+  24 older checks hold a new rule, 39 are gone because a new one says more. The whole suite on the app as it is: 802 passed, 325 failed, 1 skipped of
+  1128, each red one only because 1.1 is not built yet. Evidence: `Phase 1.1 shown able to fail.md`. No app file changed.
 
 ### Exchanges
 
@@ -1345,3 +1348,17 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
 - **Left on purpose:** G62. What somebody types in the HTML view of the letter counts only after *Hide HTML*, as today. It is an older fault of the
   letter box that nobody has decided yet.
 - **Open:** nothing for the author. Next: .2, the checks, before any code.
+
+#### 02-01-2027 | Session 3 | Step .2, the checks
+- **Who and how:** six sub-agents on Opus 5.6 (seen in each transcript), none of them told about the coder's trials: one for the helpers, four side by side
+  for the files, one who joined them and looked for gaps with 148 small planted faults. None failed.
+- **Rulings with weight** (all of them in the evidence file and in the plan, Section 15.1):
+  - *Whom Retry reaches:* the last real run is the run together with the Resumes that went on with it. A client whose email failed before a Resume stays
+    behind Retry, also when this client was not ticked at that Resume.
+  - *The names the checks hold on to* stand in the plan, Section 8.9. Changing one is a dispute, not a choice of the coder.
+  - *The golden emails* stand in `tests/golden/emails.json` now (until then `emails_v1_8_0.json`). Only the BCC of the campaign `and` is different: the
+    Universal BCC as it stands at the click (C18).
+- **13 places of the plan** were wrong, unclear or silent; all are corrected. None was a question for the author.
+- **A slip without harm:** a failed command of one test writer once started the test program in the author's own project folder. The fence refused it at
+  once. The coder looked: nothing there was written, and the data folder is as it was.
+- **Open:** nothing for the author. Next: .3, the code. From its first commit on the project folder stays where it is (P48).

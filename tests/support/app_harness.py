@@ -10,6 +10,7 @@ CONTAINS:
 - _StandIns           — the driver's own stand-ins at four places of the app, one set for all windows of a test, and
                         those that keep the workers of a window that has ended away from the saved files
 - _Run                — what the driver keeps about one run
+What sub-phase 1.1 has brought stands below under a heading of its own.
 
 DEPENDS ON:
 - the app itself, loaded only when a window is built → ui/main_window.py, core/, utils/file_utils.py, config.py
@@ -48,7 +49,8 @@ WHAT A CHECK HAS TO KNOW:
 - Where the box may come inside the click already (contract C11), the test announces it before the click and says
   wait_run_end(box=None).
 - Mailboxes are set (outlook.accounts) before the window connects; refusals, ticks and another letter after
-  ready_to_send(), and then open_send_tab() again, for the emails are put together only there.
+  ready_to_send(), and then open_send_tab() again, for emails() holds what was put together there. From 1.1 on a click
+  on a send button puts the emails together once more: a check of that does not open the tab again.
 - Holds, refusals, items and threads belong to the test, not to one window: they go on over a restart.
 - Of two runs that go at the same time, in two windows or in one, one stands parked while the end of the other is waited
   for. The driver knows the box at the end by its title alone, and takes the first `Complete` that comes for its own,
@@ -63,15 +65,54 @@ WHAT A CHECK HAS TO KNOW:
 - set_up(), ticked(), columns(), emails() and session() tell what the app holds; whether the screen shows it is another
   question. What a person sees is read by ticked(on_screen=True), preview(), buttons(), the texts and the lines.
 
+SINCE SUB-PHASE 1.1 (its plan, Section 10.1). What is new, and how a check uses it:
+- RESUME AND RETRY ASK. click_resume() and click_retry() announce `Confirm Resume` and `Confirm Retry`, in Preview mode
+  too, with Yes unless the check says "no". answer=None where the click ends in another box, which the check announces:
+  `Resume Failed`, `Nothing to Retry`, `Please Wait`, `No emails ...`. `Not Started` comes only after the Yes.
+- FAILED CLIENTS ARE LEFT, AND ANOTHER LIST IS OPENED. load_list(), browse_list(), refresh_list(), apply_start(),
+  choose_sheet() and ready_to_send() have a parameter `answer` for the question `Failed Emails Left`; left out, that
+  question must not come. new_session() and load_profile() need nothing new: their own question only has a longer text.
+  load_list() now really drops the file on the tab; with wait=False it is the dropped file and nothing else.
+- SOMETHING HAPPENS WHILE A BOX STANDS OPEN. dialogs.answer(title, "yes", meanwhile=do_this). A box that a name of the
+  driver would announce is then announced by the check, and that name is told so: click_start(answer=None),
+  wait_run_end(box=None). In do_this the driver can be used as anywhere else, wait_run_end() included.
+- CLOSING DURING A RUN. After a Yes the window stays until the run has ended, and closes by itself. close_normally() and
+  restart() see to all of it: they let go whoever of this window stands at a hold, and wait. When it is the last email
+  that is in hand, the box of the run's end comes first, and the check announces it. To look at closing itself:
+      dialogs.answer(constants.TITLE_SENDING_IN_PROGRESS, "yes")
+      assert not app.window.close()          # it stays, and nobody is let go
+      ...                                    # look at the window, then hold.release()
+      assert app.wait_until_closed() == []   # nobody of it was at work any more in the moment in which it closed
+      app = app.restart("yes")               # it is closed already: this only starts the app again
+  app.hold_after_result("run").release_soon() before the click on Start: otherwise the thread of the run may have ended
+  by luck, and a wait for it that the app has forgotten is not seen. has_closed says whether a close was accepted.
+  close_wait_runs and fire_close_wait() are the clock of 30 seconds.
+  After the second Yes the app calls the window's `_end_program()`, which here only says ended_at_once: the window is
+  dead from then on, as after kill_and_restart(), and that is also the way to go on.
+- A THREAD THAT HAS TOLD ITS RESULT STILL RUNS FOR A MOMENT. hold_after_result("run"), and so for "test email",
+  "connection", "workbook" and "folder", makes that moment last. The app has to wait for such a thread, as soon as it
+  takes the result in or only in the next step (the plan leaves it open); meanwhile its window stands still, and the
+  check with it. So the check says app.hold_after_result("folder").release_soon() at once: then the thread goes by
+  itself, a moment after it has got there. Straight after the next step it looks whether the old worker still runs: one
+  that the app throws away too early ends the program in the office, but not here, where the driver keeps them all. The
+  other way round, a thread that has ended while the window has not heard of it yet: worker.wait(5000), Qt's own wait.
+- OUTLOOK HAS ANSWERED, AND THE APP IS STILL NOTING IT DOWN. hold_next_save(), asked for in the middle of a run.
+- A CLIENT FOLDER THAT IS HALF READ COUNTS FOR NOTHING. So how far a held reading has got is not seen in the emails but
+  read from files_taken_in().
+- buttons() also names `refresh`, the one beside "Send from". The standard starts of a stopped run and of one with
+  failures wait for the boxes of Preview mode when that is ticked.
+
+WHAT THE DRIVER TAKES FOR GRANTED OF THE APP:
+- The question and the start of a run come before the click is over, with no timer and no worker in between; and every
+  pause the app asks for by _interruptible_sleep lies between two emails. A moment before a second try of a save (1.3)
+  is waited in another way, or park_at_pause() and pauses() count it.
+- The workers keep the names of version 1.8.0, as classes (constants.WORKERS_OF_THE_APP) and as attributes of their tab
+  (_send_worker, _test_worker, _init_worker, _load_worker, _scan_worker), and tell their result as the last thing in
+  run(). The Send tab keeps its emails in _emails, and Compose its short clock in _change_timer.
+- The 30 seconds of closing are kept by one QTimer of config.CLOSE_WAIT_SECONDS that the window holds, as its child or
+  as an attribute; and the sudden end goes through the window's own method `_end_program()`.
+
 FOR LATER VERSIONS OF THE APP (tried with rough ones: plan of 0.1, 16.8):
-- 1.1, Resume and Retry ask first: click_resume() and click_retry() announce that question. The checks in which the
-  click ends in another box, such as `Resume Failed`, say answer=None already.
-- 1.1, question 4 (closing during a run first finishes the email in hand): the app then waits inside close() for a
-  worker that stands at a hold of the test: 30 seconds, and the test is red. close_normally() must let that worker go
-  while the window closes, as soon as the app has cancelled the run; or, if the window closes by itself later, wait.
-- 1.1 and 1.3, what the driver takes for granted: the question and the start of a run come before the click is over,
-  with no timer and no worker in between; and every pause the app asks for by _interruptible_sleep lies between two
-  emails. A moment before a second try of a save is waited in another way, or park_at_pause() and pauses() count it.
 - 1.2: run_record() and ProgressSaveSwitch alone know in which file a run is saved, and click_start() must learn the
   question about an unfinished run. The new module says `from utils import file_utils` at its top and saves by
   file_utils.write_json_atomic(...): imported by its own name, that function would be out of the switch's reach. If a
@@ -90,10 +131,14 @@ CHANGE LOG:
 | 28-12-2026 | Changed | What three checkers found (plan of 0.1, 16.8): it does only what a person  |
 |            |         | could do, tells of every work nobody waited for, and keeps a dead window   |
 |            |         | from the saved files in whatever way it saves                              |
+| 02-01-2027 | Changed | Sub-phase 1.1, Section 10.1 of its plan: the new questions are answered, a |
+|            |         | window may close by itself later, and a thread can be held behind its      |
+|            |         | result, so that the driver hides no wait the app has forgotten             |
 """
 
 # Group 1: Python standard library
 import contextlib
+import importlib
 import json
 import os
 import re
@@ -104,10 +149,12 @@ from pathlib import Path
 from typing import Any
 
 # Group 2: Third-party libraries
-from PyQt5.QtCore import QCoreApplication, QEvent, QObject, Qt, QThread, QTimer
+from PyQt5.QtCore import QCoreApplication, QEvent, QMimeData, QObject, QPointF, Qt, QThread, QTimer, QUrl
+from PyQt5.QtGui import QCloseEvent, QDragEnterEvent, QDropEvent
 from PyQt5.QtWidgets import (
     QAbstractButton,
     QAction,
+    QApplication,
     QComboBox,
     QGroupBox,
     QLabel,
@@ -132,7 +179,8 @@ from support.hold import Hold, let_the_window_work, wait_until
 class ProgressSaveSwitch:
     """
     While it is on, every save of the progress file fails as Windows itself lets one fail, and nothing is written.
-    Every other save goes through. The app's own code around the save runs as always.
+    Every other save goes through. The app's own code around the save runs as always. For the driver it also knows at
+    which hold the next save of that file waits (AppHarness.hold_next_save).
     """
 
     def __init__(self, genuine: Callable[..., None], is_turned_away: Callable[[], bool]) -> None:
@@ -141,6 +189,7 @@ class ProgressSaveSwitch:
         self._is_turned_away = is_turned_away
         self._is_on = False
         self._times: int | None = None
+        self.holds: list[Hold] = []  # those nobody has come to yet, each for one save of the progress file
         self._stand_in = self._write_json_atomic  # one object, so that put_back() knows its own
 
     @classmethod
@@ -209,16 +258,19 @@ class ProgressSaveSwitch:
 
         EDGE CASES HANDLED:
             - The switch is on, but it is another file → the app's own function
-            - A save of a window that has ended → not made (AppHarness.kill_and_restart)
+            - A save of a window that has ended, also while it stood at a hold → not made (AppHarness.kill_and_restart)
 
         RETURNS:
             None. Raises PermissionError for the progress file while the switch is on; not even a `.tmp` is left.
         """
         import config
 
+        is_progress = Path(path).name == config.CHECKPOINT_FILE
+        if is_progress and self.holds and not self._is_turned_away():
+            self.holds.pop(0).stop_here()
         if self._is_turned_away():
             return
-        if self.fails and Path(path).name == config.CHECKPOINT_FILE:
+        if self.fails and is_progress:
             if self._times is not None:
                 self._times -= 1
             raise PermissionError(constants.REFUSED_SAVE)
@@ -242,7 +294,8 @@ class _StandIns:
     """
     The four places of the app at which the driver stands, one set for all windows of a test: the pause between two
     emails, the save of the progress file, the reading of a workbook and the reading of a client folder. And beneath the
-    saves, for a window that has ended alone, Python's own ways to replace, rename and remove a file.
+    saves, for a window that has ended alone, Python's own ways to replace, rename and remove a file. Since 1.1 also the
+    window's own way to end the program at once; and the end of a worker, but only where a test asks for it.
     """
 
     in_place: "_StandIns | None" = None  # those of the test that is running
@@ -278,6 +331,8 @@ class _StandIns:
         self.holds: list[Hold] = []  # every hold of the driver, used or not
         self.next_loads: list[Hold] = []
         self.next_scans: list[tuple[int, Hold]] = []
+        self.after_results: dict[str, list[Hold]] = {}  # those nobody has come to yet, by the kind of worker
+        self.files_taken_in: list[str] = []  # by the newest reading of a client folder
         self.workbook_threads: list[int] = []
         self.folder_threads: list[int] = []
         self.cut_off: list[QThread] = []  # the workers of windows that have ended
@@ -308,6 +363,31 @@ class _StandIns:
         """WHAT: One more hold of the driver. CALLED BY: AppHarness. RETURNS: Hold."""
         hold = Hold(name)
         self.holds.append(hold)
+        return hold
+
+    def hold_after_result(self, work: str) -> Hold:
+        """
+        WHAT:
+            One more hold behind the result of this kind of worker. When it is the first, run() of that kind gets its
+            stand-in.
+
+        CALLED BY:
+            → AppHarness.hold_after_result()
+
+        EDGE CASES HANDLED:
+            - Nobody asks for it → the workers stay the app's own. So when a later version gives one another name, only
+              the checks that hold this kind hear of it
+
+        RETURNS:
+            Hold
+        """
+        hold = self.new_hold(f"hold_after_result({work})")
+        if work not in self.after_results:
+            module, name = constants.WORKERS_OF_THE_APP[work]
+            kind, waiting = getattr(importlib.import_module(module), name), []
+            self.after_results[work] = waiting
+            self.monkeypatch.setattr(kind, "run", self._run_that_can_wait(kind.run, waiting))
+        self.after_results[work].append(hold)
         return hold
 
     def all_holds(self) -> list[Hold]:
@@ -420,23 +500,56 @@ class _StandIns:
             if self.is_asked_by_a_dead_worker():
                 return
             self.folder_threads.append(threading.get_ident())
+            taken_in: list[str] = []
+            self.files_taken_in = taken_in
             files: Iterable[tuple] = genuine(*arguments, **named)
             after_files, hold = self.next_scans.pop(0) if self.next_scans else (0, None)
             if hold is not None:
                 files = sorted(files, key=lambda file: (file[1].lower(), file[0].lower()))
                 after_files = min(after_files, len(files))
-            taken = 0
             for file in files:
-                if hold is not None and taken == after_files:
+                if hold is not None and len(taken_in) == after_files:
                     hold.stop_here()
                 if self.is_asked_by_a_dead_worker():
                     return
                 yield file
-                taken += 1
-            if hold is not None and taken == after_files:
+                taken_in.append(file[1])  # only now, when the app asks for the next one
+            if hold is not None and len(taken_in) == after_files:
                 hold.stop_here()
 
         return scan
+
+    def _run_that_can_wait(self, genuine: Callable[[QThread], None], waiting: list[Hold]) -> Callable[[QThread], None]:
+        """
+        WHAT:
+            Makes the stand-in for run() of one kind of worker: when everything in it is done, and its result told, the
+            thread can still be held before it ends.
+
+        WHY ADDED:
+            That a result has been told is no proof that the thread has ended (plan of 1.1, P61). In the app the moment
+            between the two is so short that chance alone would show whether somebody takes notice of it.
+
+        CALLED BY:
+            → self → hold_after_result()
+
+        EDGE CASES HANDLED:
+            - Asked for twice → the two next workers of this kind wait, each at its own hold
+            - Its window has ended meanwhile → not held
+
+        ASSUMPTIONS:
+            - A worker tells its result as the last thing in its run(), as all five do in version 1.8.0.
+
+        RETURNS:
+            Callable: to be put on the class, for it gets the worker.
+        """
+
+        def run(worker: QThread) -> None:
+            """WHAT: One worker's whole work. CALLED BY: Qt, in the worker thread. RETURNS: Nothing."""
+            genuine(worker)
+            if waiting and not self.is_asked_by_a_dead_worker():
+                waiting.pop(0).stop_here()
+
+        return run
 
     def _kept_from_the_dead(self, genuine: Callable[..., None], remove: Callable[..., None]) -> Callable[..., None]:
         """
@@ -476,6 +589,32 @@ class _StandIns:
                 remove(path)
 
         return act
+
+    def end_program(self, window: QWidget) -> None:
+        """
+        WHAT:
+            In the place of the window's own `_end_program()`, by which version 1.9.0 ends the program at once when
+            Outlook hangs: notes it, and from this moment on nothing this window has set going reaches anything.
+
+        WHY ADDED:
+            The program that would end here is the run of the tests itself, in its middle and without a word.
+
+        CALLED BY:
+            → the app, when `Sending in Progress` is answered with Yes the second time (plan of 1.1, 8.8)
+
+        EDGE CASES HANDLED:
+            - An email is in hand → as when the app dies: Outlook has it already, and it goes on as asked
+
+        ASSUMPTIONS:
+            - It is the last thing the app does there: unlike the real one, this comes back.
+
+        RETURNS:
+            None
+        """
+        for driver in self.drivers:
+            if driver.window is window:
+                driver.ended_at_once = True
+                driver._cut_off()
 
     # -------------------------------------------------------------------------
     # The end of a test
@@ -609,11 +748,12 @@ class AppHarness:
     """
     The driver of one window.
 
-    window      the real MainWindow
-    send_tab    its Send tab
-    outlook     the pretend Outlook behind it
-    dialogs     the guard that answers its boxes
-    office      the made-up office
+    window         the real MainWindow
+    send_tab       its Send tab
+    outlook        the pretend Outlook behind it
+    dialogs        the guard that answers its boxes
+    office         the made-up office
+    ended_at_once  whether the app has ended the program at once, because Outlook hung while it was being closed
     """
 
     # -------------------------------------------------------------------------
@@ -642,6 +782,9 @@ class AppHarness:
         self._history: list[str] = []
         self._has_ended = False
         self._was_started_again = False
+        self.ended_at_once = False
+        self._at_work_at_the_close: list[str] | None = None  # None until a close of this window is accepted
+        self._watch_its_end()
 
         # Told just before a run gets a worker of its own: the one of the run before must be kept until then
         self.send_tab.send_started.connect(lambda: self._note_workers())
@@ -684,16 +827,59 @@ class AppHarness:
             driver.window.show()
         return driver
 
-    def load_list(self, workbook: Path, mapping: dict[str, str | None] | None = None, wait: bool = True) -> None:
+    def _watch_its_end(self) -> None:
         """
         WHAT:
-            Loads the workbook as Browse does after its file window, or like a file dropped on the tab; waits for it;
-            then sets the column choices, and looks that the boxes show them.
+            Notes the moment in which a close of this window is accepted, whoever has asked for it, and who of its
+            workers is still at work then. And stands in the place of its `_end_program()`.
+
+        WHY ADDED:
+            From 1.1 on a window that is closed during a run closes by itself later. That it is hidden proves nothing:
+            before a restart it is hidden all the time. And once the driver has let everybody go and waited for them,
+            nobody can see any more that the app itself has not.
+
+        CALLED BY:
+            → self → __init__()
+
+        EDGE CASES HANDLED:
+            - A test has put its own closeEvent on the class → that one is asked
+            - The window has no `_end_program()`, as in version 1.8.0 → it gets one that nobody calls
+            - It is closed twice → the first time counts
+
+        RETURNS:
+            None
+        """
+        window, kind = self.window, type(self.window)
+
+        def close_event(event: QCloseEvent) -> None:
+            """WHAT: The window's own closeEvent(), and then a look at its answer. CALLED BY: Qt. RETURNS: Nothing."""
+            kind.closeEvent(window, event)
+            if event.isAccepted() and not self.has_closed:
+                self._note_workers()
+                self._at_work_at_the_close = [type(worker).__name__ for worker in self._workers if worker.isRunning()]
+
+        window.closeEvent = close_event
+        ends = self._stand_ins.end_program
+        self._monkeypatch.setattr(kind, "_end_program", lambda ending: ends(ending), raising=False)
+
+    def load_list(
+        self,
+        workbook: Path,
+        mapping: dict[str, str | None] | None = None,
+        wait: bool = True,
+        answer: str | None = None,
+    ) -> None:
+        """
+        WHAT:
+            Drops the workbook on the Excel tab, as from Explorer; waits for it; then sets the column choices, and looks
+            that the boxes show them. With wait=False it is the dropped file and nothing else.
 
         CALLED BY:
             → the tests; self → ready_to_send()
 
         EDGE CASES HANDLED:
+            - Clients of the last run are left whose email failed → the app asks first, from 1.1 on: `answer`. After a
+              No the list does not arrive: such a check says wait=False
             - Another load is going → the app drops this one without a word (G66)
             - The list does not arrive (a file that cannot be loaded, a hold, another load) → AssertionError. A check of
               that uses browse_list(), or wait=False
@@ -707,6 +893,7 @@ class AppHarness:
             mapping (dict | None): only what differs from To = Email, Identifier 1 = Client Code, nothing else, OR,
                 under the app's keys to, cc, bcc, identifier, identifier2 and identifier_logic.
             wait (bool): False only asks for the load, and leaves the columns to the app's guess.
+            answer (str | None): to `Failed Emails Left`, "yes" or "no"; None: that question must not come.
 
         RETURNS:
             None
@@ -718,7 +905,8 @@ class AppHarness:
         if not tab.isEnabled():
             raise AssertionError("Nobody could load a list now: the Excel tab is greyed out")
         earlier = tab._load_worker
-        tab._load_file(_for_the_app(workbook))
+        self._answer_who_is_left(answer)
+        self._drop_on_the_excel_tab(workbook)
         self._after_a_request(wait)
         if not wait:
             return
@@ -730,6 +918,40 @@ class AppHarness:
         tab.set_column_mapping(wanted)
         if self.columns() != wanted:
             raise AssertionError(f"The column boxes show {self.columns()} in the place of {wanted}")
+
+    def _drop_on_the_excel_tab(self, workbook: Path) -> None:
+        """
+        WHAT:
+            Drops this file on the Excel tab. Qt first asks the tab whether it takes the file, as on the real screen.
+
+        WHY ADDED:
+            In sub-phase 0.1 load_list() called the function behind the drop. From 1.1 on the app first looks at a
+            dropped file: whether a run is going, and whether failed clients would be left behind.
+
+        CALLED BY:
+            → self → load_list()
+
+        RETURNS:
+            None. Raises AssertionError when the tab takes no such file now.
+        """
+        __tracebackhide__ = True
+        tab, files = self.window.tab_excel, QMimeData()  # kept in hand here: neither event owns the files
+        files.setUrls([QUrl.fromLocalFile(str(workbook))])
+        place = tab.rect().center()
+        question = QDragEnterEvent(place, Qt.CopyAction, files, Qt.LeftButton, Qt.NoModifier)
+        QApplication.sendEvent(tab, question)
+        if not question.isAccepted():
+            raise AssertionError(f"Nobody could drop {Path(workbook).name} now: the Excel tab does not take it")
+        QApplication.sendEvent(tab, QDropEvent(QPointF(place), Qt.CopyAction, files, Qt.LeftButton, Qt.NoModifier))
+
+    def _answer_who_is_left(self, answer: str | None) -> None:
+        """
+        WHAT: Announces the answer to `Failed Emails Left`, message 14 of the plan of 1.1, when one is given.
+        CALLED BY: every step that can open another list, straight before it does
+        RETURNS: Nothing.
+        """
+        if answer is not None:
+            self.dialogs.answer(constants.TITLE_FAILED_EMAILS_LEFT, answer)
 
     def compose(
         self, subject: str | None = None, body_html: str | None = None, universal_bcc: str | None = None
@@ -1014,7 +1236,7 @@ class AppHarness:
             raise AssertionError(f"The entry of `Send from` that stands for {address} reads `{box.itemText(place)}`")
         self._choose(box, place)
 
-    def ready_to_send(self, which: str = "flow") -> "AppHarness":
+    def ready_to_send(self, which: str = "flow", answer: str | None = None) -> "AppHarness":
         """
         WHAT:
             Office ready, for one campaign of the made-up office: its list and columns, letter, files, everyone ticked,
@@ -1031,6 +1253,7 @@ class AppHarness:
 
         PARAMETERS:
             which (str): "flow", "other", "golden or" or "golden and" (plan of 0.1, 9.1 to 9.3).
+            answer (str | None): "yes" when failed clients are left and the app asks about them, as in load_list().
 
         RETURNS:
             AppHarness: itself, so that a check can write `app.ready_to_send().click_start()`.
@@ -1056,7 +1279,7 @@ class AppHarness:
         else:
             raise AssertionError(f"The made-up office has no campaign `{which}`")
 
-        self.load_list(workbook, mapping)
+        self.load_list(workbook, mapping, answer=answer)
         self.compose(*letter, universal_bcc=bcc_before)
         if bcc_after is not None:
             self.compose(universal_bcc=bcc_after)
@@ -1081,36 +1304,36 @@ class AppHarness:
             → the tests; self → the three standard starts
 
         PARAMETERS:
-            answer (str | None): "yes" or "no"; None when no question is expected (nobody is ticked).
+            answer (str | None): "yes" or "no"; None when no question is expected (nobody is ticked, or something is
+                still being read), or when the check has announced it itself.
 
         RETURNS:
             None, straight after the click: the run has begun in its own thread.
         """
         __tracebackhide__ = True
-        is_preview = self.send_tab.preview_check.isChecked()
-        question = constants.TITLE_CONFIRM_DISPLAY if is_preview else constants.TITLE_CONFIRM_SEND
+        question = self._by_mode(constants.TITLE_CONFIRM_SEND, constants.TITLE_CONFIRM_DISPLAY)
         self._click_on_the_send_tab(self.send_tab.start_btn, "Start Sending", question, answer)
 
     def click_resume(self, answer: str | None = "yes") -> None:
         """
-        WHAT: A click on Resume Previous. Today it asks nothing (G2).
-        CALLED BY: the tests; every check clicks it through here, so that a later question is announced in one place
-        PARAMETERS: answer (str | None): for the question that 1.1 brings; today it does nothing. None says that no
-                    question can come, because nobody is left to send to: the click ends in `Resume Failed`.
+        WHAT: A click on Resume Previous, with the answer to its question `Confirm Resume`, in Preview mode as well.
+        CALLED BY: the tests; every check clicks it through here
+        PARAMETERS: answer (str | None): "yes" or "no"; None when no question comes, because the click ends in another
+                    box that the check announces, such as `Resume Failed` or `Please Wait`.
         RETURNS: Nothing, straight after the click.
         """
         __tracebackhide__ = True
-        self._click_on_the_send_tab(self.send_tab.resume_btn, "Resume Previous")
+        self._click_on_the_send_tab(self.send_tab.resume_btn, "Resume Previous", constants.TITLE_CONFIRM_RESUME, answer)
 
     def click_retry(self, answer: str | None = "yes") -> None:
         """
-        WHAT: A click on Retry N Failed. Today it asks nothing (G2).
+        WHAT: A click on Retry N Failed, with the answer to its question `Confirm Retry`, in Preview mode as well.
         CALLED BY: the tests; as click_resume()
-        PARAMETERS: answer (str | None): as in click_resume(); None where the click ends in `Nothing to Retry`.
+        PARAMETERS: answer (str | None): as in click_resume(); None also where the click ends in `Nothing to Retry`.
         RETURNS: Nothing, straight after the click.
         """
         __tracebackhide__ = True
-        self._click_on_the_send_tab(self.send_tab.retry_btn, "Retry Failed")
+        self._click_on_the_send_tab(self.send_tab.retry_btn, "Retry Failed", constants.TITLE_CONFIRM_RETRY, answer)
 
     def click_cancel(self) -> None:
         """
@@ -1143,6 +1366,10 @@ class AppHarness:
         self._look(self.send_tab, self.send_tab.preview_check, "Preview mode")
         if self.send_tab.preview_check.isChecked() is not on:
             self.send_tab.preview_check.click()
+
+    def _by_mode(self, of_a_real_run: str, in_preview_mode: str) -> str:
+        """WHAT: Which of two titles the app uses, by the tick "Preview mode" as it stands. CALLED BY: self."""
+        return in_preview_mode if self.send_tab.preview_check.isChecked() else of_a_real_run
 
     def _click_on_the_send_tab(
         self, button: QAbstractButton, name: str, question: str = "", answer: str | None = None
@@ -1256,13 +1483,14 @@ class AppHarness:
         WHAT: Chooses an entry of a drop-down box as a person does: Qt tells the change, and then who made it.
         WHY ADDED: setCurrentIndex() tells the change alone. A version that listens to the person's own choice, to tell
                    it from one the app makes itself (Change 8), would hear nothing.
+        EDGE CASES HANDLED: the app puts the box back at once, as the Worksheet box after a No (1.1) → Qt then names the
+                   entry that stands there again, and not the one that was chosen (tried with a key)
         CALLED BY: _pick(), choose_mailbox(), preview()
         RETURNS: Nothing.
         """
-        entry = box.itemText(place)
         box.setCurrentIndex(place)
-        box.activated.emit(place)
-        box.textActivated.emit(entry)
+        box.activated.emit(box.currentIndex())
+        box.textActivated.emit(box.currentText())
 
     # -------------------------------------------------------------------------
     # The Send tab: runs
@@ -1625,10 +1853,10 @@ class AppHarness:
             → the tests
 
         RETURNS:
-            dict: `start`, `cancel`, `resume`, `retry`, `test`, and for the boxes `mailbox`, `delay`, `preview`. Each
-            holds `shown`, `enabled` and `text`: the caption; for `mailbox` what is chosen ("" while there is none), for
-            `delay` such as `1 seconds`, for `preview` `ticked` or `unticked`. Whether the tab is in front does not
-            matter here.
+            dict: `start`, `cancel`, `resume`, `retry`, `test`, `refresh` (beside "Send from"), and for the boxes
+            `mailbox`, `delay`, `preview`. Each holds `shown`, `enabled` and `text`: the caption; for `mailbox` what is
+            chosen ("" while there is none), for `delay` such as `1 seconds`, for `preview` `ticked` or `unticked`.
+            Whether the tab is in front does not matter here.
         """
         tab = self.send_tab
         texts = {
@@ -1637,6 +1865,7 @@ class AppHarness:
             "resume": (tab.resume_btn, tab.resume_btn.text()),
             "retry": (tab.retry_btn, tab.retry_btn.text()),
             "test": (tab.test_btn, tab.test_btn.text()),
+            "refresh": (tab.refresh_accounts_btn, tab.refresh_accounts_btn.text()),
             "mailbox": (tab.account_combo, tab.account_combo.currentText()),
             "delay": (tab.interval_spin, tab.interval_spin.text()),
             "preview": (tab.preview_check, "ticked" if tab.preview_check.isChecked() else "unticked"),
@@ -1719,17 +1948,20 @@ class AppHarness:
         wait_until(stands_there, lambda: f"{Path(workbook).name}; the window holds {tab.get_file_path()}")
         let_the_window_work()
 
-    def browse_list(self, workbook: Path, wait: bool = True) -> None:
+    def browse_list(self, workbook: Path, wait: bool = True, answer: str | None = None) -> None:
         """
         WHAT: The click on Browse… on the Excel tab, with its file window answered.
         CALLED BY: the tests
         EDGE CASES HANDLED: the file cannot be loaded → the test announces the box `Error Loading File` before
+        PARAMETERS: answer (str | None): to `Failed Emails Left`, "yes" or "no", when failed clients are left; None:
+                    that question must not come.
         RETURNS: Nothing. The columns are the app's own guess; everyone is ticked.
         """
         __tracebackhide__ = True
         tab = self.window.tab_excel
         self._look(tab, tab.browse_btn, "Browse... on the Excel tab")
         self.dialogs.answer_file(constants.TITLE_SELECT_EXCEL_FILE, [workbook])
+        self._answer_who_is_left(answer)
         tab.browse_btn.click()
         self._after_a_request(wait)
 
@@ -1747,19 +1979,27 @@ class AppHarness:
         tab.browse_btn.click()
         self._after_a_request(wait)
 
-    def refresh_list(self, wait: bool = True) -> None:
-        """WHAT: A click on Refresh on the Excel tab. CALLED BY: the tests. RETURNS: Nothing."""
+    def refresh_list(self, wait: bool = True, answer: str | None = None) -> None:
+        """
+        WHAT: A click on Refresh on the Excel tab.
+        CALLED BY: the tests
+        PARAMETERS: answer (str | None): as in browse_list(). A Refresh that reads the same place again asks nothing;
+                    one that reads another place does (plan of 1.1, P50).
+        RETURNS: Nothing.
+        """
         __tracebackhide__ = True
         tab = self.window.tab_excel
         self._look(tab, tab.reload_btn, "Refresh on the Excel tab")
+        self._answer_who_is_left(answer)
         tab.reload_btn.click()
         self._after_a_request(wait)
 
-    def apply_start(self, row: int, column: int = 1, wait: bool = True) -> None:
+    def apply_start(self, row: int, column: int = 1, wait: bool = True, answer: str | None = None) -> None:
         """
         WHAT: Types into "Data starts at" and clicks Apply.
         CALLED BY: the tests
         PARAMETERS: row, column (int): of the headings, counted from 1; Apply always reads with both boxes.
+                    answer (str | None): as in browse_list(), when this is another place than the one on the screen.
         RETURNS: Nothing.
         """
         __tracebackhide__ = True
@@ -1772,21 +2012,24 @@ class AppHarness:
         if typed != (row, column):
             raise AssertionError(f"The boxes take only {typed} in the place of {(row, column)}")
         self._look(tab, tab.apply_offset_btn, "Apply")
+        self._answer_who_is_left(answer)
         tab.apply_offset_btn.click()
         self._after_a_request(wait)
 
-    def choose_sheet(self, name: str, wait: bool = True) -> None:
+    def choose_sheet(self, name: str, wait: bool = True, answer: str | None = None) -> None:
         """
         WHAT: Picks this sheet in the Worksheet box.
         CALLED BY: the tests
         EDGE CASES HANDLED: it is not offered, or is the one already shown → AssertionError: to choose it again does
               nothing in the app
+        PARAMETERS: answer (str | None): as in browse_list(). After a No the box names the sheet on the screen again.
         RETURNS: Nothing.
         """
         __tracebackhide__ = True
         tab = self.window.tab_excel
         if tab.sheet_combo.currentText() == name:
             raise AssertionError(f"The Worksheet box shows `{name}` already: to choose it again does nothing")
+        self._answer_who_is_left(answer)
         self._pick(tab, tab.sheet_combo, "Worksheet", name)
         self._after_a_request(wait)
 
@@ -2001,6 +2244,9 @@ class AppHarness:
         """
         WHAT: File › New Session, with the answer to its question `New Session?`.
         CALLED BY: the tests
+        EDGE CASES HANDLED: failed clients are left → the same question, with a longer text from 1.1 on. During a run
+                    `Sending in Progress` comes in its place, from 1.1 on: the test announces that box, and chooses the
+                    entry by choose_in_menu(constants.MENU_NEW_SESSION)
         RETURNS: Nothing.
         """
         __tracebackhide__ = True
@@ -2027,6 +2273,8 @@ class AppHarness:
             - The profile names no workbook, or one that is gone → nothing is held back
             - The file is no profile → answer=None: neither question nor success is announced; the test announces what
               comes instead, as for every other box
+            - Failed clients are left → the same question with a longer text, as in new_session()
+            - A run is going → from 1.1 on `Sending in Progress` comes before any file window: as in new_session()
 
         PARAMETERS:
             path (Path): the file.
@@ -2142,6 +2390,49 @@ class AppHarness:
         self._stand_ins.next_loads.append(hold)
         return hold
 
+    def hold_next_save(self) -> Hold:
+        """
+        WHAT: The next save of the progress file waits before anything of it is written: Outlook has answered, and the
+              app is still noting that down. Every other save goes through.
+        CALLED BY: the tests, in the middle of a run
+        EDGE CASES HANDLED: asked for before the click on Start → the first save of the run comes here in the window's
+              own thread, which nobody can hold; wait_until_reached() says so. Asked for twice → the two next saves wait
+        RETURNS: Hold
+        """
+        hold = self._stand_ins.new_hold("hold_next_save()")
+        self._stand_ins.saves.holds.append(hold)
+        return hold
+
+    def hold_after_result(self, work: str) -> Hold:
+        """
+        WHAT:
+            The next worker of this kind is held when it has told its result, and before its thread ends.
+
+        WHY ADDED:
+            From 1.1 on the app must wait for such a thread before another one takes its place, or the window goes (plan
+            of 1.1, P61). Usually it ends a moment later by itself, so a wait that the app has forgotten shows nowhere.
+
+        CALLED BY:
+            → the tests, before the worker tells its result
+
+        EDGE CASES HANDLED:
+            - The app waits for this thread, when it takes the result in or in the next step → its window stands still,
+              and so does the test, which cannot release() it then. So say release_soon() straight away
+            - The box that comes with the result is announced by the test, or by wait_run_end(). That one waits for the
+              thread as well, so release_soon() comes before it
+            - Asked for twice → the two next workers of this kind are held, each at its own
+
+        PARAMETERS:
+            work (str): "run", "test email", "connection", "workbook" or "folder".
+
+        RETURNS:
+            Hold
+        """
+        __tracebackhide__ = True
+        if work not in constants.WORKERS_OF_THE_APP:
+            raise AssertionError(f"`{work}` is none of {sorted(constants.WORKERS_OF_THE_APP)}")
+        return self._stand_ins.hold_after_result(work)
+
     def hold_next_scan(self, after_files: int = 0) -> Hold:
         """
         WHAT:
@@ -2152,7 +2443,8 @@ class AppHarness:
             → the tests
 
         EDGE CASES HANDLED:
-            - It has begun by then: the app has emptied its old list of files and its old answers
+            - It has begun by then. In version 1.8.0 the app has emptied its old list of files and its old answers; from
+              1.1 on nothing of a reading counts before it has ended. files_taken_in() says how far it has got
             - Which files are the first ones → this one reading hands them out by their names, capitals ignored
 
         PARAMETERS:
@@ -2165,6 +2457,15 @@ class AppHarness:
         hold = self._stand_ins.new_hold(name)
         self._stand_ins.next_scans.append((after_files, hold))
         return hold
+
+    def files_taken_in(self) -> list[str]:
+        """
+        WHAT: The names of the files that the newest reading of a client folder has taken in so far, in its order.
+        WHY ADDED: From 1.1 on its files count only when it has ended, so nothing in the window says where it stands.
+        CALLED BY: the tests
+        RETURNS: A new list, without folders; also after the reading has ended. Empty before the first one.
+        """
+        return list(self._stand_ins.files_taken_in)
 
     # -------------------------------------------------------------------------
     # What stands in the window
@@ -2238,6 +2539,15 @@ class AppHarness:
     # -------------------------------------------------------------------------
     # Ends and stories
     # -------------------------------------------------------------------------
+    @property
+    def has_closed(self) -> bool:
+        """
+        WHAT: Whether a close of this window was accepted, whether the test or the app itself has asked for it.
+        WHY ADDED: That it is hidden says nothing: before a restart the window of a test is hidden all the time.
+        CALLED BY: the tests; self
+        """
+        return self._at_work_at_the_close is not None
+
     def close_normally(self, answer: str = "yes") -> bool:
         """
         WHAT:
@@ -2254,30 +2564,125 @@ class AppHarness:
             - A run is going → its question `Sending in Progress` is announced with this answer. Whether one goes, the
               driver knows from its worker, not from the app: one that has lost sight of its run, and does not ask,
               fails the test, and so does one that still asks when the test has waited for the end of every run (tried)
+            - After a Yes the window stays open, from 1.1 on: the app first finishes the email in hand, and then it
+              closes by itself → this lets go whoever of this window stands at a hold, as an Outlook that answers would,
+              and waits until the window has closed. Version 1.8.0 closes at once: nobody is let go before he is cut off
+            - It is the last email of the run that is in hand → the box of its end comes first; the test announces it
             - Nobody has waited for the end of the run → its thread may have ended a moment ago, and the window has not
               heard of it: then the app still asks, and is answered
             - Of two runs at the same time the first has ended → the app asks nothing (G43), and this fails the test. A
               check of that calls window.close()
-            - An email is in hand → Outlook has it already: it goes on as asked, once; the saved files do not know it
-            - It has ended before → AssertionError: closed a second time, it would save its old state once more
-            - A check of what closing itself does to a run (G10) → calls window.close(), which waits for nothing
+            - An email is in hand, and the app does not wait for it (1.8.0) → Outlook has it already: it goes on as
+              asked, once; the saved files do not know it
+            - It has ended before → AssertionError: closed a second time, it would save its old state once more. The
+              test has closed it by window.close() → for the same reason it is not closed again, only brought to its end
+            - A check of what closing itself does to a run (G10, C30) → calls window.close(), which lets nobody go,
+              looks, and then says wait_until_closed()
 
         PARAMETERS:
             answer (str): "yes" or "no".
 
         RETURNS:
-            bool: False when the window has stayed open.
+            bool: False when the window has stayed open. Raises AssertionError when it does not close after a Yes.
         """
         __tracebackhide__ = True
         self._fail_if_it_has_ended()
         self._note_workers()
         is_going = any(run.worker.isRunning() for run in self._runs)
-        if is_going or (self.send_tab.is_sending() and not all(run.was_waited_for for run in self._runs)):
-            self.dialogs.answer(constants.TITLE_SENDING_IN_PROGRESS, answer)
-        if not self.window.close():
-            return False
+        will_ask = is_going or (self.send_tab.is_sending() and not all(run.was_waited_for for run in self._runs))
+        if not self.has_closed:
+            if will_ask:
+                self.dialogs.answer(constants.TITLE_SENDING_IN_PROGRESS, answer)
+            if not self.window.close() and not (will_ask and answer == "yes"):
+                return False
+            wait_until(self._has_closed_while_everybody_goes_on, self._what_keeps_it_open)
         self._end()
         return True
+
+    def wait_until_closed(self) -> list[str]:
+        """
+        WHAT:
+            Waits until this window has closed by itself, and lets nobody go before that. Then the program is over, as
+            after close_normally().
+
+        WHY ADDED:
+            From 1.1 on a window that is closed during a run closes when that run has ended. Whether the app has waited
+            for the thread of the run as well can only be seen in the moment of the close: after it the driver lets go
+            and waits for everybody itself, and would hide a wait that the app has forgotten (plan of 1.1, P61).
+
+        CALLED BY:
+            → the tests, after a window.close() of their own and the release() that lets the run go on
+
+        CALLS:
+            → self → _end()
+
+        EDGE CASES HANDLED:
+            - It has closed already, inside window.close() → at once
+            - It does not close → AssertionError after 5 seconds, which says who is still at work, and at which hold
+
+        RETURNS:
+            list[str]: who of this window was still at work when it closed, by the names of the app's classes. From 1.1
+            on the thread of a run, "SendWorker", must not be among them. To be sure that a forgotten wait is seen, hold
+            that thread: hold_after_result("run").release_soon().
+        """
+        __tracebackhide__ = True
+        self._fail_if_it_has_ended()
+        wait_until(lambda: self.has_closed, self._what_keeps_it_open)
+        self._end()
+        return list(self._at_work_at_the_close)
+
+    def _has_closed_while_everybody_goes_on(self) -> bool:
+        """WHAT: Whether it has closed; until then lets go whoever of it is held. CALLED BY: close_normally()."""
+        if not self.has_closed:
+            self._let_go_whoever_is_held()
+        return self.has_closed
+
+    def _what_keeps_it_open(self) -> str:
+        """WHAT: For a wait that was in vain: what was waited for, and who is still at work. RETURNS: The words."""
+        running = [worker for worker in self._workers if worker.isRunning()]
+        who = "; ".join(self._what_still_goes(type(worker).__name__, worker) for worker in running)
+        return f"the window to close by itself; still at work: {who or 'nobody'}"
+
+    @property
+    def close_wait_runs(self) -> bool:
+        """
+        WHAT: Whether the clock runs that gives closing its 30 seconds, until the app asks once more (message 13).
+        CALLED BY: the tests: from 1.1 on it runs after the Yes, and stands still as soon as the run has ended
+        RETURNS: False as well for a version that has no such clock.
+        """
+        return self._close_wait() is not None
+
+    def fire_close_wait(self) -> None:
+        """
+        WHAT: The 30 seconds are over now: the window's own clock of closing fires, by its own signal.
+        WHY ADDED: No check waits for 30 seconds; and called by its name, the function behind the clock would run even
+                   if the clock were joined to nothing.
+        CALLED BY: the tests, which announce the box that comes, or see that none does
+        EDGE CASES HANDLED: the clock stands still → AssertionError: it would not fire
+        ASSUMPTIONS: it is one QTimer of config.CLOSE_WAIT_SECONDS, held by the window, as its child or its attribute.
+        RETURNS: Nothing.
+        """
+        __tracebackhide__ = True
+        self._fail_if_it_has_ended()
+        timer = self._close_wait()
+        if timer is None:
+            raise AssertionError("The window does not wait for the email in hand: no clock of closing runs")
+        if timer.isSingleShot():
+            timer.stop()  # as Qt does before it tells
+        timer.timeout.emit()
+
+    def _close_wait(self) -> QTimer | None:
+        """WHAT: The clock of closing, if it runs; otherwise None. CALLED BY: close_wait_runs, fire_close_wait()."""
+        import config
+
+        milliseconds = 1000 * getattr(config, "CLOSE_WAIT_SECONDS", 0)  # version 1.8.0 has no such number
+        running = (timer for timer in self._timers() if timer.isActive() and timer.interval() == milliseconds)
+        return next(running, None) if milliseconds else None
+
+    def _timers(self) -> list[QTimer]:
+        """WHAT: Every timer that hangs on this window, or that it or one of its tabs holds. CALLED BY: self."""
+        held = [value for part in self._parts for value in list(vars(part).values()) if isinstance(value, QTimer)]
+        return [*self.window.findChildren(QTimer), *held]
 
     def restart(self, restore: str | None) -> "AppHarness":
         """
@@ -2293,6 +2698,8 @@ class AppHarness:
 
         EDGE CASES HANDLED:
             - The restore question comes after every normal close, even of an untouched app (G115)
+            - A run is going → closed with Yes, as in close_normally(): from 1.1 on the email in hand is finished and
+              noted first, whichever hold it stands at
             - The test has closed the window before, to do something while the app is closed → it is only started again.
               Closed a second time, it would save its session over what the test has done
             - A hold of the pretend Outlook, or of the next reading, that nobody has come to yet → stays in force for
@@ -2326,6 +2733,8 @@ class AppHarness:
             - From this moment the old window's threads write and show nothing any more; the saved files stay byte for
               byte as they were, the log aside
             - An email is in hand → Outlook has it already: it goes on as asked, and nothing after it is handed over
+            - The app has ended the program at once (ended_at_once) → the same has happened then already; it only starts
+              again
 
         PARAMETERS:
             restore (str | None): as in restart().
@@ -2409,24 +2818,26 @@ class AppHarness:
         WHAT: S-STOP3: these three clients are refused, one after the other; Start, Yes; the app stops by itself.
         CALLED BY: the tests
         PARAMETERS: rows (Iterable[int]): rows of the list. They stay refused until outlook.accept_everything().
-        RETURNS: Nothing; the box `Sending Stopped` has come, and is announced here.
+        RETURNS: Nothing; the box `Sending Stopped` has come, in Preview mode `Preview Stopped`, and is announced here.
         """
         __tracebackhide__ = True
         self._refuse_rows(rows)
         self.click_start()
-        self.wait_run_end(constants.TITLE_SENDING_STOPPED)
+        self.wait_run_end(self._by_mode(constants.TITLE_SENDING_STOPPED, constants.TITLE_PREVIEW_STOPPED))
 
     def run_with_failures(self, rows: Iterable[int] = (1, 4)) -> None:
         """
         WHAT: S-ERRORS2: these clients are refused; Start, Yes; the run reaches its end.
         CALLED BY: the tests
         PARAMETERS: rows (Iterable[int]): as in run_stopped_by_three_failures(), but never three in a row.
-        RETURNS: Nothing; the box `Complete with Errors` has come, and is announced here.
+        RETURNS: Nothing; the box `Complete with Errors` has come, in Preview mode `Preview Finished with Errors`, and
+                 is announced here.
         """
         __tracebackhide__ = True
         self._refuse_rows(rows)
         self.click_start()
-        self.wait_run_end(constants.TITLE_COMPLETE_WITH_ERRORS)
+        its_end = self._by_mode(constants.TITLE_COMPLETE_WITH_ERRORS, constants.TITLE_PREVIEW_FINISHED_WITH_ERRORS)
+        self.wait_run_end(its_end)
 
     def _refuse_rows(self, rows: Iterable[int]) -> None:
         """WHAT: Outlook refuses the emails the Send tab holds for these rows. CALLED BY: the two starts above."""
@@ -2492,7 +2903,7 @@ class AppHarness:
             email that is in hand.
 
         CALLED BY:
-            → self → _end(); _StandIns.end(), for every window before anybody is let go
+            → self → _end(); _StandIns.end(), for every window before anybody is let go; _StandIns.end_program()
 
         EDGE CASES HANDLED:
             - A worker has told the window something that is still queued → thrown away: Qt hands it over even to
@@ -2508,7 +2919,7 @@ class AppHarness:
         self._has_ended = True
 
         self.window.auto_save_manager.stop()
-        for timer in self.window.findChildren(QTimer):
+        for timer in self._timers():
             timer.stop()
         for run in self._runs:
             run.worker.cancel()
@@ -2531,10 +2942,7 @@ class AppHarness:
 
         def have_ended() -> bool:
             """WHAT: Lets go whoever stands at a hold, then looks. RETURNS: Whether all threads have ended."""
-            for worker in self._workers:
-                hold = self._stand_ins.where_it_stands(worker)
-                if hold is not None:
-                    hold.release()
+            self._let_go_whoever_is_held()
             return not any(worker.isRunning() for worker in self._workers)
 
         try:
@@ -2543,6 +2951,13 @@ class AppHarness:
             names = [type(worker).__name__ for worker in self._workers if worker.isRunning()]
             return [f"{in_vain}: {', '.join(names)}"]
         return []
+
+    def _let_go_whoever_is_held(self) -> None:
+        """WHAT: Releases every hold at which a worker of this window stands now, and no other. CALLED BY: self."""
+        for worker in list(self._workers):
+            hold = self._stand_ins.where_it_stands(worker)
+            if hold is not None:
+                hold.release()
 
     def _nobody_waited_for(self) -> list[str]:
         """
@@ -2577,11 +2992,16 @@ class AppHarness:
         stand_ins, of_outlook = self._stand_ins, self.outlook.holds()
         next_scans = [hold for _, hold in stand_ins.next_scans]
 
+        def behind(work: str) -> list[Hold]:
+            """WHAT: The holds behind the result of this kind of worker. RETURNS: Mostly none."""
+            return stand_ins.after_results.get(work, [])
+
         going = [run for run in self._runs if run.worker.isRunning()]
+        of_every_run = [*of_outlook, *stand_ins.saves.holds, *behind("run")]
         found = [
             constants.NOBODY_WAITED.format(what="a run", name="wait_run_end()")
             for run in going
-            if not stand_ins.may_be_held(run.worker, [*run.parks.values(), *of_outlook])
+            if not stand_ins.may_be_held(run.worker, [*run.parks.values(), *of_every_run])
         ]
         if self.send_tab.is_sending() and not going:
             is_known_to_be_over = all(run.was_waited_for for run in self._runs)
@@ -2591,13 +3011,13 @@ class AppHarness:
         # What else there is: its worker, what the window shows until it has handled the end, the holds it may come to
         others = (
             ("a test email", "wait_test_email_end()", getattr(send, "_test_worker", None),
-             not send.test_btn.isEnabledTo(send), of_outlook),
+             not send.test_btn.isEnabledTo(send), [*of_outlook, *behind("test email")]),
             ("an attempt to connect", "wait_connection_end()", send._init_worker,
-             self.online_text() == constants.ONLINE_LINE_WHILE_CONNECTING, of_outlook),
+             self.online_text() == constants.ONLINE_LINE_WHILE_CONNECTING, [*of_outlook, *behind("connection")]),
             ("the reading of a workbook", "wait_for_reads()", excel._load_worker,
-             not excel.browse_btn.isEnabledTo(excel), stand_ins.next_loads),
+             not excel.browse_btn.isEnabledTo(excel), [*stand_ins.next_loads, *behind("workbook")]),
             ("the reading of a client folder", "wait_for_reads()", files._scan_worker,
-             not files.progress_bar.isHidden(), next_scans),
+             not files.progress_bar.isHidden(), [*next_scans, *behind("folder")]),
         )
         for what, name, worker, shows_it, holds in others:
             if worker is None:

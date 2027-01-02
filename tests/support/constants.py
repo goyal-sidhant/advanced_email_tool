@@ -15,7 +15,8 @@ CONTAINS:
 - TITLE_...              — the title of every box and file window of the app, as version 1.8.0 shows it
 - what later parts add   — at the end, each part under a heading of its own. Part B: the calls the pretend
                            Outlook takes and what it says, its mailboxes, the names of the made-up files,
-                           the usual columns, the menu entries, and what the driver of the window says
+                           the usual columns, the menu entries, and what the driver of the window says.
+                           Sub-phase 1.1: the titles of its new boxes
 
 DEPENDS ON:
 - nothing
@@ -30,7 +31,7 @@ RULES FOR THIS FILE:
 - When a later version of the app rewords a title, the value changes here and the name stays.
 - The name of a title follows one rule: TITLE_, the title in capitals, "_" for whatever stands
   between two words, and _QUESTION for a question mark. Only one is named by its occasion, at the end:
-  that of the box after a Preview run, which 1.1 is about to give a title of its own.
+  TITLE_COMPLETE_IN_PREVIEW_MODE, which has been `Preview Finished` since 1.1 and keeps its name.
 
 CHANGE LOG:
 | Date       | Change  | Why                                  |
@@ -52,6 +53,10 @@ CHANGE LOG:
 |            |         | and 138)                             |
 | 28-12-2026 | Changed | What Codex found (step .7): what two |
 |            |         | more refusals say                    |
+| 02-01-2027 | Changed | Sub-phase 1.1: seven titles more,    |
+|            |         | another one for the end of a Preview |
+|            |         | run, the app's kinds of workers, and |
+|            |         | RELEASED_SOON_SECONDS                |
 """
 
 # =============================================================================
@@ -372,9 +377,10 @@ ONLINE_LINE_WHILE_CONNECTING = "⏳ Connecting to Outlook…"
 NOBODY_WAITED = "Nobody has waited for the end of {what}, so what would still have come of it is chance: {name}"
 SENDS_FOR_NOTHING = "The app still says that it is sending, although the test has waited for the end of every run"
 
-# The box at the end of a Preview run. Today it bears the title of a real run's, TITLE_COMPLETE; 1.1 is to tell the two
-# apart, and then this value changes alone. A check waits for it by wait_run_end(TITLE_COMPLETE_IN_PREVIEW_MODE)
-TITLE_COMPLETE_IN_PREVIEW_MODE = "Complete"
+# The box at the end of a Preview run in which every email was opened. Up to version 1.8.0 it bore the title of a real
+# run's, TITLE_COMPLETE. A check waits for it by wait_run_end(TITLE_COMPLETE_IN_PREVIEW_MODE). Its two sisters, for a
+# run with failures and for one that has stopped itself, stand below under sub-phase 1.1
+TITLE_COMPLETE_IN_PREVIEW_MODE = "Preview Finished"
 
 # --- Part E, tests/test_safety_net_tools.py: T7 and the practice window ---
 T7_ADDRESS = "nobody@example.com"  # no mail can reach it, also when somebody clicks Send in Outlook's own window (P29)
@@ -391,3 +397,25 @@ PRACTICE_LOOK_AGAIN_MILLISECONDS = 200  # so often the switches window looks wha
 PRACTICE_TITLE = "PRACTICE - nothing is sent - Advanced Email Tool v"  # the app's version stands behind it
 TITLE_PRACTICE_SWITCHES = "Practice switches"  # the small second window
 TITLE_PRACTICE_WINDOW = "Practice window"  # the box that says why it does not start
+
+# --- Sub-phase 1.1, safe buttons: the titles of its plan, Section 7, and one time limit more ---
+TITLE_CONFIRM_RESUME = "Confirm Resume"  # the driver announces these two, in click_resume() and click_retry()
+TITLE_CONFIRM_RETRY = "Confirm Retry"
+TITLE_PLEASE_WAIT = "Please Wait"  # a send button was clicked while the list, or the client folder, is being read
+TITLE_NOT_STARTED = "Not Started"  # the session could not be saved at the start of a run
+TITLE_FAILED_EMAILS_LEFT = "Failed Emails Left"  # message 14; announced by the steps that open another list
+TITLE_PREVIEW_FINISHED_WITH_ERRORS = "Preview Finished with Errors"
+TITLE_PREVIEW_STOPPED = "Preview Stopped"
+
+# The app's five kinds of workers, by the words of AppHarness.hold_after_result(): the module and the class of each
+WORKERS_OF_THE_APP = {
+    "run": ("ui.tab_send", "SendWorker"),
+    "test email": ("ui.tab_send", "TestSendWorker"),
+    "connection": ("ui.tab_send", "OutlookInitWorker"),
+    "workbook": ("ui.tab_excel", "ExcelLoadWorker"),
+    "folder": ("ui.tab_attachments", "ScanWorker"),
+}
+
+# After Hold.release_soon() a worker still stands this long at the hold once it has got there. Long enough to see that
+# the app goes on without it; an app that waits for it, as it should, is never red because of this number
+RELEASED_SOON_SECONDS = 0.3

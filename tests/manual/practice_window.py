@@ -11,7 +11,9 @@ CONTAINS:
 - Practice           — what one start has put up: prepare(), show(), report(), put_away()
 - NextStart, empty() — the two wishes of the switches window that hold for the next start; "Start afresh"
 - refuse_a_link()    — no start in a practice folder that is only a link to another one
-- PracticeSwitches   — the small second window: what shall fail, and what the pretend Outlook has taken
+- PracticeSwitches   — the small second window: a made-up campaign at one click, what shall fail, and what the pretend
+                       Outlook has taken
+- load_the_made_up_campaign() — what its first button does
 - clients_by_address(), what_came_of() — whom its ticks name, and the last word of each line of its list
 
 DEPENDS ON:
@@ -27,6 +29,8 @@ USED BY:
 - tests/test_safety_net_tools.py   → off-screen: with --check in a small copy, and inside a run
 
 WHAT A PERSON HAS TO KNOW:
+- How to begin: the first button of the small window loads a made-up list with its letter and files. Yes, OK; then tab
+  6, Start Sending.
 - Its folder, "Advanced Email Tool practice" in the PC's temporary folder, stays between two starts, because some
   stories need closing and opening the app. "Start afresh next time" empties it at the next start.
 - Only Outlook is a pretend one. Boxes, file windows, Explorer, a link in Preview and the pause between two emails are
@@ -40,6 +44,8 @@ CHANGE LOG:
 | 28-12-2026 | Created | Sub-phase 0.1, part E: the author's sittings need the real window with nothing sent |
 | 28-12-2026 | Changed | What Codex found (step .7): it refuses a practice folder that is only a link; an    |
 |            |         | email is `refused` also when files were added behind the one that is not there      |
+| 02-01-2027 | Changed | Sub-phase 1.1 (point 238): a button that loads a made-up campaign, because nothing  |
+|            |         | said how to begin, and the author could not load a list in his first sitting        |
 """
 
 # Group 1: Python standard library
@@ -54,6 +60,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
+from unittest import mock
 
 # Neither a double-click nor a small copy puts these two on the import path (plan of 0.1, 16.4, ruling 13)
 TESTS_FOLDER = Path(__file__).resolve().parents[1]
@@ -66,6 +73,7 @@ from PyQt5.QtCore import Qt, QTimer
 from PyQt5.QtWidgets import (
     QApplication,
     QCheckBox,
+    QFileDialog,
     QHBoxLayout,
     QHeaderView,
     QLabel,
@@ -367,7 +375,7 @@ class Practice:
         window = MainWindow()
         window.setWindowTitle(f"{constants.PRACTICE_TITLE}{config.APP_VERSION}")
         saves = ProgressSaveSwitch.install()
-        return cls(office, outlook, saves, window, PracticeSwitches(office, outlook, saves, next_start))
+        return cls(office, outlook, saves, window, PracticeSwitches(office, outlook, saves, next_start, window))
 
     def show(self) -> None:
         """
@@ -457,13 +465,60 @@ def what_came_of(item: FakeMailItem) -> str:
     return "refused" if is_over else "…"
 
 
+def load_the_made_up_campaign(window: "MainWindow", profile: Path) -> None:
+    """
+    WHAT:
+        The app's own Profile › Load Profile…, with its question and its box at the end, but without the file window:
+        this profile is taken as if somebody had chosen it there. Then tab 1 is in front.
+
+    WHY ADDED:
+        Point 238: in the author's first sitting no list was ever loaded, for he would have had to fetch `audit.json`
+        through the menu, and nothing said so.
+
+    CALLED BY:
+        → PracticeSwitches, at a click on its first button
+
+    EDGE CASES HANDLED:
+        - A run is going → nothing happens: the list is held back then, from 1.1 on by the app itself
+        - The person says No → the app loads nothing, and whatever tab is in front stays there
+        - The person uses the app's own menu afterwards → its file window is there again
+
+    ASSUMPTIONS:
+        - The app asks for a file by Qt's own QFileDialog.getOpenFileName, and hands the profile to _apply_profile().
+
+    PARAMETERS:
+        window (MainWindow): the app's window.
+        profile (Path): the profile, in the made-up office.
+
+    RETURNS:
+        None, when the app's boxes are closed. Its readings go on behind it, as in the real app.
+    """
+    if window.tab_send.is_sending():
+        return
+    with (
+        mock.patch.object(QFileDialog, "getOpenFileName", return_value=(profile.as_posix(), "")),
+        mock.patch.object(window, "_apply_profile", wraps=window._apply_profile) as applied,
+    ):
+        window._load_profile()
+    if applied.called:
+        window.tab_widget.setCurrentIndex(0)
+
+
 class PracticeSwitches(QWidget):
-    """The small second window: what shall fail, what the pretend Outlook has taken so far, and the practice folder."""
+    """
+    The small second window: a made-up campaign at one click, what shall fail, what the pretend Outlook has taken so
+    far, and the practice folder.
+    """
 
     HEADINGS = ("Time", "To", "Subject", "Files", "What came of it")
 
     def __init__(
-        self, office: DummyOffice, outlook: FakeOutlook, saves: ProgressSaveSwitch, next_start: NextStart
+        self,
+        office: DummyOffice,
+        outlook: FakeOutlook,
+        saves: ProgressSaveSwitch,
+        next_start: NextStart,
+        window: "MainWindow",
     ) -> None:
         """
         WHAT:
@@ -481,6 +536,7 @@ class PracticeSwitches(QWidget):
         PARAMETERS:
             office, outlook, saves: those of this start.
             next_start (NextStart): what is kept.
+            window (MainWindow): the app's window, for the first button.
         """
         super().__init__()
         self._outlook = outlook
@@ -490,6 +546,10 @@ class PracticeSwitches(QWidget):
         without_x = Qt.CustomizeWindowHint | Qt.WindowTitleHint | Qt.WindowSystemMenuHint | Qt.WindowMinMaxButtonsHint
         self.setWindowFlags(Qt.Window | without_x)
         self.resize(WIDTH_OF_THE_SWITCHES, HEIGHT_OF_THE_SWITCHES)
+
+        self.load_button = QPushButton("Load a made-up list, letter and files")
+        self.load_button.clicked.connect(lambda: load_the_made_up_campaign(window, office.other_profile))
+        self.what_comes_next = QLabel("Then open 6. Send in the big window and click Start Sending.")
 
         self.clients = QListWidget()
         for to_line, names in clients_by_address(office).items():
@@ -531,6 +591,7 @@ class PracticeSwitches(QWidget):
         """WHAT: Puts the parts in their places, with words between them. CALLED BY: __init__(). RETURNS: Nothing."""
         kept = QLabel("(kept for the next start, because the window connects as soon as it opens)")
         lines = (
+            (self.load_button, self.what_comes_next),
             QLabel("<b>Emails to these clients fail:</b>"),
             self.clients,
             self.save_fails,

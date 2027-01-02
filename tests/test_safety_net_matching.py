@@ -8,8 +8,8 @@ CONTAINS:
 - what several checks need: small lists, what a client gets, the lines of the Attachments tab, and what a person does
   there that the driver has no name for (a drop, a right click, the Enter key)
 - the checks of Section 10.9, in its order: which names belong to a client; two codes for one client; the match line;
-  a reading of the folder that is still going; a folder that cannot be read; cells that hold no plain code; which
-  files are taken; the files for everyone; Test Matching; the match report and the size of the files
+  a folder that is read again; a folder that cannot be read; cells that hold no plain code; which files are taken; the
+  files for everyone; Test Matching; the match report and the size of the files
 - checks the plan does not name
 
 DEPENDS ON:
@@ -29,12 +29,18 @@ HOW TO READ IT:
   name that stands there twice must be seen.
 - A box nobody has announced fails its test by itself (the fence). Where a row says "no box", the check says so too.
 - A check with the marker pins_today writes down a known fault. The change that repairs it replaces the check.
+- Since sub-phase 1.1 one reading of a client folder counts as a whole (its plan, P52). What a person does while one is
+  going stands in tests/test_client_folder_reading.py; only two checks of it are left here.
 
 CHANGE LOG:
 | Date       | Change  | Why                                                                     |
 |------------|---------|-------------------------------------------------------------------------|
 | 28-12-2026 | Created | Sub-phase 0.1, part D: a later change must not move a file to another   |
 |            |         | client, or away from its own, without anybody noticing                  |
+| 02-01-2027 | Changed | Sub-phase 1.1, Section 11 of its plan: of eleven checks about a reading |
+|            |         | that is still going two hold the new rule now. Nine went, because       |
+|            |         | tests/test_client_folder_reading.py and tests/test_another_list.py say  |
+|            |         | the same and more (G14, G50, G63, G64, G65)                             |
 """
 
 # Group 1: Python standard library
@@ -484,17 +490,16 @@ def test_without_a_code_column_nobody_gets_a_client_file(app, office, tmp_path):
 
 
 # =============================================================================
-# A READING OF THE FOLDER THAT IS STILL GOING
+# THE FOLDER IS READ AGAIN
 # =============================================================================
-@pins_today(gap="G14", closes_in="not decided")
 @pytest.mark.parametrize(
     "codes", ["one code", pytest.param("two codes with AND", marks=pins_today(gap="G12", closes_in="not decided"))]
 )
-def test_answers_given_during_a_rescan_are_kept(codes, app, office):
+def test_rescan_takes_no_file_from_anybody(codes, app, office):
     """
-    Pins today's behaviour — G14; change only through the Brief. Whoever looks for a client's files during a Rescan
-    finds none, and the app remembers that when the folder has been read to its end. (With AND an answer for two codes
-    together is not remembered, but one for a single code is: G12.)
+    C7, P52 of 1.1 (G14): emails that are put together while the folder is read again hold everybody's own files, and so
+    do those after it. (`two codes with AND` pins today's behaviour — G12; change only through the Brief: a client with
+    one empty code is looked up by the other alone.)
     """
     if codes == "one code":
         app.load_list(office.flow_list)
@@ -509,175 +514,40 @@ def test_answers_given_during_a_rescan_are_kept(codes, app, office):
     reading = app.hold_next_scan()
     app.rescan()
     app.open_send_tab()
-    assert gets(app) == {row: [] for row in own_files}
+    assert folder_line(app) == "Scanning..."
+    assert gets(app) == own_files
 
     reading.release()
     app.wait_for_reads()
     app.open_send_tab()
     assert folder_line(app) == found(len(own_files), files_in(folder))
-    if codes == "one code":
-        assert match_line(app).startswith("<b>0/8</b> identifiers matched (0%)")
-        assert gets(app) == NO_FILE
-    else:
-        assert gets(app) == {0: ["201_GST.pdf"], 1: []}
-
-    app.rescan()
-    app.open_send_tab()
     assert gets(app) == own_files
 
 
-FIRST_THREE = {row: OWN_FILE[row] if row < 3 else [] for row in ALL_EIGHT}  # as far as the held reading has come
-
-
-def begin_to_read_the_flow_folder(app, office):
+def test_resume_after_a_restart_waits_for_the_folder(app, outlook, dialogs):
     """
-    The flow list, Outlook, the notice for everyone; then the first reading of the flow folder, held after the files of
-    201 to 203, and the Send tab. Returns the hold.
-    """
-    app.load_list(office.flow_list)
-    app.compose(SUBJECT, LETTER)
-    app.connect_outlook()
-    app.set_attachments([office.notice_file])
-    reading = app.hold_next_scan(after_files=3)
-    app.browse_folder(office.flow_folder)
-    app.open_send_tab()
-    return reading
-
-
-@pins_today(gap="G65", closes_in="1.1", note="question 3")
-def test_emails_put_together_during_a_folder_read(app, office):
-    """
-    Pins today's behaviour — G65; change only through the Brief. A run can be started while the client folder is being
-    read: the clients whose files were not read yet get their email without them, and the box says `Complete`.
-    """
-    begin_to_read_the_flow_folder(app, office)
-    app.click_start()
-    app.wait_run_end()
-
-    assert folder_line(app) == "Scanning..."
-    assert handed(app) == with_the_notice(FIRST_THREE)
-
-
-@pins_today(gap="G14", closes_in="not decided")
-def test_emails_stay_without_files_after_the_folder_has_been_read(app, office):
-    """
-    Pins today's behaviour — G14; change only through the Brief. The same when the run is started after the reading:
-    what was found while it was going is remembered, also when the Send tab is opened again.
-    """
-    reading = begin_to_read_the_flow_folder(app, office)
-    reading.release()
-    app.wait_for_reads()
-    app.open_send_tab()
-    app.click_start()
-    app.wait_run_end()
-
-    assert folder_line(app) == found(8, files_in(office.flow_folder))
-    assert match_line(app).startswith("<b>3/8</b> identifiers matched (38%)")
-    assert handed(app) == with_the_notice(FIRST_THREE)
-
-
-@pins_today(gap="G65", closes_in="1.1", note="question 3")
-def test_resume_during_a_folder_read_sends_without_the_files(app):
-    """
-    Pins today's behaviour — G65; change only through the Brief. After a restart the client folder is read again;
-    Resume does not wait for it, and all it sends goes without the clients' own files.
+    C31, C7 (G65): after a restart the client folder is read again. Until that has ended Resume sends nothing and says
+    why; then it reaches the clients who are still waiting, each with the own file.
     """
     app.ready_to_send()
     app.run_cancelled_after(2)
-    app.hold_next_scan()
+    reading = app.hold_next_scan()
     app = app.restart("yes")
     app.open_send_tab()
+    already = len(dialogs.shown)
+    dialogs.answer(constants.TITLE_PLEASE_WAIT, "ok")
+    app.click_resume(answer=None)
+    assert [(box.title, box.text) for box in dialogs.shown[already:]] == [(
+        constants.TITLE_PLEASE_WAIT,
+        "The client folder is still being read. Please try again in a moment, so that no client's file is missing.",
+    )]
+    assert len(outlook.items) == 2
+
+    reading.release()
+    app.wait_for_reads()
     app.click_resume()
     app.wait_run_end()
-
-    assert folder_line(app) == "Scanning..."
-    assert handed(app, begin=2) == {row: [NOTICE] for row in range(2, 8)}
-
-
-@pins_today(gap="G50", closes_in="not decided")
-@pytest.mark.parametrize(
-    "after_files", [pytest.param(0, id="before the first file"), pytest.param(3, id="after three files")]
-)
-def test_profile_after_an_earlier_folder_leaves_clients_without_files(after_files, app, office):
-    """
-    Pins today's behaviour — G50; change only through the Brief. A profile brings a list and a folder at once. When the
-    list comes first and an earlier folder was read before, the clients whose files are still to be read go without.
-    """
-    app.set_attachments(client_folder=office.flow_folder)
-    loading, reading = app.hold_next_load(), app.hold_next_scan(after_files)
-    app.load_profile(office.other_profile, wait=False)
-    reading.wait_until_reached()
-    loading.release()
-    app.wait_for_list(office.other_list)
-    reading.release()
-    app.wait_for_reads()
-    app.open_send_tab()
-
-    assert folder_line(app) == found(5, files_in(office.other_folder))
-    assert gets(app, everyone=1) == {
-        row: [constants.OTHER_NOTICE, *([f"{301 + row}_Audit.pdf"] if row < after_files else [])] for row in range(5)
-    }
-
-
-@pins_today(gap="G63", closes_in="not decided")
-def test_folder_chosen_during_a_read_is_never_read(app, office):
-    """
-    Pins today's behaviour — G63; change only through the Brief. The Folder box shows the folder chosen last, but the
-    files in use are those of the one that was being read.
-    """
-    app.load_list(office.flow_list)
-    reading = app.hold_next_scan()
-    app.browse_folder(office.flow_folder)
-    app.browse_folder(office.other_folder)
-    reading.release()
-    app.wait_for_reads()
-    app.open_send_tab()
-
-    assert app.set_up()["client_folder"] == office.other_folder.as_posix()
-    assert folder_line(app) == found(8, files_in(office.flow_folder))
-    assert gets(app) == OWN_FILE
-
-
-@pins_today(gap="G63", closes_in="not decided")
-def test_same_folder_chosen_again_during_a_read_loses_its_first_files(app, office):
-    """
-    Pins today's behaviour — G63; change only through the Brief. The folder that is being read is chosen once more: what
-    had been read by then is thrown away and not read again.
-    """
-    app.load_list(office.flow_list)
-    reading = app.hold_next_scan(after_files=3)
-    app.browse_folder(office.flow_folder)
-    app.browse_folder(office.flow_folder)
-    reading.release()
-    app.wait_for_reads()
-    app.open_send_tab()
-
-    assert folder_line(app) == found(5, files_in(office.flow_folder))  # five files, with the size of all eight
-    assert gets(app) == {row: OWN_FILE[row] if row >= 3 else [] for row in ALL_EIGHT}
-
-
-@pins_today(gap="G64", closes_in="not decided")
-def test_new_session_during_a_folder_read_keeps_its_files(app, office):
-    """
-    Pins today's behaviour — G64; change only through the Brief. New Session empties the Folder box, but the reading
-    goes on: the next list gets the files of a folder nobody has chosen, and Rescan does not take them away.
-    """
-    app.load_list(office.flow_list)
-    reading = app.hold_next_scan()
-    app.browse_folder(office.flow_folder)
-    app.new_session()
-    reading.release()
-    app.wait_for_reads()
-    app.load_list(office.flow_list)
-    app.open_send_tab()
-    assert app.set_up()["client_folder"] == ""
-    assert folder_line(app) == found(8, files_in(office.flow_folder))
-    assert gets(app) == OWN_FILE
-
-    app.rescan()
-    app.open_send_tab()
-    assert folder_line(app) == "No directory set. Use 'Rescan' to refresh."
-    assert gets(app) == OWN_FILE
+    assert handed(app, begin=2) == with_the_notice({row: OWN_FILE[row] for row in range(2, 8)})
 
 
 # =============================================================================
@@ -747,6 +617,9 @@ def break_off_at_the_fourth(genuine_scandir, path):
         files = sorted(entries, key=lambda entry: entry.name)
     yield from files[:3]
     raise OSError("The specified network name is no longer available")
+
+
+FIRST_THREE = {row: OWN_FILE[row] if row < 3 else [] for row in ALL_EIGHT}  # as far as it has come when it breaks off
 
 
 @pins_today(gap="G69", closes_in="decided")
@@ -1244,74 +1117,6 @@ def test_filler_beside_a_real_code(logic, app, office):
 
     assert gets(app) == {0: files if logic == "OR" else []}
     assert match_line(app) == all_matched(2)
-
-
-@pins_today(gap="G65", closes_in="1.1", note="question 3")
-@pytest.mark.parametrize("button", ["retry", "test email"])
-def test_retry_and_test_email_during_a_folder_read_go_without_the_files(button, app, outlook):
-    """
-    Pins today's behaviour — G65; change only through the Brief. The other two buttons that send do not wait for the
-    reading either: the failed clients get their email without their own file, and the test email shows none.
-    """
-    app.ready_to_send()
-    if button == "retry":
-        app.run_with_failures()
-        outlook.accept_everything()
-    app.hold_next_scan()
-    app.rescan()
-    app.open_send_tab()
-    before = len(outlook.items)
-    if button == "retry":
-        app.click_retry()
-        app.wait_run_end()
-        assert handed(app, begin=before) == {1: [NOTICE], 4: [NOTICE]}
-    else:
-        app.click_test_email()
-        app.wait_test_email_end()
-        [test_email] = outlook.items
-        assert [file["name"] for file in test_email.attachments] == [NOTICE]
-    assert folder_line(app) == "Scanning..."
-
-
-@pins_today(gap="G14", closes_in="not decided")
-@pytest.mark.parametrize("where", ["preview", "test matching"])
-def test_a_look_during_a_rescan_takes_the_file_away(where, app, office):
-    """
-    Pins today's behaviour — G14; change only through the Brief. One look at a client during a Rescan is enough, in
-    Preview or by Test Matching: that client goes without the own file, and all others get theirs.
-    """
-    app.load_list(office.flow_list)
-    app.set_attachments(client_folder=office.flow_folder)
-    reading = app.hold_next_scan()
-    app.rescan()
-    if where == "preview":
-        assert app.preview(0)["files"] == []
-    else:
-        assert app.test_matching("201") == ('No files match "201"', [])
-    reading.release()
-    app.wait_for_reads()
-    app.open_send_tab()
-
-    assert folder_line(app) == found(8, files_in(office.flow_folder))
-    assert gets(app) == OWN_FILE | {0: []}
-
-
-@pins_today(gap="G63", closes_in="not decided")
-def test_folder_of_a_profile_during_a_read_is_never_read(app, office):
-    """
-    Pins today's behaviour — G63; change only through the Brief. The same when the second folder comes from a profile,
-    not by Browse…: its list, letter and file for everyone are there, but none of its clients gets the own file.
-    """
-    reading = app.hold_next_scan()
-    app.browse_folder(office.flow_folder)
-    app.load_profile(office.other_profile)
-    reading.release()
-    app.wait_for_reads()
-    app.open_send_tab()
-
-    assert app.set_up()["client_folder"] == office.other_folder.as_posix()
-    assert folder_line(app) == found(8, files_in(office.flow_folder))
-    assert gets(app, everyone=1) == {row: [constants.OTHER_NOTICE] for row in range(5)}
 
 
 @pytest.mark.parametrize(

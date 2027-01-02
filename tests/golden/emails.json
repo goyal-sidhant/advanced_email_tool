@@ -154,7 +154,7 @@
       "outcome": "handed",
       "to": "asha@example.com",
       "cc": null,
-      "bcc": null,
+      "bcc": "records@example.com",
       "subject": "GSTR3B for Asha Traders - Rs. 150000",
       "body_text": "Dear Asha Traders,\nAmount 150000, rate 0.18, due 2026-04-20 00:00:00. Code 101.\n[{MISSING}] [{ Client Name }] [first reminder] [{MISSING}]",
       "everyone": [
@@ -171,7 +171,7 @@
       "outcome": "handed",
       "to": "bharat@example.com",
       "cc": "accounts@example.com",
-      "bcc": null,
+      "bcc": "records@example.com",
       "subject": "GSTR3B for Bharat & Sons <Exports> - Rs. 1234.56",
       "body_text": "Dear Bharat & Sons ,\nAmount 1234.56, rate 0.05, due 2026-04-20 00:00:00. Code 1010.\n[{MISSING}] [{ Client Name }] [] [{MISSING}]",
       "everyone": [
@@ -201,7 +201,7 @@
       "outcome": "handed",
       "to": "deepak@example.com, deepak.two@example.com",
       "cc": null,
-      "bcc": "Records@example.com",
+      "bcc": "Records@example.com; records@example.com",
       "subject": "GSTR3B for Deepak Textiles - Rs. 99.5",
       "body_text": "Dear Deepak Textiles,\nAmount 99.5, rate 0.28, due 2026-04-20 00:00:00. Code 303.\n[{MISSING}] [{ Client Name }] [] [{MISSING}]",
       "everyone": [
@@ -227,7 +227,7 @@
       "outcome": "handed",
       "to": "farida@example.com",
       "cc": "farida.cc@example.com; farida.two@example.com",
-      "bcc": null,
+      "bcc": "records@example.com",
       "subject": " for Farida Exports - Rs. 20",
       "body_text": "Dear Farida Exports,\nAmount 20, rate 0.18, due 2026-04-20 00:00:00. Code 505.\n[{MISSING}] [{ Client Name }] [] [{MISSING}]",
       "everyone": [
@@ -243,7 +243,7 @@
       "outcome": "handed",
       "to": "gopal@example.com",
       "cc": null,
-      "bcc": null,
+      "bcc": "records@example.com",
       "subject": "GSTR1 for Gopal Agencies - Rs. 30",
       "body_text": "Dear Gopal Agencies,\nAmount 30, rate 0.18, due 2026-04-20 00:00:00. Code abc77.\n[{MISSING}] [{ Client Name }] [] [{MISSING}]",
       "everyone": [
@@ -258,7 +258,7 @@
       "outcome": "handed",
       "to": "harsha@example.com",
       "cc": null,
-      "bcc": null,
+      "bcc": "records@example.com",
       "subject": "GSTR3B for Harsha Pharma - Rs. 40",
       "body_text": "Dear Harsha Pharma,\nAmount 40, rate 0.18, due 2026-04-20 00:00:00. Code 606.\n[{MISSING}] [{ Client Name }] [] [{MISSING}]",
       "everyone": [
@@ -271,7 +271,7 @@
       "outcome": "handed",
       "to": "isha@example.com",
       "cc": null,
-      "bcc": null,
+      "bcc": "records@example.com",
       "subject": "GSTR1 for Isha Stores - Rs. 50",
       "body_text": "Dear Isha Stores,\nAmount 50, rate 0.18, due 2026-04-20 00:00:00. Code .\n[{MISSING}] [{ Client Name }] [] [{MISSING}]",
       "everyone": [
@@ -288,7 +288,7 @@
       "outcome": "handed",
       "to": "asha@example.com",
       "cc": null,
-      "bcc": null,
+      "bcc": "records@example.com",
       "subject": "GSTR3B for Jaya Mills - Rs. 60",
       "body_text": "Dear Jaya Mills,\nAmount 60, rate 0.18, due 2026-04-20 00:00:00. Code 707.\n[{MISSING}] [{ Client Name }] [] [{MISSING}]",
       "everyone": [

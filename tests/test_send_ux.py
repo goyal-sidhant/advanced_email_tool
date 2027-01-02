@@ -6,6 +6,7 @@ abort-stays-resumable.
 import pytest
 
 from core.email_builder import Email
+from support import constants
 
 
 @pytest.fixture
@@ -74,7 +75,7 @@ def test_cancel_takes_effect_without_confirmation_dialog(tab, monkeypatch):
     assert tab._send_worker.cancelled is True
 
 
-def test_finish_with_failures_offers_retry_of_only_failed_rows(tab, monkeypatch):
+def test_finish_with_failures_offers_retry_of_only_failed_rows(tab, monkeypatch, dialogs):
     tab._emails = _emails([0, 1, 2, 3])
     tab.checkpoint_manager.start_session([0, 1, 2, 3])
     tab.checkpoint_manager.record_success(0)
@@ -90,6 +91,8 @@ def test_finish_with_failures_offers_retry_of_only_failed_rows(tab, monkeypatch)
     launched = []
     monkeypatch.setattr(tab, "_launch_send", lambda emails: launched.append(emails))
 
+    # Since 1.1 Retry asks first (C4)
+    dialogs.answer(constants.TITLE_CONFIRM_RETRY, "yes")
     tab._retry_failed()
 
     assert len(launched) == 1

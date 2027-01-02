@@ -1,6 +1,10 @@
 # RESUME_CONTEXT — Advanced Email Tool
 
 > Read this first in a cold session, then CLAUDE.md, the Brief and the newest Decisions Log session.
+>
+> **Where the current papers and the code stand (since 02-01-2027, until the author's yes at the close of 1.1):** in the second working copy,
+> `C:\Apps-dev\advanced_email_tool`. The project folder inside OneDrive stays at the last state in which only documents and checks had changed (P48).
+> If you read this in the project folder, go on reading there.
 
 ## Where we are
 
@@ -116,7 +120,7 @@
 
 1. **The Build Plan is approved** (21-11-2026, Decided 43). If the author later asks for a change
    to it, change the plan, its change log and the Decisions Log, and commit.
-2. **Now: sub-phase 1.1 (safe buttons), step .2, tests first.** 0.1 is closed (28-12-2026). In 1.1 Claude goes on from
+2. **Now: sub-phase 1.1 (safe buttons), step .3, the code.** 0.1 is closed (28-12-2026). In 1.1 Claude goes on from
    step to step without a "next" and stops for three things only: the words on the screen, whether a second Codex review
    is wanted, and the author's sitting (Decided 67). The author wants it lean: no rounds of checkers beyond the nine
    steps (Decided 53). In this order:
@@ -124,14 +128,16 @@
    - **The plan** is `.build-docs/Phase 1.1 Plan - Safe buttons.md`, approved for tests (02-01-2027): the words of its Section 7 by the author (Decided
      68), the rest checked by Codex (its Section 15). Codex runs on GPT-6.3-Astra at Ultra for 1.1: the author's word, so `--model
      gpt-6.3-astra` is passed in each job (Decided 69).
-   - **Now .2:** the test writers write the checks of its Sections 10 and 11 before any code, in throwaway copies.
-   - **P48 settles P2:** while only documents and tests change, the project folder is moved forward after every commit. From
-     the first change of an app file until the author's yes at the close of 1.1 it stays where it is, and its CLAUDE.md
-     points to the second working copy.
-   - **Then .2 to .9** as the Build Plan breaks them down at the end of its block 1.1, with both steps of Codex (.5 and .6).
+   - **.2 is done (02-01-2027):** the checks are written, and red only because the code is missing. What each holds, and which fault must turn
+     it red, stands in `.build-docs/Phase 1.1 shown able to fail.md`.
+   - **Now .3, the code:** in the locked order (the plan, Section 6), by the plan's Section 8 and its names (8.9). A check the coder takes for wrong
+     stays red and goes into `Phase 1.1 test disputes.md`. Then every fault of the evidence file is planted in throwaway copies of the finished code.
+   - **P48 settles P2:** the project folder was moved forward for the last time with the commit of step .2. From the first change of an app file until
+     the author's yes at the close of 1.1 it stays there. **Do not move it forward, and never edit there.**
+   - **Then .4 to .9** as the Build Plan breaks them down at the end of its block 1.1, with both steps of Codex (.5 and .6).
    - **Where the work is done:** in the second working copy, `C:\Apps-dev\advanced_email_tool` (a git worktree of this
-     repository, branch `record-of-a-run`: P1). After every commit there, the project folder inside OneDrive is moved
-     forward to the same commit with `git merge --ff-only record-of-a-run` (P2). Tests run only there or in a throwaway copy,
+     repository, branch `record-of-a-run`: P1). Until step .2 the project folder inside OneDrive was moved forward after every
+     commit with `git merge --ff-only record-of-a-run` (P2); that comes back at the close of 1.1. Tests run only there or in a throwaway copy,
      never in the project folder, and never more than about six test programs at once (lesson 21).
    - **How a test writer is started:** always a new sub-agent with a clean slate, on Opus 5.6 (state the model). The message
      that starts it names the step and the files to read (CLAUDE.md, the plan, the Brief, the fact sheets the plan cites)
@@ -231,6 +237,8 @@
   words for the screen come next, then the plan and Codex's check of it.
 - 02-01-2027 | 1.1.1 Plan + plan check | done | The 17 messages approved (Decided 68); the plan checked by Codex (19 points, settled) and approved
   for tests; no app file changed. Next: .2, tests first.
+- 02-01-2027 | 1.1.2 Tests first | done | 86 new checks in five files (273 with variants), 18 proofs of the helpers; 24 older checks changed, 39 dropped.
+  On the app as it is: 802 passed, 325 failed, 1 skipped of 1128, red only because 1.1 is not built. Next: .3, the code.
 
 ## Hard-won lessons
 

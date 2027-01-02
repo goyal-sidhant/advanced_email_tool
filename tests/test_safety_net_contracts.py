@@ -2,10 +2,11 @@
 FILE: tests/test_safety_net_contracts.py
 
 PURPOSE: The promises of the Brief (contracts C1 to C14) that no other check proves from end to end, through the real
-         window, as version 1.8.0 keeps them (plan of 0.1, Section 10.7; the approved T1).
+         window, as version 1.8.0 kept them (plan of 0.1, Section 10.7; the approved T1).
 
 CONTAINS:
-- the checks of Section 10.7, in its order. Which contract has its checks elsewhere stands in the plan, Section 10.12
+- the checks of Section 10.7, in its order. Which contract has its checks elsewhere stands in the plan, Section 10.12;
+  those that came with sub-phase 1.1 (C4 extended, C16, C18, C30, C31, C33) in the plan of 1.1, Section 10
 - next_save_cut_off() — a save of the app breaks off in the middle of the write, for the two checks about C8
 
 DEPENDS ON:
@@ -25,6 +26,7 @@ CHANGE LOG:
 | Date       | Change  | Why                                                                        |
 |------------|---------|----------------------------------------------------------------------------|
 | 28-12-2026 | Created | Sub-phase 0.1, part C: several contracts had no check that could fail      |
+| 02-01-2027 | Changed | Sub-phase 1.1: what Start asks before a run in Preview mode (Q37)          |
 """
 
 # Group 1: Python standard library
@@ -173,11 +175,25 @@ def test_c3_each_client_once_over_cancel_resume_and_retry(app, office, outlook):
 
 
 @pytest.mark.parametrize(
-    "action, title", [("send", constants.TITLE_CONFIRM_SEND), ("display", constants.TITLE_CONFIRM_DISPLAY)],
-    ids=["send", "display"],
+    "action, title, question",
+    [
+        pytest.param(
+            "send", constants.TITLE_CONFIRM_SEND, "Are you sure you want to send 8 emails?", id="send"
+        ),
+        pytest.param(
+            "display",
+            constants.TITLE_CONFIRM_DISPLAY,
+            "Open 8 emails in Outlook? Nothing is sent.\n\n"
+            "If you send some of them yourself from Outlook, this app does not note it.",
+            id="display",
+        ),
+    ],
 )
-def test_c4_start_asks_and_no_changes_nothing(action, title, app, outlook, dialogs):
-    """C4, R29: the question says how many emails; after No nothing has happened, neither here nor in Outlook."""
+def test_c4_start_asks_and_no_changes_nothing(action, title, question, app, outlook, dialogs):
+    """
+    C4, R29, Q37: the question says how many emails, and before a run in Preview mode that nothing is sent; after No
+    nothing has happened, neither here nor in Outlook.
+    """
 
     def what_a_person_sees():
         return app.status_text(), app.progress_lines(), app.progress_summary(), app.buttons(), app.ticked()
@@ -188,9 +204,7 @@ def test_c4_start_asks_and_no_changes_nothing(action, title, app, outlook, dialo
     app.click_start(answer="no")
     let_the_window_work()
 
-    assert [(box.kind, box.title, box.text) for box in dialogs.shown] == [
-        ("question", title, f"Are you sure you want to {action} 8 emails?")
-    ]
+    assert [(box.kind, box.title, box.text) for box in dialogs.shown] == [("question", title, question)]
     assert app.worker is None, "a run was started"
     assert outlook.items == []
     assert app.run_record() is None

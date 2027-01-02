@@ -1,16 +1,17 @@
 """
 FILE: tests/test_safety_net_record_of_a_run.py
 
-PURPOSE: Writes down how version 1.8.0 treats the record of a run: each fault of the first repair as it behaves today
-         (the 19 of the Build Plan, G145 and G146, and G143 as far as the progress file is concerned), and what is
-         right today and must stay so (plan of 0.1, Section 10.5; five checks more say that they are not in the plan).
+PURPOSE: Writes down how the app treats the record of a run: each fault of the first repair that 1.2 and 1.3 still have
+         to close, as version 1.8.0 has it (with G145, and with G143 as far as the progress file is concerned), and
+         what is right and must stay so (plan of 0.1, Section 10.5; five checks more say that they are not in the plan).
+         What 1.1 closes has files of its own: test_safe_buttons, test_one_thing_at_a_time and test_another_list.
 
 CONTAINS:
 - the clients of the made-up office, and the email each of them gets
 - what several checks need: the emails Outlook was handed, the saved record, the buttons on offer, a click that has to
   start a run and one that has to be refused
-- the checks of Section 10.5, in its order: G1, G2, G3, G5, G43 to G48, G70, G71, G143, G73 to G76, G78, G116, G129,
-  G145, G146; at the end those without a marker
+- the checks of Section 10.5 that are left, in its order: G1, G5, G44, G45, G71, G143, G74 to G76, G116, G129, G145; at
+  the end those without a marker
 
 DEPENDS ON:
 - tests/conftest.py → the fixtures `app`, `office`, `outlook`, `dialogs`
@@ -19,8 +20,8 @@ DEPENDS ON:
 
 USED BY:
 - pytest
-- sub-phases 1.1, 1.2 and 1.3: each replaces the checks that name it, and those only. Its list:
-  py -3.14 -B -m pytest --collect-only -q -m "pins_today(closes_in='1.1')"
+- sub-phases 1.2 and 1.3: each replaces the checks that name it, and those only. Its list:
+  py -3.14 -B -m pytest --collect-only -q -m "pins_today(closes_in='1.2')"
 
 HOW TO READ IT:
 - "Office ready" is app.ready_to_send(): the flow list, its letter and files, all eight ticked, Outlook connected, the
@@ -30,14 +31,18 @@ HOW TO READ IT:
   failed and the others sent.
 - "Open" is a saved run that the app takes for unfinished and offers for Resume, whether or not anybody is left to send
   to; "closed" is one it takes for finished.
-- That Resume and Retry ask nothing is said by the checks of G2 and G146 alone. In every other one a question may
-  come before the run, because 1.1 makes both buttons ask.
+- Resume and Retry ask before they send (1.1). The driver answers Yes, in click_resume() and click_retry(); what the
+  questions say is the matter of test_safe_buttons. A click that ends in another box, such as `Resume Failed`, asks
+  nothing: refused() says answer=None for it.
 
 CHANGE LOG:
 | Date       | Change  | Why                                                                                    |
 |------------|---------|----------------------------------------------------------------------------------------|
 | 28-12-2026 | Created | Sub-phase 0.1, part B: so that 1.1 to 1.3 each replace a named check with a named rule |
 | 28-12-2026 | Changed | What the checkers of these rows found (points 174 and 175)                             |
+| 02-01-2027 | Changed | Sub-phase 1.1, step .2 (its plan, Section 11): the 36 checks of the faults it closes   |
+|            |         | are replaced in files of their own, and so is the one of Retry after another list;     |
+|            |         | Resume and Retry ask; one check more, so that a promise of G46's checks is kept        |
 """
 
 # Group 1: Python standard library
@@ -167,11 +172,6 @@ def handed(outlook):
     return [as_the_client_finds_it(item) for item in outlook.items for _ in range(item.send_count)]
 
 
-def displayed(outlook):
-    """The same for the emails that were only displayed (Preview mode): no client gets them."""
-    return [as_the_client_finds_it(item) for item in outlook.items for _ in range(item.display_count)]
-
-
 def record(app):
     """What the app has saved about the newest run, without the mailbox; None when it has saved nothing."""
     saved = app.run_record()
@@ -194,11 +194,6 @@ def on_offer(app):
     return [button["text"] for button in (buttons["resume"], buttons["retry"]) if button["shown"] and button["enabled"]]
 
 
-def can_start(app):
-    """Whether Start Sending could be clicked."""
-    return app.buttons()["start"]["enabled"]
-
-
 def run_to_its_end(app, click, box=constants.TITLE_COMPLETE):
     """
     A click that has to start a run: waits for the end of that run and gives back the box that comes then. When no run
@@ -214,16 +209,16 @@ def run_to_its_end(app, click, box=constants.TITLE_COMPLETE):
 
 
 def refused(app, click, title):
-    """A click that has to end in this box, without a run: gives back its text. A question may come before the box."""
+    """A click on Resume or Retry that has to end in this box, without a question and a run: gives back its text."""
     __tracebackhide__ = True
     run_before, boxes_before = app.worker, len(app.dialogs.shown)
     app.dialogs.answer(title, "ok")
-    click()
+    click(answer=None)
     if app.worker is not run_before:
         raise AssertionError(f"The click has started a run; the box `{title}` should have come")
     came = app.dialogs.shown[boxes_before:]
-    assert [shown.title for shown in came][-1:] == [title]
-    return came[-1].text
+    assert [shown.title for shown in came] == [title]
+    return came[0].text
 
 
 def last_question_of_start(dialogs):
@@ -259,15 +254,6 @@ def stop_between_two_groups(app, how):
         groups = [0, 2], [1], [3, 4, 5, 6, 7]
     app.outlook.accept_everything()
     return groups
-
-
-def start_again_without_outlook(app):
-    """A run is cancelled after two emails; then the app is closed and started again while Outlook does not answer."""
-    app.run_cancelled_after(2)
-    app.outlook.refuse_connection()
-    app = app.restart("yes")
-    app.open_send_tab()
-    return app
 
 
 def save_the_list(office, clients):
@@ -445,96 +431,6 @@ def test_today_g1_progress_file_of_version_1_8_0_is_continued_by_row_number(app,
 
 
 # =============================================================================
-# G2: RESUME AND RETRY ASK NOTHING
-# =============================================================================
-@pins_today(gap="G2", closes_in="1.1")
-def test_today_g2_resume_sends_without_asking(app, outlook, dialogs):
-    """
-    pins today's behaviour — G2; change only through the Brief.
-    One click on Resume, and six emails go out.
-    """
-    app.ready_to_send()
-    app.run_cancelled_after(2)
-    boxes_before = len(dialogs.shown)
-
-    app.click_resume()
-
-    assert dialogs.titles()[boxes_before:] == []  # no question
-    assert app.wait_run_end().text == successfully_sent(6)
-    assert handed(outlook) == flow_emails(ALL_EIGHT)
-    assert record(app) == closed(planned=ALL_EIGHT, sent=ALL_EIGHT)
-
-
-@pins_today(gap="G2", closes_in="1.1")
-def test_today_g2_retry_sends_without_asking(app, outlook, dialogs):
-    """
-    pins today's behaviour — G2; change only through the Brief.
-    One click on Retry, and two emails go out.
-    """
-    app.ready_to_send()
-    app.run_with_failures()
-    outlook.accept_everything()
-    boxes_before = len(dialogs.shown)
-
-    app.click_retry()
-
-    assert dialogs.titles()[boxes_before:] == []  # no question
-    assert app.wait_run_end().text == successfully_sent(2)
-    assert handed(outlook) == flow_emails([0, 2, 3, 5, 6, 7]) + flow_emails([1, 4])
-    assert record(app) == closed(planned=[1, 4], sent=[1, 4])
-
-
-# =============================================================================
-# G3: AN EMAIL THAT WAS ONLY DISPLAYED COUNTS AS SENT
-# =============================================================================
-@pins_today(gap="G3", closes_in="1.1")
-def test_today_g3_preview_run_counts_as_sent_and_resume_skips_them(app, outlook):
-    """
-    pins today's behaviour — G3; change only through the Brief.
-    Two emails are only looked at in Preview mode; the real run that goes on from there leaves these two clients out for
-    good.
-    """
-    app.ready_to_send()
-    app.set_preview_mode(True)
-    app.run_cancelled_after(2)
-    assert record(app) == still_open(planned=ALL_EIGHT, sent=[0, 1])
-    app.set_preview_mode(False)
-
-    box = run_to_its_end(app, app.click_resume)
-
-    assert displayed(outlook) == flow_emails([0, 1])
-    assert handed(outlook) == flow_emails([2, 3, 4, 5, 6, 7])
-    assert box.text == successfully_sent(6)
-    assert record(app) == closed(planned=ALL_EIGHT, sent=ALL_EIGHT)
-
-
-@pins_today(gap="G3", closes_in="1.1")
-@pytest.mark.parametrize("button", ["resume", "retry"])
-def test_today_g3_preview_mode_ticked_while_continuing_a_real_run(button, app, outlook):
-    """
-    pins today's behaviour — G3; change only through the Brief.
-    A real run is continued with Preview mode ticked: the clients who are left count as sent, nothing is on offer for
-    them any more, and they never get their email.
-    """
-    app.ready_to_send()
-    click = leave_somebody_waiting(app, button)
-    app.set_preview_mode(True)
-
-    box = run_to_its_end(app, click)
-    app.open_send_tab()
-
-    if button == "resume":
-        really_sent, only_displayed, planned = [0, 1], [2, 3, 4, 5, 6, 7], ALL_EIGHT
-    else:
-        really_sent, only_displayed, planned = [0, 2, 3, 5, 6, 7], [1, 4], [1, 4]
-    assert displayed(outlook) == flow_emails(only_displayed)
-    assert handed(outlook) == flow_emails(really_sent)
-    assert box.text == successfully_sent(len(only_displayed))
-    assert record(app) == closed(planned=planned, sent=planned)
-    assert on_offer(app) == []
-
-
-# =============================================================================
 # G5: START SENDING TAKES NO NOTICE OF AN UNFINISHED RUN
 # =============================================================================
 @pins_today(gap="G5", closes_in="1.2")
@@ -555,69 +451,6 @@ def test_today_g5_start_after_cancel_sends_everyone_again(app, outlook, dialogs)
     assert handed(outlook) == flow_emails([0, 1]) + flow_emails(ALL_EIGHT)
     assert box.text == successfully_sent(8)
     assert record(app) == closed(planned=ALL_EIGHT, sent=ALL_EIGHT)
-
-
-# =============================================================================
-# G43: A SECOND RUN CAN START ON TOP OF ONE THAT IS GOING
-# =============================================================================
-def start_and_come_back_during_the_run(app):
-    """
-    Start; and while the run stands in the pause after its second email, another tab and then the Send tab again. Gives
-    back the hold of that pause, and the worker of the run.
-    """
-    park = app.park_at_pause(2)
-    app.click_start()
-    park.wait_until_reached()
-    app.open_send_tab()
-    return park, app.worker
-
-
-@pins_today(gap="G43", closes_in="1.1")
-def test_today_g43_resume_during_a_run_sends_waiting_clients_twice(app, outlook):
-    """
-    pins today's behaviour — G43; change only through the Brief.
-    Coming back to the Send tab brings Resume back while the run is going; one click, and everybody who was still
-    waiting gets two emails.
-    """
-    app.ready_to_send()
-    park, first_run = start_and_come_back_during_the_run(app)
-    assert app.status_text() == "Ready: 8 emails to send"
-    assert app.progress_lines()[-1] == unfinished_run("2/8")
-    assert on_offer(app) == [RESUME]
-
-    of_the_second = run_to_its_end(app, app.click_resume)
-    park.release()
-    of_the_first = app.wait_run_end(worker=first_run)
-
-    assert handed(outlook) == flow_emails([0, 1]) + flow_emails(range(2, 8)) + flow_emails(range(2, 8))
-    assert (of_the_second.text, of_the_first.text) == (successfully_sent(6), successfully_sent(8))
-    assert record(app) == closed(planned=ALL_EIGHT, sent=ALL_EIGHT)
-
-
-@pins_today(gap="G43", closes_in="1.1")
-def test_today_g43_cancel_reaches_only_the_newer_of_two_runs(app, outlook):
-    """
-    pins today's behaviour — G43; change only through the Brief.
-    With two runs going, Cancel stops the newer one; nobody can stop the first any more, and it sends to all its
-    clients.
-    """
-    app.ready_to_send()
-    first_park, first_run = start_and_come_back_during_the_run(app)
-    second_park = app.park_at_pause(1, next_run=True)
-    app.click_resume()
-    second_park.wait_until_reached()
-    app.click_cancel()
-    second_park.release()
-    app.wait_run_end(box=None)
-
-    assert app.status_text() == "Cancelled: 1 sent, 0 failed"
-    assert handed(outlook) == flow_emails([0, 1]) + flow_emails([2])
-    assert first_run.isRunning()
-    assert not app.buttons()["cancel"]["enabled"]
-
-    first_park.release()
-    assert app.wait_run_end(worker=first_run).text == successfully_sent(8)
-    assert handed(outlook) == flow_emails([0, 1]) + flow_emails([2]) + flow_emails(range(2, 8))
 
 
 # =============================================================================
@@ -669,369 +502,22 @@ def test_today_g45_retry_drops_clients_not_yet_tried(how, app, outlook):
 
 
 @pins_today(gap="G45", closes_in="1.2")
-@pytest.mark.parametrize(
-    "why", ["emails refused", pytest.param("Outlook not connected", marks=pins_today(gap="G46", closes_in="1.1"))]
-)
-def test_today_g45_retry_that_fails_again_leaves_nobody_to_resume(why, app, outlook):
+def test_today_g45_retry_that_fails_again_leaves_nobody_to_resume(app, outlook):
     """
     pins today's behaviour — G45; change only through the Brief.
-    (`Outlook not connected` pins G46 as well.) The emails of a Retry fail once more: Resume then finds nobody, because
-    the clients not yet tried are forgotten all the same.
+    The emails of a Retry are refused once more: Resume then finds nobody, because the clients not yet tried are
+    forgotten all the same.
     """
     app.ready_to_send()
-    if why == "emails refused":
-        app.run_stopped_by_three_failures()
-    else:
-        app = start_again_without_outlook(app)
-        run_to_its_end(app, app.click_resume, constants.TITLE_SENDING_STOPPED)
+    app.run_stopped_by_three_failures()
 
     run_to_its_end(app, app.click_retry, constants.TITLE_SENDING_STOPPED)
     assert on_offer(app) == [RESUME, retry(3)]
 
     outlook.accept_everything()
-    if why == "Outlook not connected":
-        assert len(outlook.items) == 2  # none but those of the run before the restart
-        app.connect_outlook()
     assert refused(app, app.click_resume, constants.TITLE_RESUME_FAILED) == NOT_IN_THE_LIST
     assert handed(outlook) == flow_emails([0, 1])
     assert record(app) == still_open(planned=[2, 3, 4], sent=[], failed=[2, 3, 4])
-
-
-# =============================================================================
-# G46: RESUME WORKS BEFORE OUTLOOK IS CONNECTED
-# =============================================================================
-@pins_today(gap="G46", closes_in="1.1")
-def test_today_g46_resume_before_outlook_connects_marks_clients_failed(app, outlook):
-    """
-    pins today's behaviour — G46; change only through the Brief.
-    Without a connection Start is greyed out, but not Resume: each click notes three more clients as failed, although
-    Outlook was never asked.
-    """
-    app.ready_to_send()
-    app = start_again_without_outlook(app)
-    assert not can_start(app)
-    assert on_offer(app) == [RESUME]
-
-    for rows, failed_so_far in (([2, 3, 4], 3), ([5, 6, 7], 6)):
-        run_to_its_end(app, app.click_resume, constants.TITLE_SENDING_STOPPED)
-        failures = [line for line in app.progress_lines() if line.startswith("✗ Failed: ")]
-        assert failures == [f"✗ Failed: {FLOW_CLIENTS[row].address} - Outlook not initialized" for row in rows]
-        assert on_offer(app) == [RESUME, retry(failed_so_far)]
-        assert app.online_text() == "⚠ Outlook not available — click Refresh to retry"
-        assert can_start(app)
-
-    assert refused(app, app.click_resume, constants.TITLE_RESUME_FAILED) == NOT_IN_THE_LIST
-    assert len(outlook.items) == 2  # none but those of the run before the restart
-    assert record(app) == still_open(planned=ALL_EIGHT, sent=[0, 1], failed=[2, 3, 4, 5, 6, 7])
-
-
-@pins_today(gap="G46", closes_in="1.1")
-def test_today_g46_clients_marked_early_are_never_sent(app, outlook):
-    """
-    pins today's behaviour — G46; change only through the Brief.
-    After one click that came too early, and once Outlook is connected, Resume leaves out the three clients it has noted
-    as failed, and closes the run.
-    """
-    app.ready_to_send()
-    app = start_again_without_outlook(app)
-    run_to_its_end(app, app.click_resume, constants.TITLE_SENDING_STOPPED)
-    outlook.allow_connection()
-    app.connect_outlook()
-
-    box = run_to_its_end(app, app.click_resume)
-
-    assert handed(outlook) == flow_emails([0, 1]) + flow_emails([5, 6, 7])
-    assert box.text == successfully_sent(3)
-    assert on_offer(app) == []
-    assert record(app) == closed(planned=ALL_EIGHT, sent=[0, 1, 5, 6, 7], failed=[2, 3, 4])
-
-
-@pins_today(gap="G46", closes_in="1.1")
-def test_today_g46_start_becomes_clickable_during_a_run(app, outlook, dialogs):
-    """
-    pins today's behaviour — G46; change only through the Brief.
-    Outlook connects in the middle of a run that Resume has begun too early: Start can be clicked then, and a second run
-    goes to everyone on top of the first.
-    """
-    app.ready_to_send()
-    app.run_cancelled_after(2)
-    connection = outlook.hold_connection()
-    app = app.restart("yes")
-    app.open_send_tab()
-    park = app.park_at_pause(1)
-    app.click_resume()
-    park.wait_until_reached()
-    first_run = app.worker
-    assert not can_start(app)
-
-    connection.release()
-    app.wait_connection_end()
-    assert can_start(app)
-    assert first_run.isRunning()
-
-    of_the_second = run_to_its_end(app, app.click_start)
-    park.release()
-    of_the_first = app.wait_run_end(constants.TITLE_COMPLETE_WITH_ERRORS, worker=first_run)
-
-    assert last_question_of_start(dialogs) == SURE_TO_SEND_ALL_EIGHT
-    assert handed(outlook) == flow_emails([0, 1]) + flow_emails(ALL_EIGHT) + flow_emails([3, 4, 5, 6, 7])
-    assert f"✗ Failed: {CHANDRA.address} - Outlook not initialized" in app.progress_history()
-    assert (of_the_second.text, of_the_first.text) == (successfully_sent(8), with_errors(sent=5, failed=1))
-    assert record(app) == closed(planned=ALL_EIGHT, sent=ALL_EIGHT)
-
-
-# =============================================================================
-# G47: THE BUTTON RETRY FAILED OUTLIVES ITS CAMPAIGN
-# =============================================================================
-def add_a_sheet_with_the_other_list(book):
-    """The flow list gets a second sheet that holds the clients of the other list."""
-    sheet = book.create_sheet("Second")
-    for row in (HEADINGS, *OTHER_CLIENTS):
-        sheet.append(row)
-
-
-RETRY_REACHES_ANOTHER_LIST = pins_today(gap="G47", closes_in="1.1")
-
-
-@pytest.mark.parametrize(
-    "how",
-    [
-        pytest.param("new session", marks=RETRY_REACHES_ANOTHER_LIST),
-        pytest.param("another file", marks=RETRY_REACHES_ANOTHER_LIST),
-        pytest.param("profile", marks=RETRY_REACHES_ANOTHER_LIST),
-        pytest.param("another sheet", marks=pins_today(gap="G47", closes_in="1.1", note="question 8")),
-    ],
-)
-def test_today_g47_leftover_retry_button_sends_new_lists_rows(how, app, office, outlook):
-    """
-    pins today's behaviour — G47; change only through the Brief.
-    Two emails of a run have failed, then another list is opened: the button and the old lines are still there, and one
-    click sends to whoever stands in the two rows now.
-    """
-    if how == "another sheet":
-        office.edit_workbook(office.flow_list, add_a_sheet_with_the_other_list)
-    app.ready_to_send()
-    app.run_with_failures()
-    old_lines = app.progress_lines()
-
-    if how == "new session":
-        app.new_session()
-        app.browse_list(office.other_list)
-        app.compose(office.other_subject, office.other_body)
-        app.set_attachments([office.other_notice], office.other_folder)
-    elif how == "another file":
-        app.browse_list(office.other_list)
-    elif how == "profile":
-        app.load_profile(office.other_profile)
-    else:
-        app.choose_sheet("Second")
-    app.open_send_tab()
-    assert on_offer(app) == [retry(2)]
-    assert app.progress_lines() == old_lines
-
-    box = run_to_its_end(app, app.click_retry)
-
-    if how in ("new session", "profile"):
-        to_the_wrong_clients = other_emails([1, 4])
-    else:  # the letter and the notice of the flow campaign, and no file of their own
-        to_the_wrong_clients = [
-            flow_email(OTHER_CLIENTS[row])._replace(files=[constants.NOTICE_FILE]) for row in (1, 4)
-        ]
-    assert handed(outlook) == flow_emails([0, 2, 3, 5, 6, 7]) + to_the_wrong_clients
-    assert box.text == successfully_sent(2)
-    assert record(app) == closed(planned=[1, 4], sent=[1, 4])
-
-
-@pins_today(gap="G47", closes_in="1.1")
-def test_today_g47_leftover_retry_button_without_such_rows(app, office, outlook):
-    """
-    pins today's behaviour — G47; change only through the Brief.
-    In the new list nobody is ticked in the two old rows: the button says that there is nothing to retry and goes away,
-    although the record still names two failed clients.
-    """
-    app.ready_to_send()
-    app.run_with_failures()
-    app.browse_list(office.other_list)
-    app.tick([0])
-    app.open_send_tab()
-
-    assert refused(app, app.click_retry, constants.TITLE_NOTHING_TO_RETRY) == "No failed recipients found."
-
-    assert handed(outlook) == flow_emails([0, 2, 3, 5, 6, 7])
-    assert on_offer(app) == []
-    assert record(app) == closed(planned=ALL_EIGHT, sent=[0, 2, 3, 5, 6, 7], failed=[1, 4])
-
-
-# =============================================================================
-# G48: THE SEND TAB KEEPS THE EMAILS OF AN EARLIER CAMPAIGN
-# =============================================================================
-@pins_today(gap="G48", closes_in="1.1")
-def test_today_g48_start_after_load_profile_sends_previous_campaign(app, office, outlook, dialogs):
-    """
-    pins today's behaviour — G48; change only through the Brief.
-    A profile is loaded while the Send tab is in front: the window holds the new campaign, but Start still sends the old
-    one to the old clients.
-    """
-    app.ready_to_send()
-    app.load_profile(office.other_profile)
-    assert app.window.tab_widget.currentWidget() is app.send_tab
-    assert app.ticked() == [0, 1, 2, 3, 4]
-    assert app.before_sending()[0] == "Recipients: 8"
-
-    run_to_its_end(app, app.click_start)
-
-    assert last_question_of_start(dialogs) == SURE_TO_SEND_ALL_EIGHT
-    assert handed(outlook) == flow_emails(ALL_EIGHT)
-    assert record(app) == closed(planned=ALL_EIGHT, sent=ALL_EIGHT)
-
-
-def first_email_as_a_test():
-    """What Send Test Email First sends: the email of the first client, to the own mailbox and with [TEST] in front."""
-    email = flow_email(ASHA)
-    return email._replace(to=OFFICE_ADDRESS, subject=f"[TEST] {email.subject}")
-
-
-@pins_today(gap="G48", closes_in="1.1")
-@pytest.mark.parametrize(
-    "what",
-    [
-        "Start during the load",
-        "Start after it",
-        "Resume during the load",
-        "Retry during the load",
-        "test email during the load",
-    ],
-)
-def test_today_g48_send_tab_opened_while_a_list_is_loading(what, app, office, outlook, dialogs):
-    """
-    pins today's behaviour — G48; change only through the Brief.
-    The Send tab is opened while another list is still being read: it makes its emails for the old list, keeps them when
-    the new one is there, and every button sends them.
-    """
-    app.ready_to_send()
-    click = app.click_start
-    if what.startswith(("Resume", "Retry")):
-        click = leave_somebody_waiting(app, what.split()[0].lower())
-    sent_before = len(handed(outlook))
-    load = app.hold_next_load()
-    app.browse_list(office.other_list, wait=False)
-    load.wait_until_reached()
-    app.open_send_tab()
-
-    if what == "Start after it":
-        load.release()
-        app.wait_for_reads()
-    if what == "test email during the load":
-        app.click_test_email()
-        app.wait_test_email_end()
-    else:
-        run_to_its_end(app, click)
-    load.release()
-    app.wait_for_reads()
-
-    expected = {
-        "Resume during the load": flow_emails([2, 3, 4, 5, 6, 7]),
-        "Retry during the load": flow_emails([1, 4]),
-        "test email during the load": [first_email_as_a_test()],
-    }.get(what, flow_emails(ALL_EIGHT))
-    assert handed(outlook)[sent_before:] == expected
-    if what.startswith("Start"):
-        assert last_question_of_start(dialogs) == SURE_TO_SEND_ALL_EIGHT
-        assert record(app) == closed(planned=ALL_EIGHT, sent=ALL_EIGHT)
-    assert app.set_up()["rows"] == office.other_clients
-    assert app.ticked() == [0, 1, 2, 3, 4]
-    assert [email.to for email in app.emails()] == [[client.address] for client in FLOW_CLIENTS]
-
-
-@pins_today(gap="G48", closes_in="1.1")
-@pytest.mark.parametrize("button", ["resume", "retry", "test email"])
-def test_today_g48_corrected_letter_of_a_profile_is_not_used(button, app, office, outlook):
-    """
-    pins today's behaviour — G48; change only through the Brief.
-    A profile with the corrected letter is loaded while the Send tab is in front: Compose shows the correction, but
-    Resume, Retry and the test email send the old letter.
-    """
-    app.ready_to_send()
-    if button != "test email":
-        click = leave_somebody_waiting(app, button)
-    sent_before = len(handed(outlook))
-    corrected = office.write_profile(
-        "corrected.json",
-        workbook=office.flow_list,
-        subject="Corrected return for {Client Name}",
-        body=office.flow_body,
-        everyone=[office.notice_file],
-        client_folder=office.flow_folder,
-    )
-    app.load_profile(corrected)
-    assert app.set_up()["subject"] == "Corrected return for {Client Name}"
-
-    if button == "test email":
-        app.click_test_email()
-        app.wait_test_email_end()
-        expected = [first_email_as_a_test()]
-    else:
-        run_to_its_end(app, click)
-        expected = flow_emails([2, 3, 4, 5, 6, 7] if button == "resume" else [1, 4])
-    assert handed(outlook)[sent_before:] == expected
-
-
-# =============================================================================
-# G70: THE SESSION IS NOT SAVED WHEN A RUN STARTS
-# =============================================================================
-@pins_today(gap="G70", closes_in="1.1")
-def test_today_g70_session_not_saved_when_a_run_starts_or_ends(app):
-    """
-    pins today's behaviour — G70; change only through the Brief.
-    Neither the start nor the end of a run saves the session, and the automatic save rests meanwhile; only the person's
-    own Save Session does it.
-    """
-    app.ready_to_send()
-    park = app.park_at_pause(2)
-    app.click_start()
-    assert app.session() is None
-    park.wait_until_reached()
-    app.fire_auto_save()
-    assert app.session() is None
-
-    park.release()
-    app.wait_run_end()
-    assert app.session() is None
-
-    app.save_session()
-    assert app.session()["selected_recipients"] == list(ALL_EIGHT)
-
-
-@pins_today(gap="G70", closes_in="1.1")
-def test_today_g70_after_a_crash_an_older_campaign_continues(app, outlook):
-    """
-    pins today's behaviour — G70; change only through the Brief.
-    The app dies during a run: Restore brings back the session of before, and Resume goes on with its older letter and
-    its fewer ticks.
-    """
-    app.ready_to_send()
-    app.compose(subject="OLD return for {Client Name}")
-    app.tick([0, 1, 2, 3, 4, 5])
-    app.save_session()
-    app.compose(subject="NEW return for {Client Name}")
-    app.tick_all()
-    app.open_send_tab()
-    park = app.park_at_pause(2)
-    app.click_start()
-    park.wait_until_reached()
-
-    app = app.kill_and_restart("yes")
-    app.open_send_tab()
-    box = run_to_its_end(app, app.click_resume)
-
-    new = [flow_email(client)._replace(subject=f"NEW return for {client.name}") for client in (ASHA, BHARAT)]
-    old = [
-        flow_email(client)._replace(subject=f"OLD return for {client.name}")
-        for client in (CHANDRA, DEEPAK, ESHAN, FARIDA)
-    ]
-    assert handed(outlook) == new + old
-    assert box.text == successfully_sent(4)
-    assert record(app) == closed(planned=ALL_EIGHT, sent=[0, 1, 2, 3, 4, 5])
 
 
 # =============================================================================
@@ -1226,41 +712,6 @@ def test_today_g143_unreadable_progress_file_is_passed_over(app, outlook, dialog
 
 
 # =============================================================================
-# G73: A PREVIEW RUN IS REPORTED IN THE WORDS OF A REAL ONE
-# =============================================================================
-@pins_today(gap="G73", closes_in="1.1")
-def test_today_g73_preview_run_is_reported_as_sent(app, outlook, dialogs):
-    """
-    pins today's behaviour — G73; change only through the Brief.
-    In Preview mode nothing is sent, but the progress list, the status, the box at the end and the app's log all say
-    that it was.
-    """
-    app.ready_to_send()
-    app.set_preview_mode(True)
-
-    box = run_to_its_end(app, app.click_start)
-
-    assert dialogs.titles() == [constants.TITLE_CONFIRM_DISPLAY, constants.TITLE_COMPLETE]
-    assert displayed(outlook) == flow_emails(ALL_EIGHT)
-    assert handed(outlook) == []
-    assert app.progress_lines() == [
-        "ℹ Starting: Displaying emails",
-        *(f"✓ Sent to: {client.address}" for client in FLOW_CLIENTS),
-        "✓ Completed: Email sending (8 successful)",
-    ]
-    assert app.progress_summary() == "Done: 8/8"
-    assert app.status_text() == "Complete: 8 sent, 0 failed"
-    assert box.text == successfully_sent(8)
-    for message in (
-        *(f"Checkpoint: sent #{row + 1} to {FLOW_CLIENTS[row].address}" for row in ALL_EIGHT),
-        "Batch complete: 8 sent, 0 failed, cancelled=False",
-        "Session complete: 8/8 sent, 0 failed",
-    ):
-        assert len([line for line in app.app_log() if line.endswith(f" - {message}")]) == 1, message
-    assert record(app) == closed(planned=ALL_EIGHT, sent=ALL_EIGHT)
-
-
-# =============================================================================
 # G74: RESUME LEAVES OUT WHOEVER IS NOT TICKED, AND CLOSES THE RUN
 # =============================================================================
 @pins_today(gap="G74", closes_in="1.2")
@@ -1268,8 +719,8 @@ def test_today_g73_preview_run_is_reported_as_sent(app, outlook, dialogs):
 def test_today_g74_resume_sends_only_ticked_waiting_clients_then_closes_run(why, app, office, outlook, dialogs):
     """
     pins today's behaviour — G74; change only through the Brief.
-    Two of the waiting clients are not on the screen when Resume is clicked: they get nothing, nobody says so, and when
-    they are back the run is not on offer any more.
+    Two of the waiting clients are not on the screen when Resume is clicked: they get nothing, and when they are back
+    the run is not on offer any more. (From 1.1 on the question says how many are left out, but not who they are.)
     """
     app.ready_to_send()
     app.run_cancelled_after(2)
@@ -1396,28 +847,6 @@ def test_today_g75_retry_of_some_failed_clients_forgets_the_others(app, outlook)
     assert on_offer(app) == []
 
 
-@pins_today(gap="G3", closes_in="1.1")
-@pins_today(gap="G75", closes_in="1.2")
-def test_today_g75_look_in_preview_mode_forgets_the_failed_clients(app, outlook):
-    """
-    pins today's behaviour — G75; change only through the Brief.
-    (Not in the plan; it pins G3 as well.) After a run with two failures somebody looks at the emails in Preview mode:
-    from then on the record says that all eight were sent, and Retry is gone. The two clients got nothing.
-    """
-    app.ready_to_send()
-    app.run_with_failures()
-    outlook.accept_everything()
-    app.set_preview_mode(True)
-    run_to_its_end(app, app.click_start)
-    app.set_preview_mode(False)
-    app.open_send_tab()
-
-    assert displayed(outlook) == flow_emails(ALL_EIGHT)
-    assert handed(outlook) == flow_emails([0, 2, 3, 5, 6, 7])
-    assert record(app) == closed(planned=ALL_EIGHT, sent=ALL_EIGHT)
-    assert on_offer(app) == []
-
-
 # =============================================================================
 # G76: WITH NOBODY LEFT WAITING, RESUME GIVES AN UNTRUE REASON
 # =============================================================================
@@ -1456,43 +885,6 @@ def test_today_g76_resume_with_only_failed_left_gives_untrue_reason(why, app, of
     assert app.progress_lines()[-1] == unfinished_run(f"{len(sent)}/{len(sent + failed)}")
     assert on_offer(app) == [RESUME, retry(3)]
     assert record(app) == still_open(planned=sent + failed, sent=sent, failed=failed)
-
-
-# =============================================================================
-# G78: COMING BACK TO THE SEND TAB DURING A RUN REPLACES ITS LIST
-# =============================================================================
-@pins_today(gap="G78", closes_in="1.1")
-@pytest.mark.parametrize("ticks", ["failed client unticked", "ticks unchanged", "nobody ticked"])
-def test_today_g78_reopening_send_tab_during_a_run_replaces_its_list(ticks, app, outlook):
-    """
-    pins today's behaviour — G78; change only through the Brief.
-    The run goes on with its own eight, but the tab speaks of those ticked now; at the end the box names a button Retry,
-    which is missing when the failed client is not ticked.
-    """
-    app.ready_to_send()
-    outlook.refuse(ASHA.address)
-    park = app.park_at_pause(1)
-    app.click_start()
-    park.wait_until_reached()
-    if ticks == "failed client unticked":
-        app.tick([1, 2, 3, 4, 5, 6, 7])
-    elif ticks == "nobody ticked":
-        app.tick([])
-    app.open_send_tab()
-
-    ticked = {"failed client unticked": 7, "ticks unchanged": 8, "nobody ticked": 0}[ticks]
-    assert app.status_text() == f"Ready: {ticked} emails to send"
-    assert app.before_sending()[0] == f"Recipients: {ticked}"
-    assert app.progress_lines()[-1] == unfinished_run("0/8")
-    assert on_offer(app) == [RESUME]
-    assert (can_start(app), app.buttons()["cancel"]["enabled"]) == (False, True)
-
-    park.release()
-    box = app.wait_run_end(constants.TITLE_COMPLETE_WITH_ERRORS)
-    assert handed(outlook) == flow_emails([1, 2, 3, 4, 5, 6, 7])
-    assert box.text == with_errors(sent=7, failed=1)
-    assert on_offer(app) == ([retry(1)] if ticks == "ticks unchanged" else [])
-    assert record(app) == closed(planned=ALL_EIGHT, sent=[1, 2, 3, 4, 5, 6, 7], failed=[0])
 
 
 # =============================================================================
@@ -1567,14 +959,13 @@ def test_today_g129_end_message_and_retry_button_disagree(app, outlook):
 
 
 # =============================================================================
-# G145 AND G146: WHAT ANOTHER START, OR A LOOK IN PREVIEW MODE, DOES TO A STOPPED RUN
+# G145: WHAT ANOTHER START DOES TO A STOPPED RUN
 # =============================================================================
 @pytest.mark.parametrize(
     "what",
     [
         pytest.param("another list", marks=pins_today(gap="G145", closes_in="1.2")),
         pytest.param("a few clients", marks=pins_today(gap="G145", closes_in="1.2", note="new question")),
-        pytest.param("preview mode", marks=pins_today(gap="G145", closes_in="1.1")),
     ],
 )
 def test_today_g145_any_other_start_forgets_the_waiting_clients(what, app, outlook, dialogs):
@@ -1590,7 +981,6 @@ def test_today_g145_any_other_start_forgets_the_waiting_clients(what, app, outlo
     if what == "another list":
         app.ready_to_send("other")
     else:
-        app.set_preview_mode(what == "preview mode")
         app.tick([7])
         app.open_send_tab()
     run_to_its_end(app, app.click_start)
@@ -1600,7 +990,6 @@ def test_today_g145_any_other_start_forgets_the_waiting_clients(what, app, outlo
     if what == "another list":
         app.ready_to_send()
     else:
-        app.set_preview_mode(False)
         app.tick_all()
         app.open_send_tab()
     assert on_offer(app) == []
@@ -1610,73 +999,8 @@ def test_today_g145_any_other_start_forgets_the_waiting_clients(what, app, outlo
 
     run_to_its_end(app, app.click_start)
     assert last_question_of_start(dialogs) == SURE_TO_SEND_ALL_EIGHT
-    sent_in_between = {"another list": other_emails(ALL_FIVE), "a few clients": flow_emails([7])}.get(what, [])
+    sent_in_between = other_emails(ALL_FIVE) if what == "another list" else flow_emails([7])
     assert handed(outlook) == flow_emails([0, 1]) + sent_in_between + flow_emails(ALL_EIGHT)
-    assert displayed(outlook) == (flow_emails([7]) if what == "preview mode" else [])
-
-
-@pins_today(gap="G145", closes_in="1.1")
-def test_today_g145_preview_look_after_a_stop_makes_resume_send_twice(app, outlook):
-    """
-    pins today's behaviour — G145; change only through the Brief.
-    After a stop somebody looks at the first email in Preview mode: Resume then goes on from that look, and three
-    clients get their email a second time.
-    """
-    app.ready_to_send()
-    app.run_cancelled_after(4)
-    app.set_preview_mode(True)
-    app.run_cancelled_after(1)
-    assert record(app) == still_open(planned=ALL_EIGHT, sent=[0])
-    app.set_preview_mode(False)
-
-    box = run_to_its_end(app, app.click_resume)
-
-    assert displayed(outlook) == flow_emails([0])
-    assert handed(outlook) == flow_emails([0, 1, 2, 3]) + flow_emails([1, 2, 3, 4, 5, 6, 7])
-    assert box.text == successfully_sent(7)
-    assert record(app) == closed(planned=ALL_EIGHT, sent=ALL_EIGHT)
-
-
-@pins_today(gap="G146", closes_in="1.1")
-def test_today_g146_preview_run_continued_after_a_restart_really_sends(app, outlook, dialogs):
-    """
-    pins today's behaviour — G146; change only through the Brief.
-    A run that was only a look is continued after a restart: Preview mode is not ticked any more, and one click sends
-    six real emails without a question.
-    """
-    app.ready_to_send()
-    app.set_preview_mode(True)
-    app.run_cancelled_after(2)
-    app = app.restart("yes")
-    app.open_send_tab()
-    assert app.buttons()["preview"]["text"] == "unticked"
-    boxes_before = len(dialogs.shown)
-
-    app.click_resume()
-
-    assert dialogs.titles()[boxes_before:] == []  # no question
-    assert app.wait_run_end().text == successfully_sent(6)
-    assert displayed(outlook) == flow_emails([0, 1])
-    assert handed(outlook) == flow_emails([2, 3, 4, 5, 6, 7])
-    assert record(app) == closed(planned=ALL_EIGHT, sent=ALL_EIGHT)
-
-
-@pins_today(gap="G146", closes_in="1.1")
-def test_preview_run_continued_in_the_same_sitting_only_displays(app, outlook):
-    """
-    pins today's behaviour — G146; change only through the Brief.
-    The counterpart of the check above: without a restart Preview mode is still ticked, and Resume only displays the
-    rest. From 1.1 on a look leaves nothing to resume.
-    """
-    app.ready_to_send()
-    app.set_preview_mode(True)
-    app.run_cancelled_after(2)
-
-    run_to_its_end(app, app.click_resume)
-
-    assert displayed(outlook) == flow_emails([0, 1]) + flow_emails([2, 3, 4, 5, 6, 7])
-    assert handed(outlook) == []
-    assert record(app) == closed(planned=ALL_EIGHT, sent=ALL_EIGHT)
 
 
 # =============================================================================
@@ -1728,20 +1052,6 @@ def test_waiting_clients_can_be_resumed_after_a_look_at_another_list(meanwhile, 
     assert record(app) == closed(planned=ALL_EIGHT, sent=ALL_EIGHT)
 
 
-def test_failed_clients_can_be_retried_after_a_look_at_another_list(app, outlook):
-    """[Check] 2.3, point 12: another campaign is set up and left again; Retry still reaches the right two clients."""
-    app.ready_to_send()
-    app.run_with_failures()
-    outlook.accept_everything()
-    app.ready_to_send("other")
-    app.ready_to_send()
-    assert on_offer(app) == [retry(2)]
-
-    run_to_its_end(app, app.click_retry)
-
-    assert handed(outlook) == flow_emails([0, 2, 3, 5, 6, 7]) + flow_emails([1, 4])
-
-
 def test_client_left_by_a_cancelled_retry_stays_on_offer(app, outlook):
     """
     C3, C5 (not in the plan): Retry is cancelled after the first of two clients; the other one is still on offer, by one
@@ -1779,6 +1089,33 @@ def test_only_who_failed_again_is_retried_a_second_time(app, outlook):
 
     assert handed(outlook) == flow_emails([0, 2, 3, 5, 6, 7]) + flow_emails([1]) + flow_emails([4])
     assert on_offer(app) == []
+
+
+def test_second_stop_leaves_both_groups_on_offer(app, outlook):
+    """
+    R32, R33 (not in the plan; point 181 of 0.1): Resume is stopped as well, by three other clients. The list names
+    these three, Retry counts all six, and Resume is still there for the two who were not tried.
+    """
+    app.ready_to_send()
+    app.run_stopped_by_three_failures([0, 1, 2])
+    refused_now = (DEEPAK, ESHAN, FARIDA)
+    for client in refused_now:
+        outlook.refuse(client.address)
+
+    run_to_its_end(app, app.click_resume, constants.TITLE_SENDING_STOPPED)
+
+    failures = [line for line in app.progress_lines() if line.startswith("✗ Failed: ")]
+    made_up = constants.REFUSED_EMAIL
+    assert failures[-3:] == [f"✗ Failed: {client.address} - Error: {made_up}" for client in refused_now]
+    assert on_offer(app) == [RESUME, retry(6)]
+    assert handed(outlook) == []
+    assert record(app) == still_open(planned=ALL_EIGHT, sent=[], failed=[0, 1, 2, 3, 4, 5])
+
+
+def first_email_as_a_test():
+    """What Send Test Email First sends: the email of the first client, to the own mailbox and with [TEST] in front."""
+    email = flow_email(ASHA)
+    return email._replace(to=OFFICE_ADDRESS, subject=f"[TEST] {email.subject}")
 
 
 def test_test_email_leaves_a_stopped_run_alone(app, outlook):

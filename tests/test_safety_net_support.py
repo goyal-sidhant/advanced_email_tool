@@ -8,6 +8,7 @@ CONTAINS:
 - the tables of the made-up office, typed a second time from Section 9 of the plan
 - the checks of Section 10.3, in its order
 - checks the plan does not name, for the names of Section 8 that no row of 10.3 uses
+- at the end, what sub-phase 1.1 has brought to the helpers (Section 10.1 of its own plan)
 
 DEPENDS ON:
 - tests/conftest.py → the fixtures `app`, `office`, `outlook`, `dialogs`, `data_folder`, `gate`
@@ -22,6 +23,8 @@ HOW TO READ IT:
   Send tab in front. A row is the place of a client in the list, counted from 0.
 - These checks prove the helpers, not the app. Where one meets a known fault of the app all the same, it carries the
   marker pins_today.
+- A number such as 8.6 is a section of the plan of 0.1; those at the end name the rules of the plan of 1.1 (P51, P61),
+  the author's answers (Q34) and the contracts (C30).
 
 CHANGE LOG:
 | Date       | Change  | Why                                   |
@@ -36,6 +39,10 @@ CHANGE LOG:
 |            |         | will repair                           |
 | 28-12-2026 | Changed | What Codex found (step .7): one more  |
 |            |         | check, for the made-up office         |
+| 02-01-2027 | Changed | Sub-phase 1.1: what its checks lean   |
+|            |         | on. From now on nothing of a folder   |
+|            |         | counts before it has been read, and   |
+|            |         | closing finishes the email in hand    |
 """
 
 # Group 1: Python standard library
@@ -45,6 +52,7 @@ import json
 import os
 import re
 import shutil
+import sys
 import threading
 import time
 import zipfile
@@ -54,15 +62,18 @@ from pathlib import Path
 # Group 2: Third-party libraries
 import openpyxl
 import pytest
-from PyQt5.QtCore import QObject, Qt, QThread, pyqtSignal
+from PyQt5.QtCore import QObject, Qt, QThread, QTimer, pyqtSignal
+from PyQt5.QtTest import QTest
 from PyQt5.QtWidgets import (
     QAction,
     QCheckBox,
+    QColorDialog,
     QComboBox,
     QGroupBox,
     QLabel,
     QLineEdit,
     QListWidget,
+    QMessageBox,
     QPushButton,
     QTextBrowser,
     QVBoxLayout,
@@ -798,23 +809,19 @@ def test_driver_parks_at_a_pause(beside_it, app, office, outlook, dialogs, monke
     assert beside.pauses() == [1] * 4
 
 
-CLOSED_DURING_A_RUN = pins_today(gap="G10", closes_in="1.1", note="question 4")
-
-
 @pytest.mark.parametrize(
     "how, at",
     [
         pytest.param("kill", "parked", id="kill parked"),
         pytest.param("kill", "in hand", id="kill with an email in hand"),
-        pytest.param("restart", "parked", id="restart parked", marks=CLOSED_DURING_A_RUN),
-        pytest.param("restart", "in hand", id="restart with an email in hand", marks=CLOSED_DURING_A_RUN),
+        pytest.param("restart", "parked", id="restart parked"),
+        pytest.param("restart", "in hand", id="restart with an email in hand"),
     ],
 )
 def test_restart_and_kill_differ(how, at, app, outlook, dialogs, data_folder):
     """
-    8.6: a kill leaves the saved files as they were and asks nothing; a normal close saves the session. An email in
-    hand goes out in both, once, and nothing after it. (The two restarts pin today's behaviour — G10; change only
-    through the Brief: the window can be closed during a run.)
+    8.6, C30: a kill leaves the saved files as they were and asks nothing; a normal close saves the session. An email in
+    hand goes out in both, once, and nothing after it: closing finishes it and notes it first, a death notes nothing.
     """
     app.window.show()  # as after a restart: otherwise it would be hidden anyway
     app.ready_to_send()
@@ -845,9 +852,10 @@ def test_restart_and_kill_differ(how, at, app, outlook, dialogs, data_folder):
     assert app.window.isHidden()
     assert again.window.isVisible()
     assert again.window is not app.window
-    record = again.run_record()
-    assert (record["open"], record["sent"], record["failed"]) == (True, [0, 1], [])
     assert outlook.sent_to() == FLOW_ADDRESSES[: 2 if at == "parked" else 3]
+    record = again.run_record()
+    is_noted = how == "restart" and at == "in hand"
+    assert (record["open"], record["sent"], record["failed"]) == (True, [0, 1, 2] if is_noted else [0, 1], [])
 
 
 def test_only_progress_saves_fail_when_told(app, data_folder):
@@ -931,6 +939,7 @@ def places_of_the_app():
     from core import attachment_matcher
     from core.excel_handler import ExcelHandler
     from core.outlook_sender import OutlookSender
+    from ui.main_window import MainWindow
     from utils import file_utils
 
     pause = vars(OutlookSender)["_interruptible_sleep"]
@@ -940,6 +949,7 @@ def places_of_the_app():
         "the reading of a workbook": ExcelHandler.load_file,
         "the reading of a workbook from a later row": ExcelHandler.load_file_with_offset,
         "the reading of a folder": attachment_matcher.scan_directory,
+        "the end of the program": getattr(MainWindow, "_end_program", None),  # None in version 1.8.0
     } | {f"Python's own os.{name}": getattr(os, name) for name in ("replace", "rename", "remove", "unlink")}
 
 
@@ -1003,10 +1013,8 @@ def test_readings_wait_at_their_hold(what, app, office, monkeypatch):
     hold = app.hold_next_scan(after_files) if after_files else app.hold_next_scan()
     app.rescan()
     assert hold.reached
-    app.open_send_tab()
     assert folder_line.text() == "Scanning..."
-    own_files = {row: [f"{201 + row}_GSTR3B.pdf"] if row < after_files else [] for row in ALL_EIGHT}
-    assert file_names_of_all(app) == {row: ["Office_Notice.pdf", *own_files[row]] for row in ALL_EIGHT}
+    assert app.files_taken_in() == [f"{201 + row}_GSTR3B.pdf" for row in range(after_files)]
 
     hold.release()
     app.wait_for_reads()
@@ -1450,6 +1458,8 @@ def test_close_knows_by_itself_whether_a_run_goes(what, app, dialogs, monkeypatc
     if is_wrong:
         park.release()
         app.wait_run_end()
+    else:
+        park.release_soon()  # from 1.1 on the app waits for the thread of its run before it closes (P61)
     monkeypatch.setattr(type(app.send_tab), "is_sending", lambda _tab: is_wrong)
 
     has_closed = app.close_normally()
@@ -1645,6 +1655,7 @@ def test_fixtures_give_an_empty_office_window(app, office, outlook, dialogs, tmp
     assert app.emails() == app.progress_lines() == dialogs.shown == outlook.items == outlook.connection_threads == []
     assert (app.worker, app.run_record(), app.checkpoint(), app.session()) == (None,) * 4
     assert not app.buttons()["start"]["enabled"]
+    assert (app.has_closed, app.ended_at_once, app.close_wait_runs, app.files_taken_in()) == (False, False, False, [])
 
 
 @pytest.mark.parametrize("which", ["other", "golden or", "golden and"])
@@ -2013,6 +2024,18 @@ MISTAKES = {
         lambda app, *_: (app.window.tab_widget.setTabVisible(4, False), app.preview(0)),
         "Nobody could go to the Preview tab now: it is greyed out or not shown",
     ),
+    "a file the Excel tab does not take": (
+        lambda app, office, *_: app.load_list(office.notice_file),
+        "Nobody could drop Office_Notice.pdf now: the Excel tab does not take it",
+    ),
+    "a clock of closing that stands still": (
+        lambda app, *_: app.fire_close_wait(),
+        "The window does not wait for the email in hand: no clock of closing runs",
+    ),
+    "a kind of worker that is not there": (
+        lambda app, *_: app.hold_after_result("excel"),
+        "`excel` is none of ['connection', 'folder', 'run', 'test email', 'workbook']",
+    ),
 }
 
 
@@ -2154,6 +2177,8 @@ STEPS_IN_THE_OLD_WINDOW = {
     "Preview": lambda app, _office: app.preview(0),
     "the menu": lambda app, _office: app.save_session(),
     "a close": lambda app, _office: app.close_normally(),
+    "the end of a close": lambda app, _office: app.wait_until_closed(),
+    "the clock of closing": lambda app, _office: app.fire_close_wait(),
     "a restart": lambda app, _office: app.restart("yes"),
     "a death": lambda app, _office: app.kill_and_restart(None),
 }
@@ -2178,13 +2203,14 @@ def test_nobody_can_go_on_in_a_window_that_has_ended(app, office):
     assert app.set_up() == before  # it can still be read
 
 
-def test_restart_after_a_close_only_starts_the_app_again(app, office):
+@pytest.mark.parametrize("closed_by", ["the driver", "the test itself"])
+def test_restart_after_a_close_only_starts_the_app_again(closed_by, app, office):
     """8.6: so a check can change something while the app is closed; closed twice, the app would save over it."""
     import config
 
     app.load_list(office.flow_list)
     app.compose(subject="Typed before the close")
-    assert app.close_normally()
+    assert app.close_normally() if closed_by == "the driver" else app.window.close()
     session = app.session() | {"subject_template": "Changed while the app was closed"}
     (config.SESSIONS_DIR / config.SESSION_FILE).write_text(json.dumps(session), encoding="utf-8")
 
@@ -2346,6 +2372,13 @@ def test_button_in_a_hidden_part_is_not_shown(app):
     assert not app.buttons()["test"]["shown"]
 
 
+def test_refresh_beside_the_mailbox_is_one_of_the_buttons(app):
+    """Q29: during a run only Cancel can be clicked; for that the driver names every button of the tab, this one too."""
+    assert app.buttons()["refresh"] == {"shown": True, "enabled": True, "text": "Refresh"}
+    app.send_tab.refresh_accounts_btn.setEnabled(False)
+    assert app.buttons()["refresh"] == {"shown": True, "enabled": False, "text": "Refresh"}
+
+
 def test_ticks_in_the_app_and_on_screen(app, office):
     """8.6: a search hides rows that stay ticked: ticked() names them all, ticked(on_screen=True) only those seen."""
     app.load_list(office.flow_list)
@@ -2476,6 +2509,29 @@ def test_driver_chooses_an_entry_as_a_person_does(app, outlook):
     ]
 
 
+def test_choice_that_the_app_takes_back_is_told_as_qt_tells_it(qapp):
+    """
+    Q34: after a No the Worksheet box names the old sheet again. Qt looks only then what stands there, and says that
+    this one was chosen: so it is with a key pressed in the box, and so it must be with the driver.
+    """
+    box, heard = QComboBox(), []
+    box.addItems(["Clients", "Second"])
+
+    def put_it_back(_place):
+        box.blockSignals(True)
+        box.setCurrentIndex(0)
+        box.blockSignals(False)
+
+    box.currentIndexChanged.connect(put_it_back)
+    box.activated.connect(lambda place: heard.append(place))
+    box.textActivated.connect(lambda entry: heard.append(entry))
+
+    QTest.keyClick(box, Qt.Key_Down)
+    AppHarness._choose(box, 1)
+
+    assert heard == [0, "Clients"] * 2
+
+
 def test_other_tabs_do_what_their_names_say(app, office, dialogs):
     """8.6: a walk through the names of the first four tabs and the menu that the checks above have not used."""
     def second_sheet_of_three(book):
@@ -2589,8 +2645,7 @@ def test_reading_of_a_small_folder_waits_at_its_end(app):
     hold, later = app.hold_next_scan(after_files=20), app.hold_next_scan()
     app.rescan()
     assert (hold.reached, later.reached) == (True, False)
-    app.open_send_tab()
-    assert file_names_of_all(app) == {row: ["Office_Notice.pdf", f"{201 + row}_GSTR3B.pdf"] for row in ALL_EIGHT}
+    assert app.files_taken_in() == sorted(FLOW_FILES)
     assert folder_line.text() == "Scanning..."
 
     hold.release()
@@ -2607,8 +2662,7 @@ def test_held_folder_hands_out_its_files_by_name(app, office):
     hold = app.hold_next_scan(after_files=3)
     app.browse_folder(folder)
     assert hold.reached
-    taken_in = [name for _, name, _ in app.window.tab_attachments.attachment_matcher.file_index]
-    assert taken_in == ["201_0.pdf", "201_a.pdf", "201_B.pdf"]
+    assert app.files_taken_in() == ["201_0.pdf", "201_a.pdf", "201_B.pdf"]
 
 
 @pytest.mark.parametrize("why", ["no workbook is named", "answered with No"])
@@ -2760,3 +2814,382 @@ def test_worker_of_a_new_kind_ends_with_its_window(app, data_folder):
 
     assert (of_the_window.isRunning(), of_a_tab.isRunning()) == (False, False)
     assert [path.name for path in data_folder.glob("of *.json")] == []
+
+
+# =============================================================================
+# SUB-PHASE 1.1: WHAT ITS CHECKS LEAN ON (its plan, Section 10.1)
+# These prove the helpers, before the app has what they are for. Where a later habit of the app matters, the check gives
+# it to the window itself: so each is green beside version 1.8.0 and beside 1.9.0 alike
+# =============================================================================
+@pytest.mark.parametrize("button", ["resume", "retry"])
+def test_resume_and_retry_answer_their_question(button, app, dialogs):
+    """C4: each click announces its question, and with answer=None nothing. Here the button is joined to it by hand."""
+    app.open_send_tab()
+    title = {"resume": "Confirm Resume", "retry": "Confirm Retry"}[button]
+    widget, replies = getattr(app.send_tab, f"{button}_btn"), []
+    click = app.click_resume if button == "resume" else app.click_retry
+    widget.clicked.disconnect()
+    widget.clicked.connect(lambda: replies.append(QMessageBox.question(None, title, "Made up?")))
+    widget.setEnabled(True)
+    widget.show()
+
+    click()
+    click("no")
+    assert replies == [QMessageBox.Yes, QMessageBox.No]
+
+    widget.clicked.disconnect()
+    click(answer=None)
+    assert dialogs.unused_answers() == []
+
+
+def a_second_sheet(book):
+    """The flow list gets a second sheet with its first three clients."""
+    sheet = book.create_sheet("Second")
+    for row in FLOW_TABLE[:4]:
+        sheet.append(row)
+
+
+# Every step of the driver that opens another list, or may do so
+STEPS_TO_ANOTHER_LIST = {
+    "a dropped file": lambda app, office, answer: app.load_list(office.other_list, answer=answer),
+    "Browse": lambda app, office, answer: app.browse_list(office.other_list, answer=answer),
+    "Worksheet": lambda app, _office, answer: app.choose_sheet("Second", answer=answer),
+    "Apply": lambda app, _office, answer: app.apply_start(2, answer=answer),
+    "Refresh": lambda app, _office, answer: app.refresh_list(answer=answer),
+    "another campaign": lambda app, _office, answer: app.ready_to_send("other", answer=answer),
+}
+
+
+@pytest.mark.parametrize("step", STEPS_TO_ANOTHER_LIST)
+def test_steps_to_another_list_answer_for_failed_clients(step, app, office, dialogs):
+    """Q34: each announces the answer to message 14 when it is given one. Nobody has failed here, so nobody asks."""
+    office.edit_workbook(office.flow_list, a_second_sheet)
+    for answer, announced in ((None, []), ("yes", ["Failed Emails Left"])):
+        app.load_list(office.flow_list)
+        STEPS_TO_ANOTHER_LIST[step](app, office, answer)
+        assert dialogs.take_unused_answers() == announced
+
+
+def test_standard_starts_know_the_boxes_of_preview_mode(app, monkeypatch):
+    """C16: a Preview run ends in boxes of its own, and the two starts that wait for the end of theirs say so."""
+    waited_for = []
+    app.ready_to_send()
+    monkeypatch.setattr(app, "click_start", lambda: None)  # no run: in version 1.8.0 these boxes do not exist
+    monkeypatch.setattr(app, "wait_run_end", waited_for.append)
+    for preview_mode in (False, True):
+        app.set_preview_mode(preview_mode)
+        app.run_stopped_by_three_failures()
+        app.run_with_failures()
+    assert waited_for == [
+        "Sending Stopped", "Complete with Errors", "Preview Stopped", "Preview Finished with Errors"
+    ]
+
+
+def ask_for_a_name():
+    """The app's own box for a name."""
+    from ui.components.dialogs import InputDialog
+
+    return InputDialog.get_text(None, "The box", "Name:")
+
+
+# How each kind of box is opened, the answer announced for it, and what its caller then gets
+BOXES = {
+    "message": (lambda: QMessageBox.question(None, "The box", "Made up?"), "yes", QMessageBox.Yes),
+    "about": (lambda: QMessageBox.about(None, "The box", "Made up"), "ok", None),
+    "input": (ask_for_a_name, "March", ("March", True)),
+    "colour": (lambda: QColorDialog.getColor(title="The box").name(), "#ff0000", "#ff0000"),
+}
+
+
+@pytest.mark.parametrize("kind", BOXES)
+def test_something_happens_while_a_box_stands_open(kind, qapp, dialogs):
+    """10.1: it is done before the caller gets its answer; a box that comes meanwhile gets the answer of its own."""
+    open_it, answer, given = BOXES[kind]
+    seen = []
+
+    def another_box_comes():
+        seen.append(QMessageBox.question(None, "Meanwhile", "Made up?"))
+
+    dialogs.answer("The box", answer, meanwhile=another_box_comes)
+    dialogs.answer("Meanwhile", "no")
+    seen.append(open_it())
+
+    assert seen == [QMessageBox.No, given]
+    # An input box alone is noted when it is closed: only then does the guard know what became of it
+    assert dialogs.titles() == (["Meanwhile", "The box"] if kind == "input" else ["The box", "Meanwhile"])
+
+
+def test_error_while_a_box_stands_open_is_no_error_of_the_app(qapp, dialogs, monkeypatch):
+    """10.1, F8: the app might swallow it. It goes to the hook the fence holds, and the box still gets its answer."""
+    told = []
+    monkeypatch.setattr(sys, "excepthook", lambda _kind, error, _trace: told.append(str(error)))
+    dialogs.answer("The box", "yes", meanwhile=lambda: pytest.fail("made-up failure"))
+
+    try:
+        assert QMessageBox.question(None, "The box", "Made up?") == QMessageBox.Yes
+    except pytest.fail.Exception:
+        told.append("it has reached the app")
+    assert told == ["made-up failure"]
+
+
+@pytest.mark.parametrize("when", ["it stands here already", "it comes later"])
+def test_hold_lets_its_worker_go_soon(when, qapp):
+    """P61: by itself, while the test stands still; but not before the worker has come, and not at once."""
+    hold = Hold("a made-up hold")
+    moments = []
+    worker = threading.Thread(target=lambda: (moments.append(time.monotonic()), hold.stop_here()))
+    if when == "it comes later":
+        hold.release_soon()
+        time.sleep(1.5 * constants.RELEASED_SOON_SECONDS)
+        assert hold.is_set
+    worker.start()
+    if when == "it stands here already":
+        hold.wait_until_reached()
+        moments[0] = time.monotonic()
+        hold.release_soon()
+
+    worker.join(constants.WAIT_SECONDS)
+
+    assert not worker.is_alive()
+    assert time.monotonic() - moments[0] >= 0.9 * constants.RELEASED_SOON_SECONDS  # two clocks, so not to the last bit
+
+
+# For each kind of worker: the step that starts one, the worker, what the window shows once it has taken the result in,
+# and the box that comes with it
+TELLS_ITS_RESULT = {
+    "run": (
+        lambda app, _: app.click_start(), lambda app: app.worker, lambda app: app.status_text(),
+        "Complete: 8 sent, 0 failed", constants.TITLE_COMPLETE,
+    ),
+    "test email": (
+        lambda app, _: app.click_test_email(), lambda app: app.send_tab._test_worker,
+        lambda app: app.progress_lines()[-1], "✓ Test email sent to office@example.com", constants.TITLE_TEST_SENT,
+    ),
+    "connection": (
+        lambda app, _: app.send_tab.start_outlook_init(), lambda app: app.send_tab._init_worker,
+        lambda app: app.online_text(), "✓ Online", None,
+    ),
+    "workbook": (
+        lambda app, office: app.browse_list(office.other_list, wait=False),
+        lambda app: app.window.tab_excel._load_worker,
+        lambda app: app.window.tab_excel.row_count_label.text(), "5 rows", None,
+    ),
+    "folder": (
+        lambda app, office: app.browse_folder(office.other_folder, wait=False),
+        lambda app: app.window.tab_attachments._scan_worker,
+        lambda app: app.window.tab_attachments.scan_status_label.text().partition(" (")[0], "Found 5 files", None,
+    ),
+}
+
+
+@pytest.mark.parametrize("work", TELLS_ITS_RESULT)
+def test_worker_is_held_when_it_has_told_its_result(work, app, office, dialogs):
+    """P61: its thread goes on while its result lies in the window's queue. The next one of its kind is not held."""
+    start, worker_of, seen, result, box = TELLS_ITS_RESULT[work]
+    if work != "connection":
+        app.ready_to_send()
+    if box is not None:
+        dialogs.answer(box, "ok", times=2)
+    hold = app.hold_after_result(work)
+    start(app, office)
+    first, ends_at = worker_of(app), time.monotonic() + constants.WAIT_SECONDS
+    while not hold.reached and time.monotonic() < ends_at:
+        time.sleep(0.01)  # the window does not work meanwhile
+    assert first.isRunning()
+    assert seen(app) != result
+
+    hold.release_soon()  # a window that waits for the thread as soon as it takes the result in would stand still here
+    let_the_window_work()
+    assert seen(app) == result
+    wait_until(lambda: not first.isRunning(), "the end of the thread that was held")
+    if work == "connection":
+        return  # a window that is connected does not connect once more
+    start(app, office)
+    assert worker_of(app) is not first
+    wait_until(lambda: not worker_of(app).isRunning(), "the end of the next one, which nobody holds")
+    let_the_window_work()
+
+
+def test_two_workers_are_held_each_at_its_own_hold(app):
+    """P61: asked for twice, the two next runs are held, one after the other, and not one of them twice."""
+    app.ready_to_send()
+    holds = [app.hold_after_result("run") for _ in range(2)]
+    for hold in holds:
+        hold.release_soon()
+    for reached in ([True, False], [True, True]):
+        app.click_start()
+        app.wait_run_end()
+        assert [hold.reached for hold in holds] == reached
+
+
+@pytest.mark.parametrize("then", ["it goes on", "its window dies"])
+def test_save_of_the_progress_waits_at_its_hold(then, app, outlook, data_folder):
+    """P51: Outlook has answered, and the app is still noting it down. A dead window's save is not made at all."""
+    from utils import file_utils
+
+    app.ready_to_send()
+    app.save_session()
+    in_hand = outlook.hold_send(3)
+    app.click_start()
+    in_hand.wait_until_reached()
+    save = app.hold_next_save()
+    file_utils.save_preference("last_dir/excel", "C:/made-up")
+    assert not save.reached  # that was another file
+    in_hand.release()
+    save.wait_until_reached()
+    assert outlook.sent_to() == FLOW_ADDRESSES[:3]
+    assert app.run_record()["sent"] == [0, 1]
+
+    if then == "it goes on":
+        save.release()
+        app.wait_run_end()
+        assert app.run_record()["sent"] == ALL_EIGHT
+    else:
+        saved_before = saved_files(data_folder)
+        app.kill_and_restart("no")
+        assert saved_files(data_folder) == saved_before
+
+
+def close_by_itself_later(app, monkeypatch):
+    """
+    Gives this window the habit of 1.1 (its plan, 8.8): a Yes during a run only cancels the run, and the window closes
+    by itself when that has ended, and its thread as well.
+    """
+    tab = app.send_tab
+
+    def close_event(window, event):
+        event.setAccepted(not tab.is_sending())
+        if event.isAccepted():
+            return
+        answer = QMessageBox.question(window, "Sending in Progress", "Made up?", QMessageBox.Yes | QMessageBox.No)
+        if answer == QMessageBox.Yes:
+            run = app.worker
+            tab.cancel_btn.click()
+            tab.send_completed.connect(lambda _results: (run.wait(), window.close()))
+
+    monkeypatch.setattr(type(app.window), "closeEvent", close_event)
+
+
+@pytest.mark.parametrize("at", ["an email in hand", "a pause", "its last email"])
+def test_close_waits_for_a_window_that_closes_by_itself(at, app, outlook, dialogs, monkeypatch):
+    """C30: after a Yes the driver lets the run go on, as an Outlook that answers would, and waits for the window."""
+    handed = {"an email in hand": 3, "a pause": 2, "its last email": 8}[at]
+    close_by_itself_later(app, monkeypatch)
+    app.ready_to_send()
+    hold = app.park_at_pause(handed) if at == "a pause" else outlook.hold_send(handed)
+    app.click_start()
+    hold.wait_until_reached()
+    if at == "its last email":  # Cancel comes too late for it: the run reaches its end, and says so
+        dialogs.answer(constants.TITLE_COMPLETE, "ok")
+
+    assert app.close_normally()
+
+    assert app.has_closed
+    assert not app.worker.isRunning()
+    assert outlook.sent_to() == FLOW_ADDRESSES[:handed]
+    assert app.run_record()["sent"] == ALL_EIGHT[:handed]
+
+
+def test_close_with_no_lets_nobody_go(app, outlook):
+    """C30: after a No the run stands where it stood, and the window is as open as before."""
+    app.ready_to_send()
+    hold = outlook.hold_send(3)
+    app.click_start()
+    hold.wait_until_reached()
+
+    assert app.close_normally("no") is False
+
+    assert (hold.is_set, app.worker.isRunning(), app.has_closed) == (True, True, False)
+    hold.release()
+    app.wait_run_end()
+    assert outlook.sent_to() == FLOW_ADDRESSES
+
+
+@pytest.mark.parametrize("app_waits", [True, False], ids=["the app waits", "the app does not wait"])
+def test_close_shows_whose_thread_was_left(app_waits, app, outlook, dialogs, monkeypatch):
+    """P61: whoever is at work when the close is accepted is named. That the window is hidden says nothing."""
+    app.ready_to_send()
+    app.hold_after_result("run").release_soon()  # so that the thread does not end by luck before anybody looks
+    in_hand = outlook.hold_send(3)
+    app.click_start()
+    in_hand.wait_until_reached()
+    assert app.window.isHidden()
+    assert not app.has_closed
+
+    if app_waits:
+        close_by_itself_later(app, monkeypatch)
+        dialogs.answer(constants.TITLE_SENDING_IN_PROGRESS, "yes")
+    else:
+        monkeypatch.setattr(type(app.window), "closeEvent", lambda _window, event: event.accept())
+    assert app.window.close() is app.has_closed is not app_waits
+    in_hand.release()
+
+    assert app.wait_until_closed() == ([] if app_waits else ["SendWorker"])
+    assert app.has_closed
+    with pytest.raises(AssertionError, match="The window of this driver has ended"):
+        app.open_send_tab()
+
+
+def test_window_that_never_closes_says_who_is_left(app, outlook, dialogs, monkeypatch):
+    """C30: wait_until_closed() lets nobody go; in vain it names the worker, and the hold at which he stands."""
+    close_by_itself_later(app, monkeypatch)
+    app.ready_to_send()
+    hold = outlook.hold_send(3)
+    app.click_start()
+    hold.wait_until_reached()
+    dialogs.answer(constants.TITLE_SENDING_IN_PROGRESS, "yes")
+    assert not app.window.close()
+    monkeypatch.setattr(constants, "WAIT_SECONDS", 0.2)
+
+    words = "the window to close by itself; still at work: SendWorker, which stands at hold_send(3)"
+    with pytest.raises(AssertionError, match=re.escape(f"Waited 0.2 seconds in vain for {words}")):
+        app.wait_until_closed()
+    assert hold.is_set
+
+
+@pytest.mark.parametrize("held_as", ["a child of the window", "an attribute of the window"])
+def test_clock_of_closing_fires_when_it_is_told_to(held_as, app, monkeypatch):
+    """P51: its 30 seconds are over at once, by its own signal; a clock for one time then stands still, as with Qt."""
+    import config
+
+    monkeypatch.setattr(config, "CLOSE_WAIT_SECONDS", 30, raising=False)
+    clock, heard = QTimer(app.window if held_as == "a child of the window" else None), []
+    app.window._clock_made_up_here = clock if held_as == "an attribute of the window" else None
+    clock.setInterval(30_000)
+    clock.timeout.connect(lambda: heard.append(clock.isActive()))
+    app.window.tab_compose.set_subject_template("Typed a moment ago")
+    assert app.window.tab_compose._change_timer.isActive()
+    assert not app.close_wait_runs  # another clock of the window runs, and is not taken for it
+
+    clock.start()
+    assert app.close_wait_runs
+    app.fire_close_wait()
+    clock.setSingleShot(True)
+    app.fire_close_wait()
+    assert heard == [True, False]
+    assert not app.close_wait_runs
+
+    clock.start()
+    app.finish()
+    assert not clock.isActive()  # or it would ring in the middle of a later check
+
+
+def test_program_that_ends_at_once_ends_its_window_alone(app, outlook):
+    """P51: the window's `_end_program()` would end the run of the tests. Here it is noted, and the window is dead."""
+    app.ready_to_send()
+    app.save_session()
+    hold = outlook.hold_send(3)
+    app.click_start()
+    hold.wait_until_reached()
+    assert not app.ended_at_once
+
+    app.window._end_program()
+
+    assert app.ended_at_once
+    assert not app.has_closed
+    hold.release()  # Outlook answers after all: it has taken this email, and nobody is left who could note it
+    wait_until(lambda: not app.worker.isRunning(), "the end of the thread")
+    assert outlook.sent_to() == FLOW_ADDRESSES[:3]
+    app = app.kill_and_restart("yes")
+    assert not app.ended_at_once
+    assert app.run_record()["sent"] == [0, 1]

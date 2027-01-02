@@ -86,10 +86,12 @@ Log, Session 0) are still open.
 > **Sub-phase 0.1 The safety net is closed (28-12-2026)**: a test run can no longer touch the
 > office's data, the real Outlook or another program; 865 tests pass and 1 is skipped (T7, which
 > only I run); I ran T7 and tried the practice window ("both parts worked, nothing odd"). No app
-> file has changed. **Now: sub-phase 1.1 Safe buttons · Step .2 Tests first · in progress**. Step .1
+> file changed in 0.1. **Now: sub-phase 1.1 Safe buttons · Step .3 Code · in progress**. Step .1
 > is done (02-01-2027): I answered its twelve questions (Decided 55 to 66; Q26 to Q37 in the Brief)
 > and approved the 17 messages for the screen (Decided 68); Codex has checked the plan, on GPT-6.3-Astra
-> at Ultra, as I want it for 1.1 (Decided 69). In 1.1 Claude goes on
+> at Ultra, as I want it for 1.1 (Decided 69). Step .2 is done too: the checks are written, before any code.
+> **From here until my yes at the close of 1.1 the current documents and the code stand in the second working
+> copy, `C:\Apps-dev\advanced_email_tool`; my usual project folder stays as it is (P48).** In 1.1 Claude goes on
 > from step to step and stops for three things: those words, whether I want a second Codex review, and
 > my sitting (Decided 67); I want it lean (Decided 53). A fresh check of the whole app on 26-12-2026,
 > Codex's check of the plan and the new checks listed 66 more points (G144-G209), all in

@@ -21,14 +21,14 @@
 | Sub-phase | .1 Plan | .2 Tests | .3 Code | .4 Disputes | .5 Break-it | .6 Review | .7 Answers | .7b | .8 Settle | .9 Close |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 0.1 The safety net | done 26-12-2026 | done 28-12-2026 | done 28-12-2026 (the gate) | skipped: no disputes | done 28-12-2026, one pass by Codex | with .5 | done 28-12-2026 | declined | with .7 | done 28-12-2026 |
-| 1.1 Safe buttons | done 02-01-2027 | in progress | — | — | — | — | — | — | — | — |
+| 1.1 Safe buttons | done 02-01-2027 | done 02-01-2027 | in progress | — | — | — | — | — | — | — |
 | 1.2 The record of a run | — | — | — | — | — | — | — | — | — | — |
 | 1.3 A failed save, a changed email | — | — | — | — | — | — | — | — | — | — |
 
 "—" means not started. **0.1 is closed (28-12-2026):** a test run can no longer touch the office's data, the
 real Outlook or another program; 865 checks pass; you have run T7 and tried the practice window ("both parts
-worked, nothing odd"). Nothing in the app has changed. **Now:** 1.1, the first sub-phase that changes the app.
-It begins with its questions to you; its nine steps stand at the end of its block in Section 3.
+worked, nothing odd"). **Now:** 1.1, the first sub-phase that changes the app. Your answers, the plan and the
+checks are there; the code is being written. Its nine steps stand at the end of its block in Section 3.
 
 ---
 
@@ -397,7 +397,10 @@ tests; Assumption S):
   list is loaded (G1), and version 1.8.0 would send without asking first (G2). *Added 26-12-2026:*
   it also settles points 17 to 20 of Section 2.3 in `Phase 0.1 facts - Check of 26-12-2026.md`.
   Point 18 needs one more question for you: after a stopped run, sending anything else makes the
-  app forget the clients still waiting (G145).
+  app forget the clients still waiting (G145). *Added 02-01-2027:* the question of 1.1 before another
+  list is opened ("the app can no longer offer them for Retry") is not true any more once the app
+  remembers them, so the plan of 1.2 names that question, its words in *New Session* and *Load
+  Profile*, and their checks.
 
 #### 1.3 A failed save stops the run; a changed email is announced
 

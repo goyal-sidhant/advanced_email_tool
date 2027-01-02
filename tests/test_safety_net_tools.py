@@ -30,6 +30,8 @@ CHANGE LOG:
 | 28-12-2026 | Created | Sub-phase 0.1, part E: the author's two tools            |
 | 28-12-2026 | Changed | What Codex found (step .7): one more check, and two that |
 |            |         | see more                                                 |
+| 02-01-2027 | Changed | Sub-phase 1.1: the button that loads a made-up campaign; |
+|            |         | a Preview run ends in a box of its own                   |
 """
 
 # Group 1: Python standard library
@@ -476,7 +478,7 @@ def test_practice_switches_do_what_they_say(switch, start_practice, gate):
         click_client(practice, BHARAT)
         app.set_preview_mode(True)
         app.click_start()
-        app.wait_run_end()
+        app.wait_run_end(constants.TITLE_COMPLETE_IN_PREVIEW_MODE)
 
         shown = wait_for_emails(practice, 6)
         assert all(re.fullmatch(r"\d\d:\d\d:\d\d", line[0]) for line in shown)
@@ -522,6 +524,62 @@ def test_practice_switches_do_what_they_say(switch, start_practice, gate):
         assert not practice.switches.no_outlook.isChecked()
         assert app.online_text() == "✓ Online"
     assert gate.breaches == []
+
+
+@pytest.mark.parametrize("when", ["at first", "answered with No", "during a run"])
+def test_practice_button_loads_a_made_up_campaign(when, start_practice, dialogs):
+    """
+    Point 238: one click, the app's own question and box, and no file window; what the line beside the button says is
+    then all that is left to do. During a run the click does nothing.
+    """
+    practice, app = start_practice()
+    office, switches = practice.office, practice.switches
+    button, line = switches.load_button.geometry(), switches.what_comes_next.geometry()
+    assert switches.load_button.text() == "Load a made-up list, letter and files"
+    assert switches.what_comes_next.text() == "Then open 6. Send in the big window and click Start Sending."
+    assert button.bottom() < switches.clients.geometry().top()
+    assert button.right() < line.left()
+    assert button.top() <= line.center().y() <= button.bottom()
+
+    if when == "during a run":
+        three_clients_ready(app)
+        park = app.park_at_pause(1)
+        app.click_start()
+        park.wait_until_reached()
+    else:
+        app.open_send_tab()
+        dialogs.answer(constants.TITLE_LOAD_PROFILE_QUESTION, "yes" if when == "at first" else "no")
+    before, boxes_before = app.set_up(), len(dialogs.shown)
+    if when == "at first":
+        dialogs.answer(constants.TITLE_PROFILE_LOADED, "ok")
+
+    switches.load_button.click()
+    app.wait_for_reads()
+
+    came = [box.title for box in dialogs.shown[boxes_before:]]
+    if when != "at first":
+        assert came == (["Load Profile?"] if when == "answered with No" else [])
+        assert app.set_up() == before
+        assert app.window.tab_widget.currentWidget() is app.send_tab
+        if when == "during a run":
+            park.release()
+            app.wait_run_end()
+            assert practice.outlook.sent_to() == [ASHA, BHARAT, CHANDRA]
+        return
+
+    assert came == ["Load Profile?", "Profile Loaded"]
+    assert app.window.tab_widget.currentIndex() == 0
+    now = app.set_up()
+    assert (now["rows"], now["subject"]) == (office.other_clients, "Audit papers for {Client Name}")
+    assert now["everyone"] == [office.other_notice.as_posix()]
+    app.open_send_tab()
+    app.click_start()
+    app.wait_run_end()
+    shown = [line[1:] for line in wait_for_emails(practice, 5)]
+    its_files = "Audit_Checklist.pdf, 301_Audit.pdf"
+    assert shown[0] == ["indus@example.org", "Audit papers for Indus Mills", its_files, "sent"]
+    assert {line[-1] for line in shown} == {"sent"}
+    app.load_profile(office.other_profile)  # by the app's own menu: there its file window comes as ever
 
 
 def test_practice_ends_with_its_main_window(tool, qapp, monkeypatch):

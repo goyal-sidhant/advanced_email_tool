@@ -22,19 +22,25 @@ WHY THE GUARD NEVER RAISES:
   test (tests/support/fence.py, uncaught_errors_noted). So a box nobody answered gets a safe answer, is
   noted, and fails its test afterwards (F9).
 
+WHAT HAPPENS WHILE A BOX STANDS OPEN:
+- On the real screen the app goes on behind an open box: a run ends, a reading arrives, a timer fires. Here every box
+  is answered at once, so a check says what shall happen before: answer(title, "yes", meanwhile=something_to_do).
+
 CHANGE LOG:
 | Date       | Change  | Why                                                         |
 |------------|---------|-------------------------------------------------------------|
 | 26-12-2026 | Created | Sub-phase 0.1, part A: off-screen, an unanswered box ends   |
 |            |         | the whole run or blocks it for ever                         |
 | 27-12-2026 | Changed | Only descriptions: what five checkers found (plan, 16.4)    |
+| 02-01-2027 | Changed | Sub-phase 1.1: something can happen while a box stands open |
 """
 
 # Group 1: Python standard library
+import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 # Group 2: Third-party libraries
 from PyQt5.QtGui import QColor
@@ -60,6 +66,13 @@ _BUTTONS = {
 }
 _SAFE_WORDS = ("cancel", "no", "ok")  # the safe answer: the first of these that the box offers (F7)
 _YES_OR_NO = QMessageBox.Yes | QMessageBox.No  # what Qt offers when a question names no buttons
+
+
+class _Reply(NamedTuple):
+    """What answer() has announced for one box: its words, and what shall happen while that box stands open."""
+
+    words: str | None  # None: nothing was announced
+    meanwhile: Callable[[], Any] | None = None
 
 
 @dataclass(frozen=True)
@@ -90,7 +103,7 @@ class DialogGuard:
 
     def __init__(self) -> None:
         """WHAT: A guard with nothing announced and nothing noted. CALLED BY: tests/conftest.py."""
-        self._replies: list[tuple[str, str]] = []
+        self._replies: list[tuple[str, _Reply]] = []
         self._paths: list[tuple[str, list[str]]] = []
         self._entries: list[str] = []
         self._shown: list[ShownDialog] = []
@@ -99,10 +112,10 @@ class DialogGuard:
     # -------------------------------------------------------------------------
     # What a test announces
     # -------------------------------------------------------------------------
-    def answer(self, title: str, reply: str, times: int = 1) -> None:
+    def answer(self, title: str, reply: str, times: int = 1, meanwhile: Callable[[], Any] | None = None) -> None:
         """
         WHAT:
-            The next box with exactly this title gets this reply.
+            The next box with exactly this title gets this reply; before that `meanwhile` is done, if there is one.
 
         WHY ADDED:
             A check says beforehand which box it expects and how a person would answer it.
@@ -114,17 +127,24 @@ class DialogGuard:
             - Several answers for one title → used in the order in which they were announced
             - A reply the box does not offer → is used up and counts as no answer
             - An answer that is never used → fails the test (P23)
+            - `meanwhile` brings boxes of its own → each gets the answer announced for its title. They stand behind this
+              one in `shown`, for it is noted first; only an input box is noted when it is closed, after them
+            - `meanwhile` fails → the app, which might catch it like an error of its own, never hears of it. It goes to
+              Python's hook for errors nobody has caught, which the fence holds (F8): so the test is red, whatever the
+              app does then. The box gets its reply all the same
 
         PARAMETERS:
             title (str): the title of the box, best taken from tests/support/constants.py.
             reply (str): yes, no, cancel or ok; for an input box the text to type, confirmed with OK
                 (cancel is a click on Cancel there too); for a colour chooser the name of the colour.
             times (int): for how many boxes of this title it holds.
+            meanwhile (Callable[[], Any] | None): done while the box stands open, such as the release() of a hold and
+                the wait for what comes of it, or a look at the window. What it gives back is not used.
 
         RETURNS:
             None
         """
-        self._replies.extend([(title, reply)] * times)
+        self._replies.extend([(title, _Reply(reply, meanwhile))] * times)
 
     def answer_file(self, title: str, paths: list[Path]) -> None:
         """
@@ -261,7 +281,7 @@ class DialogGuard:
     def _take(announced: list[tuple[str, Any]], title: str) -> Any:
         """
         WHAT: The first thing announced for this title, taken off the list; None if there is none.
-        CALLED BY: the stand-ins for boxes, file windows, dialogs and the colour chooser
+        CALLED BY: _take_reply(), and the stand-ins for file windows
         RETURNS: The reply or the paths.
         """
         for position, (announced_title, reply) in enumerate(announced):
@@ -269,6 +289,28 @@ class DialogGuard:
                 del announced[position]
                 return reply
         return None
+
+    def _take_reply(self, title: str) -> tuple[str | None, Callable[[], None]]:
+        """
+        WHAT: The words announced for this title, and what is to be done while the box stands open. Taken off the list
+              before anything of it is done, so that a second box of this title gets the next answer.
+        CALLED BY: the stand-ins for message boxes, dialogs and the colour chooser
+        RETURNS: When nothing was announced None, and a function that does nothing.
+        """
+        announced = self._take(self._replies, title) or _Reply(None)
+
+        def let_it_happen() -> None:
+            """WHAT: Does what the check has asked for. An error goes to Python's hook (F8). RETURNS: Nothing."""
+            if announced.meanwhile is None:
+                return
+            try:
+                announced.meanwhile()
+            except (KeyboardInterrupt, SystemExit):
+                raise
+            except BaseException:  # pytest.fail() is no ordinary Exception
+                sys.excepthook(*sys.exc_info())
+
+        return announced.words, let_it_happen
 
     def _message_box(self, kind: str, usual_buttons: Any) -> Callable[..., Any]:
         """
@@ -298,18 +340,21 @@ class DialogGuard:
         ) -> QMessageBox.StandardButton:
             """WHAT: One message box, answered at once. CALLED BY: the app. RETURNS: The button."""
             offered = [word for word, button in _BUTTONS.items() if int(buttons) & int(button)]
-            reply = self._take(self._replies, title)
+            reply, let_it_happen = self._take_reply(title)
             was_answered = reply in offered
             if not was_answered:
                 reply = next((word for word in _SAFE_WORDS if word in offered), None)
             self._note(kind, title, text, reply, was_answered)
+            let_it_happen()
             return _BUTTONS[reply] if reply else QMessageBox.NoButton
 
         return message_box
 
     def _about_box(self, parent: Any, caption: str, text: str) -> None:
         """WHAT: The stand-in for QMessageBox.about: one button, OK. CALLED BY: the app. RETURNS: Nothing."""
-        self._note("about", caption, text, "ok", self._take(self._replies, caption) == "ok")
+        reply, let_it_happen = self._take_reply(caption)
+        self._note("about", caption, text, "ok", reply == "ok")
+        let_it_happen()
 
     def _choose(self, kind: str, title: str, place: str, most: int | None) -> list[str]:
         """
@@ -360,10 +405,11 @@ class DialogGuard:
         CALLED BY: the app
         RETURNS: The colour announced by its name, or one that is not valid, as after a click on Cancel.
         """
-        reply = self._take(self._replies, title)
+        reply, let_it_happen = self._take_reply(title)
         colour = QColor(reply) if reply is not None else QColor()
         was_answered = colour.isValid() or reply == "cancel"
         self._note("colour", title, "", colour.name() if colour.isValid() else None, was_answered)
+        let_it_happen()
         return colour
 
     def _run_dialog(self, dialog: QDialog) -> int:
@@ -392,7 +438,8 @@ class DialogGuard:
         title = dialog.windowTitle()
         text = "\n".join(label.text() for label in dialog.findChildren(QLabel) if label.text())
         field = dialog.findChild(QLineEdit) or dialog.findChild(QTextEdit)
-        reply = self._take(self._replies, title)
+        reply, let_it_happen = self._take_reply(title)
+        let_it_happen()
 
         is_text = field is not None and reply not in (None, "cancel")
         if is_text:

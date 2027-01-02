@@ -5,6 +5,7 @@ Tests for the Send tab's cancel/resume wiring (no real Outlook involved).
 import pytest
 
 from core.email_builder import Email
+from support import constants
 
 
 @pytest.fixture
@@ -60,7 +61,7 @@ def test_full_run_completes_checkpoint(tab):
     assert not tab.checkpoint_manager.has_incomplete_session()
 
 
-def test_resume_continues_checkpoint_and_sends_only_remaining(tab, monkeypatch):
+def test_resume_continues_checkpoint_and_sends_only_remaining(tab, monkeypatch, dialogs):
     tab._emails = _emails([0, 1, 2])
     tab.checkpoint_manager.start_session([0, 1, 2])
     tab.checkpoint_manager.record_success(0)
@@ -72,6 +73,8 @@ def test_resume_continues_checkpoint_and_sends_only_remaining(tab, monkeypatch):
         tab, "_launch_send", lambda emails: launched.append(emails)
     )
 
+    # Since 1.1 Resume asks first (C4)
+    dialogs.answer(constants.TITLE_CONFIRM_RESUME, "yes")
     tab._resume_sending()
 
     assert len(launched) == 1

@@ -5,7 +5,7 @@ PURPOSE: One point at which a worker thread of the app waits until the test lets
          test itself, during which the window goes on working.
 
 CONTAINS:
-- Hold                       — the point: stop_here(), reached, wait_until_reached(), release()
+- Hold                       — the point: stop_here(), reached, wait_until_reached(), release(), release_soon()
 - wait_until()               — the test waits for something while the window works
 - let_the_window_work()      — the window handles what is still queued, such as the late result of a worker
 For tests/conftest.py alone (not locked):
@@ -24,6 +24,8 @@ HOW A TEST USES IT:
 - It never makes a Hold itself. It asks for one: outlook.hold_send(3), app.park_at_pause(2), app.hold_next_scan().
 - Then in this order: the click that starts the worker, hold.wait_until_reached(), what is to be looked at or done
   meanwhile, hold.release(), and a wait for the end: a worker that is let go needs a moment.
+- From version 1.9.0 on the app itself waits for a worker that has told its result, and its window stands still
+  meanwhile. The test stands still with it and could not say release(): it says hold.release_soon() before.
 - Only the fixture `outlook` and the driver let holds go when a test ends. A test that makes a pretend Outlook of its
   own, and uses it without the driver, calls its release_holds(drop=True) itself: otherwise a worker left at such a hold
   waits out its 30 seconds, and the harmless test that is running then is red (tried).
@@ -34,6 +36,8 @@ CHANGE LOG:
 | 27-12-2026 | Created | Sub-phase 0.1, part B: what happens during a run must not depend on speed |
 | 28-12-2026 | Changed | A wait can have a time of its own (point 138)                             |
 | 28-12-2026 | Changed | Only descriptions (plan of 0.1, 16.8, points 109 and 110)                 |
+| 02-01-2027 | Changed | Sub-phase 1.1: release_soon(), for a window that stands still while it    |
+|            |         | waits for the worker that is held here                                    |
 """
 
 # Group 1: Python standard library
@@ -228,3 +232,35 @@ class Hold:
         RETURNS: Nothing, and at once: whoever needs the worker's next step waits for it.
         """
         self._is_released.set()
+
+    def release_soon(self) -> None:
+        """
+        WHAT:
+            The worker is let go by itself, a moment after it has got here, also while the window stands still.
+
+        WHY ADDED:
+            From 1.1 on the app waits for the thread of a worker that has told its result, without a limit, before
+            another one takes its place or the window goes (plan of 1.1, P61). It does so in the window's own thread,
+            where the test runs as well: nobody is left there who could say release().
+
+        CALLED BY:
+            → the tests, before the step in which the app has to wait. Mostly with AppHarness.hold_after_result()
+
+        EDGE CASES HANDLED:
+            - The worker stands here already → the moment begins now
+            - It comes only later, or never → the moment begins when it comes; a release() before ends the matter
+            - The app does not wait for it → it still stands here for a moment: what a check looks at then, such as the
+              thread of a run beside a window that has closed, shows it
+
+        RETURNS:
+            None, and at once.
+        """
+
+        def let_go() -> None:
+            """WHAT: Waits for the worker and then for the moment. CALLED BY: a thread of its own. RETURNS: Nothing."""
+            while self.is_set and not self._has_been_reached.wait(constants.LOOK_AGAIN_SECONDS):
+                pass
+            sleep(constants.RELEASED_SOON_SECONDS)
+            self.release()
+
+        threading.Thread(target=let_go, daemon=True).start()

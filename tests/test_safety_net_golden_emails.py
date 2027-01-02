@@ -1,16 +1,16 @@
 """
 FILE: tests/test_safety_net_golden_emails.py
 
-PURPOSE: Writes down, email by email, what version 1.8.0 hands to Outlook for the ten golden clients, and what becomes
-         of the Universal BCC, of a picture in the letter and of Preview (plan of 0.1, Section 10.6; the approved T2).
+PURPOSE: Writes down, email by email, what the app hands to Outlook for the ten golden clients, and what becomes of the
+         Universal BCC, of a picture in the letter and of Preview (plan of 0.1, Section 10.6; the approved T2).
 
 CONTAINS:
-- the golden file: tests/golden/emails_v1_8_0.json, and what one entry of it holds (plan of 0.1, 9.3)
+- what one entry of the golden file holds (plan of 0.1, 9.3)
 - the checks of Section 10.6, in its order
 
 DEPENDS ON:
-- tests/golden/emails_v1_8_0.json → worked out by hand from Section 9.3 and the rules in words, before the app was asked
-                                    (plan of 0.1, Section 12)
+- tests/golden/emails.json → worked out by hand from Section 9.3 and the rules in words, before the app was asked (plan
+                             of 0.1, Section 12); tests/support/golden_emails.py reads and compares it
 - tests/conftest.py → the fixtures `app`, `office`, `outlook`, `dialogs`
 - tests/support/    → the driver of the window, the pretend Outlook, the made-up office
 
@@ -21,12 +21,19 @@ HOW TO READ IT:
 - "Office ready" is app.ready_to_send(). A row is the place of a client in the list, counted from 0.
 - `null` in the golden file stands for a field the app never set: NEVER_ASSIGNED of the pretend Outlook.
 - The golden file is never written by a program of this project. When a decided change of the app alters an email, the
-  test writer works the new text out by hand and changes the file; when nobody has decided it, the app is wrong.
+  test writer works the new text out by hand and changes the file; when nobody has decided it, the app is wrong. Up to
+  sub-phase 1.1 it was called emails_v1_8_0.json: since then the Universal BCC of the campaign `and`, which is typed
+  after the letter, counts as well, and nothing else in it has changed.
+- The same campaign by Resume Previous and Retry Failed, and in Preview mode: tests/test_safe_buttons.py.
 
 CHANGE LOG:
 | Date       | Change  | Why                                                                   |
 |------------|---------|-----------------------------------------------------------------------|
 | 28-12-2026 | Created | Sub-phase 0.1, part C: who gets which text and which files, today     |
+| 02-01-2027 | Changed | Sub-phase 1.1 (C18, Q31): the Universal BCC counts as it stands in    |
+|            |         | its box, so G61 and this half of G4 are closed: eight lines of the    |
+|            |         | golden file, one check, five markers. What compares an email with the |
+|            |         | file has moved to tests/support/golden_emails.py, for other checks    |
 """
 
 # Group 1: Python standard library
@@ -44,11 +51,10 @@ from PyQt5.QtGui import QImage
 # Group 3: This project's modules
 from support import constants
 from support.fake_outlook import NEVER_ASSIGNED, plain_text
+from support.golden_emails import GOLDEN_FILE, HANDED, differences_from, golden_entries
 
 pins_today = pytest.mark.pins_today
 
-GOLDEN_FILE = Path(__file__).with_name("golden") / "emails_v1_8_0.json"
-HANDED = "handed"  # the `outcome` of a client who got the email
 FIELDS = {"row", "outcome", "to", "cc", "bcc", "subject", "body_text", "everyone", "client_files"}
 
 # Qt writes this line into every letter. Its curly brackets are no variable (R16)
@@ -65,31 +71,6 @@ FOR_EVERYONE, OF_THE_CLIENT = "📎", "🔗"
 # =============================================================================
 # THE GOLDEN EMAILS
 # =============================================================================
-def differences_from(entry, item, client):
-    """Every field in which the email that was handed over is not what the golden file says: client, field, both."""
-    names = [file["name"] for file in item.attachments]
-    how_many = len(entry["everyone"])
-    handed = {
-        "to": item.to,
-        "cc": item.cc,
-        "bcc": item.bcc,
-        "subject": item.subject,
-        "body_text": item.body_text,
-        "everyone": names[:how_many],
-        "client_files": sorted(names[how_many:]),  # the app does not sort them itself
-        "times sent": item.send_count,
-        "times displayed": item.display_count,
-    }
-    stored = {"times sent": 1, "times displayed": 0} | {
-        field: NEVER_ASSIGNED if value is None else value for field, value in entry.items()
-    }
-    return [
-        f"row {entry['row']} ({client['Client Name']}), {field}: stored {stored[field]!r}, handed {value!r}"
-        for field, value in handed.items()
-        if value != stored[field]
-    ]
-
-
 @pins_today(gap="G6", closes_in="Change 7")
 @pins_today(gap="G9", closes_in="not decided")
 @pins_today(gap="G11", closes_in="accepted")
@@ -101,18 +82,16 @@ def differences_from(entry, item, client):
     "campaign",
     [
         "or",
-        pytest.param(
-            "and", marks=[pins_today(gap="G4", closes_in="Change 3"), pins_today(gap="G12", closes_in="not decided")]
-        ),
+        pytest.param("and", marks=pins_today(gap="G12", closes_in="not decided")),
     ],
 )
 def test_golden_emails(campaign, app, office, outlook):
     """
-    Pins today's behaviour — G6, G9, G11, G31, G32, G33, G52, and in `and` also G4 and G12; change only through the
-    Brief. A whole campaign of 9.3 through the real window: every client is handed exactly the email of the golden file,
-    once, and nobody else gets one (R2, R5, R6, R12, R16 to R20, R22 to R25).
+    Pins today's behaviour — G6, G9, G11, G31, G32, G33, G52, and in `and` also G12; change only through the Brief. A
+    whole campaign of 9.3 through the real window: every client is handed exactly the email of the golden file, once,
+    and nobody else gets one (C18, R2, R5, R6, R12, R16 to R20, R22 to R25).
     """
-    entries = json.loads(GOLDEN_FILE.read_text(encoding="utf-8"))[campaign]
+    entries = golden_entries(campaign)
     app.ready_to_send(f"golden {campaign}")
     # An email that was handed over does not say any more for which row it was
     assert [email.row_index for email in app.emails()] == [entry["row"] for entry in entries]
@@ -159,36 +138,28 @@ def test_golden_file_is_complete(office):
 # =============================================================================
 # THE UNIVERSAL BCC
 # =============================================================================
-NOT_READ_WHEN_TYPED_LAST = pins_today(gap="G4", closes_in="Change 3")
-KEPT_AFTER_IT_WAS_REMOVED = pins_today(gap="G61", closes_in="Change 3")
-
-
 @pytest.mark.parametrize(
-    "in_the_box_before, typed_last, bcc_of_the_first_run",
+    "in_the_box_before, typed_last",
     [
-        pytest.param("", RECORDS, NEVER_ASSIGNED, id="typed last", marks=NOT_READ_WHEN_TYPED_LAST),
-        pytest.param(OLD_RECORDS, "", OLD_RECORDS, id="emptied", marks=KEPT_AFTER_IT_WAS_REMOVED),
-        pytest.param(
-            OLD_RECORDS,
-            RECORDS,
-            OLD_RECORDS,
-            id="replaced",
-            marks=[NOT_READ_WHEN_TYPED_LAST, KEPT_AFTER_IT_WAS_REMOVED],
-        ),
+        pytest.param("", RECORDS, id="typed last"),
+        pytest.param(OLD_RECORDS, "", id="emptied"),
+        pytest.param(OLD_RECORDS, RECORDS, id="replaced"),
     ],
 )
-def test_universal_bcc_after_the_letter(in_the_box_before, typed_last, bcc_of_the_first_run, app, outlook):
+def test_universal_bcc_after_the_letter(in_the_box_before, typed_last, app, outlook):
     """
-    Pins today's behaviour — G4 and G61; change only through the Brief. The box counts as it stood when the subject or
-    the letter was last changed: an address typed later gets nothing, one that was removed goes on getting everything.
+    C18, R6: every email the Send tab puts together carries the box as it stands, also when the letter was written
+    before: an address typed last, none when the box was emptied, the new one alone when it was replaced. A later change
+    of the letter brings no older address back. (Up to version 1.8.0: G4 and G61.)
     """
     app.ready_to_send()
     app.compose(subject="Return of {Client Name}", universal_bcc=in_the_box_before)
     app.compose(universal_bcc=typed_last)
     app.open_send_tab()
+    assert [email.bcc for email in app.emails()] == [[typed_last] if typed_last else []] * 8
     app.click_start()
     app.wait_run_end()
-    assert [item.bcc for item in outlook.items] == [bcc_of_the_first_run] * 8
+    assert [item.bcc for item in outlook.items] == [typed_last or NEVER_ASSIGNED] * 8
 
     app.compose(subject="Return for {Client Name}")
     app.open_send_tab()
