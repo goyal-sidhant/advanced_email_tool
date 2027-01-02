@@ -1292,6 +1292,9 @@ ends, an exchange entry after every response, and the session entry at .9 Close.
   should see was seen (`Phase 1.1 shown able to fail.md`). Three small flaws came to light and are repaired, each with a check (`tests/test_regressions_1_1.py`).
 - 02-01-2027 | 1.1.4 Disputes | done | One dispute (D1), ruled by the test writer: the check was wrong in its last line, the code stays. After a Resume in which nobody
   fails, a client whose email had failed before it stays behind *Retry Failed* (BH1). The whole suite: 1134 passed, 1 skipped of 1135.
+- 02-01-2027 | 1.1.5 Break-it tests | done | Codex wrote 14 checks (`tests/test_breakit_1_1_client_mail.py`); 10 failed: eight real defects, two of them serious, and two
+  cases on which the plan is silent. Report word for word, with each failure sorted: `Phase 1.1 Codex break-it checks.md`.
+- 02-01-2027 | 1.1.6 Fixes + code review | in progress | All ten are repaired (P66, P67); the whole suite: 1150 passed, 1 skipped of 1151. Next: Codex reviews all code of 1.1.
 
 ### Exchanges
 

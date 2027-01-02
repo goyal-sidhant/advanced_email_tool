@@ -77,6 +77,7 @@ NOBODY_TICKED_TO_RETRY = (
     "None of the clients whose email failed is ticked in the list on the screen.\n\n"
     "If they are still in the list, tick them on the Recipients tab and click Retry again."
 )
+RUN_CANNOT_BE_READ = "The saved progress of this run could not be read just now. Please try again in a moment."
 NOT_NOTED = "If you send some of them yourself from Outlook, this app does not note it."
 PREVIEW_STOPPED_LINE = "Three emails in a row could not be opened, so the app stopped."
 PREVIEW_STOPPED = (

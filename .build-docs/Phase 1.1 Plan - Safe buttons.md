@@ -175,6 +175,8 @@ All of them stand in `ui/send_texts.py`. `\n` is a new line. Numbers and address
 | 16 with failures, title `Preview Finished with Errors` | `6 emails were opened in Outlook, 2 could not be opened. Nothing was sent.` |
 | 16 after a cancelled run, no box | `3 emails were opened in Outlook, then the run was cancelled. Nothing was sent.`; with failures `2 emails were opened in Outlook, 1 could not be opened, then the run was cancelled. Nothing was sent.` (The email in hand still opens after the click, and closing the app cancels too: so nothing is said about the moment or the click) |
 | 17, in the progress list | `Three emails in a row could not be opened, so the app stopped.` |
+| *Resume Failed*, when the progress file cannot be read at the click (another program holds it) | `The saved progress of this run could not be read just now. Please try again in a moment.` (The other two reasons as today) |
+| A run in Preview mode that breaks off with an error | The line and the status line as 16 (without `then the run was cancelled`), and the same sentence below the error in the box `Send Error` |
 | The status line after 17 | As 16 with failures: `2 emails were opened in Outlook, 3 could not be opened. Nothing was sent.` |
 | The signs in front of the lines of a run in Preview mode | 15 `ℹ` · the line after Cancel `⚠` (as today) · the last line `ℹ`, with failures `⚠` · 17 `✗` |
 | Above the progress list after a run in Preview mode | `Opened: 8/8` (opened / opened and failed) |
@@ -202,7 +204,7 @@ Titles: `TITLE_CONFIRM_RESUME`, `TITLE_CONFIRM_RETRY`, `TITLE_PLEASE_WAIT`, `TIT
 `TITLE_SENDING_IN_PROGRESS`, `TITLE_FAILED_EMAILS_LEFT`, `TITLE_PREVIEW_FINISHED`, `TITLE_PREVIEW_FINISHED_WITH_ERRORS`,
 `TITLE_PREVIEW_STOPPED`, each with the words of Section 7. Messages without a number: `EXCEL_IS_BEING_READ` (first sentence of 6),
 `EXCEL_IS_BEING_READ_MESSAGE` (6), `FOLDER_IS_BEING_READ`, `FOLDER_IS_BEING_READ_MESSAGE` (7), `SESSION_NOT_SAVED` (8),
-`NOBODY_TICKED_TO_RETRY`, `PREVIEW_STOPPED_LINE`, `PREVIEW_STOPPED` (17), `NO_ADDRESS`. Whose emails:
+`NOBODY_TICKED_TO_RETRY`, `PREVIEW_STOPPED_LINE`, `PREVIEW_STOPPED` (17), `NO_ADDRESS`, `RUN_CANNOT_BE_READ`. Whose emails:
 `STILL_WAITING`, `EMAIL_FAILED`.
 
 **`addresses` is always one entry for each client (row), in the order of the list:** the To line of that client's email, several addresses joined by `"; "`; `""` for a client without one. Two
@@ -260,7 +262,7 @@ During a **Rescan** of the same folder the files read before go on counting unti
 
 | Offers | Rule |
 |---|---|
-| `connect_to_window(put_emails_together, get_reason_to_wait, save_session) -> None` | The three functions of P57. Never called (the tab alone): the emails of `set_emails()` are used, nothing waits, and there is no session to save |
+| `connect_to_window(put_emails_together, get_reason_to_wait, take_session) -> None` | The three functions of P57. `take_session()` takes the session as it stands and gives back the function that saves exactly that (P66). Never called (the tab alone): the emails of `set_emails()` are used, nothing waits, and there is no session to save |
 | `run_ended` (signal) | No email goes out any more, however the run ended; the box about it has not come yet |
 | `run_told` (signal) | That box, if there was one, has been closed. `send_completed(dict)` stays as it is |
 | `is_preview_run() -> bool` | Whether the newest run only opens its emails |
@@ -291,18 +293,18 @@ hidden while a run goes. After a worker error neither comes back by itself; when
 4. Nobody to send to → today's boxes (`No emails to send.`, `No emails to test.`, `Resume Failed` with its two texts), or `Nothing to Retry` with its new text (P56).
 5. The question: Start as today, in Preview mode 4; Resume 1 (with 2) or 5; Retry 3 or 5; the test email as today. **No:** the record, the buttons, the
    lines and the status line are as before, and the click has saved nothing. (The automatic save goes on as always; it may fall into the time a question stands open.)
-6. (Not for the test email.) The session is saved. It fails → box 8, and nothing else happens.
+6. (Not for the test email.) The session is saved **as it was at the click**, like the emails (P66). It fails → box 8, and nothing else happens. Something else has begun to go out meanwhile → nothing happens (the second lock; nobody can bring that about by hand).
 7. The mailbox chosen in "Send from" is taken. (For the test email this comes before step 5, as today: its question names the address it goes to.) A real run opens its record (Start, Retry) or goes on with
    the one there is (Resume). **A run in Preview mode opens, changes and closes no record**, and its worker notes nothing down, whatever the app still holds of a run before.
-8. The run begins.
+8. The run begins. Whether it is one in Preview mode was settled at the click, with the question; the tick is not read again.
 
-- **Resume** reads the record only, until the Yes. **Retry** sends to the clients of the last real run whose email failed and who are ticked now. That run is
+- **Resume** reads the record only, until the Yes, also when it looks up why there is nothing to resume. **Retry** sends to the clients of the last real run whose email failed and who are ticked now. That run is
   the run together with the Resumes that went on with it: a client whose email failed before a Resume stays behind Retry, also when nobody fails in that Resume, and also when this client was not ticked at it (the question then says so).
   After the app has been closed, the first Resume brings back those who are ticked then; the others stay forgotten (P62; G75, 1.2).
 - **The end of any run:** the buttons can be used again, the session is saved (P55), `run_ended`; then lines and box; then `run_told`. After a worker error the record stays unfinished, and from then on nothing more is noted into it.
 - **What the run was started with stays with it:** its emails, and the clients whose email fails, whatever is ticked, read or opened meanwhile.
 - **The end of a run in Preview mode:** the line, the status line and the box say how many emails were opened and that nothing was sent. What stood there
-  before comes back: Resume when the record is unfinished, Retry when clients are left. Cancelled → no box, like a real one. Three failures in a row → 17.
+  before comes back: Resume when the record is unfinished, Retry when clients are left. Cancelled → no box, like a real one. Three failures in a row → 17. An error of the worker → the same numbers in the line, the status line and the box.
 - **`set_emails()`** (the tab is opened, or a reading has ended): while something is being read the status line says that; while a test email is going out
   it stays as it is.
 
@@ -330,13 +332,13 @@ hidden while a run goes. After a worker error neither comes back by itself; when
   After the Yes the leftovers of the Send tab go; after Load Profile tab 1 is in front.
 - **Another list:** `may_leave_list` asks 14 when `get_failed_clients()` names somebody; `another_list_opened` clears the leftovers.
 - **Closing** (`closeEvent`): no run → as today. A run: 12. No → everything goes on. Yes → the run is cancelled, the tabs and the menus are greyed out, the line
-  at the bottom says what it waits for, and when `run_told` comes the window closes by itself. A second click on the X does nothing. If the run has ended
+  at the bottom says what it waits for, and when `run_told` comes the window closes by itself. A second click on the X does nothing, also while the box at the end of the run stands open. If the run has ended
   while the question stood open, the window closes at once. The thread of the run is waited for before the window goes.
 - **30 seconds after the Yes**, and every 30 seconds after that:
   - Outlook has no email in hand, because the app is still noting its answer down → it goes on waiting, without a question.
   - Otherwise everything can be used again, and 13 is asked. **No** → the app stays open, also when the run has ended meanwhile; the run ends as cancelled, and Resume offers the others. The clock stops: 13 comes again only after another click on the X and another Yes. **Yes** → looked at once more: the
-    run has ended → the window closes as usual; Outlook has answered and the app is noting that down → it waits again as after the first Yes; Outlook still has the email → the log says `Closed while Outlook was still busy with the
-    email to …: nobody knows whether it went`, the place of the window is saved, **the session stays as it was saved when the run started**, and the program ends at once (`_end_program()`).
+    run has ended → the window closes as usual; the place of the window is saved (that may take a moment, in which Outlook may answer); then Outlook is looked at last: it has answered and the app is noting that down → it waits again as after the first Yes; it still has the email → the log says `Closed while Outlook was still busy with the
+    email to …: nobody knows whether it went`, **the session stays as it was saved when the run started**, and the program ends at once (`_end_program()`).
 - The clock of these 30 seconds stops when the run ends, so a box about the run that nobody has closed yet does not bring 13.
 
 ### 8.9 Names the checks hold on to
@@ -676,3 +678,12 @@ Made at step .3 (02-01-2027). None changes what the author has decided.
 **Found while the faults were planted (.3b), and repaired, each with its check in `tests/test_regressions_1_1.py`:** the keys Ctrl+1 to Ctrl+6, Ctrl+Tab and Ctrl+Shift+Tab still changed the tab while the window waited to close,
 and put another line in the place of the one at the bottom (8.8); a folder chosen right after *New Session*, while the one before was still coming to its end, left `No folder selected` and no bar on tab 3 (8.4);
 and a *Refresh* after only the capitals of the sheet's name had changed in Excel counted as another list, so that *Retry Failed* went without a question (P50, Q34).
+
+**Made at step .6, after Codex's break-it checks** (`Phase 1.1 Codex break-it checks.md`: 14 checks, 10 of them red, all ten repaired):
+
+- **P66. The session is taken at the click** and saved after the Yes. Until then it was read from the screen after the Yes; nobody can change the screen while the question blocks the window, but the rule is now true by itself.
+- **P67. The forced end looks at Outlook last.** What may be slow (the place of the window) comes before it, so an answer that arrives meanwhile is noted, and that client is not sent to again.
+- The reason of `Resume Failed` is only looked up (`_say_why_nothing_can_be_resumed()`). Version 1.8.0 and the first version of 1.1 asked `resume_session()` for it, which took the run up without a Yes when the file could be read again by then.
+- A list counts as being read until its rows, columns and ticks stand in the window, and the mark goes also when something breaks on the way.
+- *Rescan* and *Generate Report* stay grey when the client files were switched off during a reading (older than 1.1; its place was rewritten here).
+- The status line keeps `Sending test email...` when another list is opened meanwhile.

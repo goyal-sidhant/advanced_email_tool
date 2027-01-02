@@ -361,6 +361,7 @@ class TabAttachments(QWidget):
 
         EDGE CASES HANDLED:
             - Another folder has been chosen meanwhile, or none (New Session) → these files count for nothing
+            - The client files were switched off meanwhile → Rescan and Generate Report stay grey
 
         PARAMETERS:
             count (int), message (str): told by the worker; the line for the screen comes from take_over().
@@ -374,10 +375,10 @@ class TabAttachments(QWidget):
             return
         count, message = self.attachment_matcher.take_over(self._scan_worker.reading)
         self.progress_bar.setVisible(False)
-        self.scan_btn.setEnabled(True)
+        self.scan_btn.setEnabled(self.is_dynamic_enabled())
         # Add hint about Rescan button
         self.scan_status_label.setText(f"{message}. Use 'Rescan' to refresh.")
-        self.report_btn.setEnabled(count > 0)
+        self.report_btn.setEnabled(self.is_dynamic_enabled() and count > 0)
 
         # Update match statistics if identifiers available
         if self._identifiers:
@@ -394,7 +395,7 @@ class TabAttachments(QWidget):
             self._read_what_is_chosen_now()
             return
         self.progress_bar.setVisible(False)
-        self.scan_btn.setEnabled(True)
+        self.scan_btn.setEnabled(self.is_dynamic_enabled())
         self.scan_status_label.setText(f"Error: {error}")
         show_error(self, "Scan Error", error)
         self.reading_ended.emit()

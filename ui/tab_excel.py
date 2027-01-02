@@ -464,23 +464,27 @@ class TabExcel(QWidget):
         RETURNS:
             None
         """
-        self._is_loading = False
         self._set_loading(False)
 
         if not ok:
+            self._is_loading = False
             self.row_count_label.setText("")
             show_error(self, "Error Loading File", error)
             self.reading_ended.emit()
             return
 
-        self._file_path = file_path
-        place = self._describe_place(file_path, self.excel_handler.worksheet.title, *start)
-        is_another_list = self._place_of_list is not None and (is_chosen_anew or place != self._place_of_list)
-        self._place_of_list = place
-        if is_another_list:
-            self.another_list_opened.emit()
-        if on_success:
-            on_success()
+        # Until the rows, columns and ticks stand in the window the list still counts as being read
+        try:
+            self._file_path = file_path
+            place = self._describe_place(file_path, self.excel_handler.worksheet.title, *start)
+            is_another_list = self._place_of_list is not None and (is_chosen_anew or place != self._place_of_list)
+            self._place_of_list = place
+            if is_another_list:
+                self.another_list_opened.emit()
+            if on_success:
+                on_success()
+        finally:
+            self._is_loading = False
         self.reading_ended.emit()
 
     def _set_loading(self, loading: bool) -> None:

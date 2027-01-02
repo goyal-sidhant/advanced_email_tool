@@ -5,7 +5,7 @@ Main application window coordinating all tabs.
 """
 
 import os
-from typing import Optional, Dict, Any, List
+from typing import Callable, Optional, Dict, Any, List
 from PyQt5.QtWidgets import (
     QApplication, QMainWindow, QTabWidget, QWidget, QVBoxLayout, QLabel,
     QStatusBar, QMenuBar, QMenu, QAction, QMessageBox, QShortcut
@@ -320,7 +320,7 @@ class MainWindow(QMainWindow):
 
         # What the Send tab asks at a click, and what it tells about a run
         self.tab_send.connect_to_window(
-            self._put_emails_together, self._get_reason_to_wait, self.auto_save_manager.save_now
+            self._put_emails_together, self._get_reason_to_wait, self._take_session
         )
         self.tab_send.send_started.connect(self._on_run_started)
         self.tab_send.run_ended.connect(self._on_run_ended)
@@ -554,6 +554,29 @@ class MainWindow(QMainWindow):
             return emails
         finally:
             QApplication.restoreOverrideCursor()
+
+    def _take_session(self) -> Callable[[], bool]:
+        """
+        WHAT:
+            Takes the session as it stands on the screen at this moment, and gives back the function that saves exactly
+            that, whatever is on the screen by then.
+
+        WHY ADDED:
+            What is saved when a run starts has to belong to the emails of that run, which are those of the click (C31,
+            C33): after a crash Resume goes on with the saved letter and ticks.
+
+        CALLED BY:
+            → ui/tab_send.py → _prepare_click(), _end_run()
+
+        CALLS:
+            → self → _get_session_state()
+            → data/session_manager.py → save_session(), when the function is called
+
+        RETURNS:
+            Callable[[], bool]: saves it; False when that failed.
+        """
+        state = self._get_session_state()
+        return lambda: self.session_manager.save_session(state)
 
     def _get_reason_to_wait(self) -> str:
         """
@@ -864,7 +887,7 @@ class MainWindow(QMainWindow):
             → self → _ask_to_close_anyway(), when Outlook does not finish that email in time
 
         EDGE CASES HANDLED:
-            - Closed once more while it waits → nothing new happens
+            - Closed once more while it waits, also while the box at the end of the run stands open → nothing new happens
             - The run has ended while the question stood open → closes at once
             - The email in hand was the last one → the box at the end of the run comes first, as always
 
@@ -874,11 +897,12 @@ class MainWindow(QMainWindow):
         RETURNS:
             None
         """
+        if self._is_closing:
+            event.ignore()
+            return
+
         # Check if sending
         if self.tab_send.is_sending():
-            if self._is_closing:
-                event.ignore()
-                return
             reply = QMessageBox.question(
                 self,
                 send_texts.TITLE_SENDING_IN_PROGRESS,
@@ -901,11 +925,12 @@ class MainWindow(QMainWindow):
         self.auto_save_manager.save_now()
         self.auto_save_manager.stop()
         self._save_window_place()
+        self.logger.info("Application closing")
         event.accept()
 
     def _save_window_place(self) -> None:
         """
-        WHAT: The last thing the app does before it ends: the size and place of the window, and a line in the log.
+        WHAT: Saves the size and place of the window for the next start.
         CALLED BY: closeEvent(), _ask_to_close_anyway()
         RETURNS: Nothing.
         """
@@ -915,8 +940,6 @@ class MainWindow(QMainWindow):
             'window_geometry',
             bytes(self.saveGeometry().toBase64()).decode('ascii')
         )
-
-        self.logger.info("Application closing")
 
     def _close_when_run_has_ended(self) -> None:
         """
@@ -977,7 +1000,8 @@ class MainWindow(QMainWindow):
 
         EDGE CASES HANDLED:
             - Outlook has answered, and the app is still noting that down on a slow disk → it goes on waiting: closed now,
-              it would not know of an email that went, and Resume would send it again. The same after a Yes
+              it would not know of an email that went, and Resume would send it again. The same after a Yes, and when
+              Outlook answers while the place of the window is being saved: so that comes first, and the look at Outlook last
             - The run has ended while this question stood open → after a Yes the window closes in the usual way
             - No → the app stays open; the run is cancelled, and Resume Previous offers the others when it has ended
             - The program ends here → the session stays as it was saved when the run started (C33)
@@ -998,6 +1022,7 @@ class MainWindow(QMainWindow):
         if not self.tab_send.is_sending():
             self.close()
             return
+        self._save_window_place()
         if self.tab_send.get_address_in_hand() is None:
             self._close_when_run_has_ended()
             return
@@ -1005,8 +1030,6 @@ class MainWindow(QMainWindow):
             f"Closed while Outlook was still opening the email to {address}; nothing was sent" if is_preview
             else f"Closed while Outlook was still busy with the email to {address}: nobody knows whether it went"
         )
-        self.auto_save_manager.stop()
-        self._save_window_place()
         self._end_program()
 
     @staticmethod

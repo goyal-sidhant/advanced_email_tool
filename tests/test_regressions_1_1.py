@@ -8,10 +8,13 @@ CONTAINS:
 - test_tab_keys_do_nothing_while_the_window_waits_to_close — Ctrl+1 to Ctrl+6, Ctrl+Tab and Ctrl+Shift+Tab
 - test_line_under_the_folder_says_that_it_is_being_read    — a folder chosen right after New Session
 - test_capitals_of_a_sheet_name_make_no_other_list         — Refresh after the sheet was renamed from Clients to CLIENTS
+- test_progress_file_that_cannot_be_read_is_said_plainly   — Resume while another program holds the file
+- test_nothing_starts_beside_what_began_meanwhile          — something goes out while the question of Start stands open
 
 DEPENDS ON:
 - tests/conftest.py → the fixtures `app`, `office`, `outlook`, `dialogs`
 - tests/support/    → the driver of the window, the pretend Outlook, the titles of the boxes
+- data/checkpoint.py → one of its reads is refused
 
 USED BY:
 - pytest
@@ -20,6 +23,7 @@ CHANGE LOG:
 | Date       | Change  | Why                                                                                       |
 |------------|---------|-------------------------------------------------------------------------------------------|
 | 02-01-2027 | Created | Three flaws that the coder's helpers saw while they planted faults (step .3b)             |
+| 02-01-2027 | Changed | Step .6: what the repairs after Codex's break-it checks brought, and no check of its held |
 """
 
 # Group 2: Third-party libraries
@@ -115,3 +119,53 @@ def test_capitals_of_a_sheet_name_make_no_other_list(app, office, outlook, dialo
     app.wait_run_end()
     assert sorted(outlook.sent_to()) == sorted(set(outlook.sent_to()))
     assert len(outlook.sent_to()) == 8
+
+
+def test_progress_file_that_cannot_be_read_is_said_plainly(app, outlook, dialogs, monkeypatch):
+    """
+    Plan of 1.1, 7.2 and 8.6 (Codex's second finding): another program holds the progress file when Resume is clicked. The box
+    says so, and nobody can take it for "there is nothing to resume". A moment later the same click works.
+    """
+    from data import checkpoint
+
+    app.ready_to_send()
+    app.run_cancelled_after(2)
+
+    def refuse(path, *arguments, **named):
+        """In the place of Python's open(): Windows refuses to read the file."""
+        raise PermissionError(13, "The process cannot access the file because it is being used by another process", path)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(checkpoint, "open", refuse, raising=False)
+        dialogs.answer(constants.TITLE_RESUME_FAILED, "ok")
+        app.click_resume(answer=None)
+    assert dialogs.shown[-1].text == "The saved progress of this run could not be read just now. Please try again in a moment."
+    assert len(outlook.sent_to()) == 2
+
+    app.click_resume()
+    app.wait_run_end()
+    assert len(outlook.sent_to()) == len(set(outlook.sent_to())) == 8
+
+
+def test_nothing_starts_beside_what_began_meanwhile(app, outlook, dialogs):
+    """
+    C30, plan of 1.1, 8.6 (a remark of Codex): one thing at a time also holds when something has begun to go out while the
+    question of Start stood open. A person cannot bring that about, for the question blocks the window; this is the second lock.
+    """
+    app.ready_to_send()
+    held = outlook.hold_send(1)
+
+    def begin_a_test_email():
+        """The click on Send Test Email First arrives while the question of Start is there."""
+        dialogs.answer(constants.TITLE_SEND_TEST_EMAIL, "yes")
+        app.send_tab._send_test_email()
+
+    dialogs.answer(constants.TITLE_CONFIRM_SEND, "yes", meanwhile=begin_a_test_email)
+    app.click_start(answer=None)
+    held.wait_until_reached()
+    assert app.worker is None
+    assert app.run_record() is None
+
+    held.release()
+    app.wait_test_email_end()
+    assert outlook.sent_to() == [constants.OFFICE_MAILBOX[1]]

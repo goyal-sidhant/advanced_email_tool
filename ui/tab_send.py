@@ -102,8 +102,9 @@ class SendWorker(QThread):
             self.finished.emit(results)
 
         except Exception as e:
+            self.address_in_hand = None  # whatever Outlook did with that email, it does nothing with it any more
             self.error.emit(str(e))
-    
+
     def cancel(self):
         self._cancelled = True
 
@@ -204,10 +205,14 @@ class TabSend(QWidget):
         # Row → address of the clients behind Retry Failed: their email failed in the last real run, which is the run
         # together with the Resumes that went on with it, and they have none since
         self._failed_clients: Dict[int, str] = {}
+        # How many emails of the run that is going have gone out (or were opened), and how many have failed
+        self._done_count = 0
+        self._failed_count = 0
         # What only the main window can do; see connect_to_window()
         self._put_emails_together: Optional[Callable[[], List[Email]]] = None
         self._get_reason_to_wait: Callable[[], str] = lambda: ""
-        self._save_session: Callable[[], bool] = lambda: True
+        self._take_session: Callable[[], Callable[[], bool]] = lambda: lambda: True
+        self._save_session_of_click: Callable[[], bool] = lambda: True
 
         self._setup_ui()
 
@@ -444,7 +449,7 @@ class TabSend(QWidget):
         self,
         put_emails_together: Callable[[], List[Email]],
         get_reason_to_wait: Callable[[], str],
-        save_session: Callable[[], bool]
+        take_session: Callable[[], Callable[[], bool]]
     ) -> None:
         """
         WHAT:
@@ -464,14 +469,15 @@ class TabSend(QWidget):
         PARAMETERS:
             put_emails_together: gives the emails from the list, ticks, letter and files on the screen now.
             get_reason_to_wait: gives the message why nothing can be sent now, or "".
-            save_session: saves the session; False when that failed.
+            take_session: takes the session as it stands now, and gives the function that saves exactly that; this one
+                gives False when the save failed.
 
         RETURNS:
             None
         """
         self._put_emails_together = put_emails_together
         self._get_reason_to_wait = get_reason_to_wait
-        self._save_session = save_session
+        self._take_session = take_session
 
     def _update_buttons(self) -> None:
         """
@@ -578,8 +584,8 @@ class TabSend(QWidget):
     def _prepare_click(self) -> bool:
         """
         WHAT:
-            What each of the four send buttons does first: looks whether something can go out now, and puts the emails
-            together from what is on the screen.
+            What each of the four send buttons does first: looks whether something can go out now, puts the emails
+            together from what is on the screen, and takes the session as it stands with them.
 
         WHY ADDED:
             The emails were put together when the tab was opened, and the buttons acted on them later: an earlier
@@ -604,12 +610,14 @@ class TabSend(QWidget):
         if self._put_emails_together is not None:
             self._emails = self._put_emails_together()
             self._update_summary()
+        self._save_session_of_click = self._take_session()
         return True
 
     def _save_session_first(self) -> bool:
         """
         WHAT:
-            Saves the session as a run starts. When that fails, the run does not start, and a box says why (C33, Q33).
+            Saves the session as a run starts: as it was at the click, like the emails of the run. When that fails, the
+            run does not start, and a box says why (C33, Q33).
 
         WHY ADDED:
             After a crash the app brought back an older campaign, and Resume went on with that (G70).
@@ -617,10 +625,16 @@ class TabSend(QWidget):
         CALLED BY:
             → self → _start_sending(), _resume_sending(), _retry_failed(), after the person's Yes
 
+        EDGE CASES HANDLED:
+            - Something else has begun to go out while the question stood open → this run does not start (the question
+              blocks the window, so nobody can bring that about by hand; this is the second lock)
+
         RETURNS:
             bool: whether the run may start.
         """
-        if self._save_session():
+        if self._is_sending or self._is_testing:
+            return False
+        if self._save_session_of_click():
             return True
         show_error(self, send_texts.TITLE_NOT_STARTED, send_texts.SESSION_NOT_SAVED)
         return False
@@ -708,7 +722,7 @@ class TabSend(QWidget):
             QMessageBox.Yes | QMessageBox.No
         )
 
-        if reply != QMessageBox.Yes:
+        if reply != QMessageBox.Yes or self._is_sending or self._is_testing:
             return
 
         # Create test email (copy of first email, sent to self)
@@ -801,6 +815,7 @@ class TabSend(QWidget):
             self.outlook_sender.select_account(account_email)
 
         # A run in Preview mode leaves the record of a real one alone (C16)
+        self._is_preview_run = preview_mode
         if not preview_mode:
             self._open_record(emails, account_email)
 
@@ -836,14 +851,19 @@ class TabSend(QWidget):
         self._failed_clients = {}
 
     def _launch_send(self, emails: List[Email]) -> None:
-        """Start the send worker for the given emails (checkpoint already set up)."""
-        preview_mode = self.preview_check.isChecked()
+        """
+        Start the send worker for the given emails (checkpoint already set up).
+
+        _is_preview_run is set by the three callers, from the tick as it was when they asked: a question that said
+        "Nothing is sent" must never be followed by a run that sends.
+        """
+        preview_mode = self._is_preview_run
         self.wait_for_ended_threads()
 
         # Update UI
         self._is_sending = True
         self._is_cancelled = False
-        self._is_preview_run = preview_mode
+        self._done_count = self._failed_count = 0
         self._shown_before_preview = (not self.resume_btn.isHidden(), not self.retry_btn.isHidden())
         self._send_started_at = time.monotonic()
         self._update_buttons()
@@ -859,8 +879,6 @@ class TabSend(QWidget):
             len(emails)
         )
 
-        self.send_started.emit()
-
         # Start worker
         self._send_worker = SendWorker(
             self.outlook_sender,
@@ -873,6 +891,7 @@ class TabSend(QWidget):
         self._send_worker.sending.connect(self._on_sending)
         self._send_worker.finished.connect(self._on_finished)
         self._send_worker.error.connect(self._on_error)
+        self.send_started.emit()  # whoever hears it finds the worker of this run, not that of the one before
         self._send_worker.start()
 
     def _cancel_sending(self) -> None:
@@ -906,7 +925,7 @@ class TabSend(QWidget):
               after the person's Yes: until then the record is only read
 
         EDGE CASES HANDLED:
-            - There is no unfinished run any more → "Resume Failed", with the reason
+            - There is no unfinished run any more, or its file cannot be read just now → "Resume Failed", with the reason
             - None of the waiting clients is ticked in the list on the screen → "Resume Failed", as before
             - Some of them are not → the question says so
             - No → neither the record nor a button has changed
@@ -923,8 +942,7 @@ class TabSend(QWidget):
         emails = self._emails
         unfinished = self.checkpoint_manager.get_incomplete_session_info()
         if unfinished is None:
-            _, msg, _ = self.checkpoint_manager.resume_session()  # begins nothing here: it only says why
-            show_error(self, "Resume Failed", msg)
+            show_error(self, "Resume Failed", self._say_why_nothing_can_be_resumed())
             return
 
         # Send only the rows the checkpoint says are still pending,
@@ -962,6 +980,7 @@ class TabSend(QWidget):
         if account_email:
             self.outlook_sender.select_account(account_email)
 
+        self._is_preview_run = preview_mode
         if not preview_mode:
             is_from_before = unfinished['session_id'] != self.checkpoint_manager.session_id
             success, msg, _ = self.checkpoint_manager.resume_session()
@@ -972,6 +991,30 @@ class TabSend(QWidget):
                 self._failed_clients = self._find_failed_clients(emails)
             self.progress_log.log_info(msg)
         self._launch_send(resume_emails)
+
+    def _say_why_nothing_can_be_resumed(self) -> str:
+        """
+        WHAT:
+            Why a click on Resume Previous has found no unfinished run. It only looks, and changes nothing.
+
+        WHY ADDED:
+            resume_session() was asked for the reason. When another program had held the file for a moment only, that
+            second look could read it: the run was taken up without anybody's Yes, and the clients whose email had
+            failed before were forgotten afterwards.
+
+        CALLED BY:
+            → self → _resume_sending()
+
+        RETURNS:
+            str: the message for the box.
+        """
+        manager = self.checkpoint_manager
+        if not manager.checkpoint_file.exists():
+            return "No checkpoint found"
+        # Nothing could be read from it, or something can be now: then the first look had failed
+        if manager._load_checkpoint() is None or manager.has_incomplete_session():
+            return send_texts.RUN_CANNOT_BE_READ
+        return "No incomplete session to resume"
 
     def _find_failed_clients(self, emails: List[Email]) -> Dict[int, str]:
         """
@@ -999,6 +1042,10 @@ class TabSend(QWidget):
     def _on_progress(self, current: int, total: int, email: str, success: bool, message: str) -> None:
         """Handle progress updates."""
         self.progress_log.set_progress(current, total)
+        if success:
+            self._done_count += 1
+        else:
+            self._failed_count += 1
 
         if not success:
             self.progress_log.log_error(f"Failed: {email} - {message}")
@@ -1126,7 +1173,7 @@ class TabSend(QWidget):
             was_resume_shown, was_retry_shown = self._shown_before_preview
             self.resume_btn.setVisible(was_resume_shown)
             self.retry_btn.setVisible(was_retry_shown)
-        self._save_session()
+        self._take_session()()
         self.run_ended.emit()
 
     def _finish_preview_run(self, results: dict) -> None:
@@ -1199,6 +1246,7 @@ class TabSend(QWidget):
         EDGE CASES HANDLED:
             - An unfinished run is on record → only the button goes: the record stays, and Resume Previous is offered
               again when this tab is opened
+            - A test email is going out → the status line goes on saying so
 
         RETURNS:
             None
@@ -1209,7 +1257,8 @@ class TabSend(QWidget):
         self.resume_btn.setVisible(False)
         self.progress_log.clear()
         self._update_summary()
-        self.status_label.setText("Ready")
+        if not self._is_testing:
+            self.status_label.setText("Ready")
 
     def _retry_failed(self) -> None:
         """
@@ -1261,6 +1310,7 @@ class TabSend(QWidget):
             self.outlook_sender.select_account(account_email)
 
         # Fresh checkpoint session covering just the failed rows
+        self._is_preview_run = preview_mode
         if not preview_mode:
             self._open_record(retry_emails, account_email)
 
@@ -1271,15 +1321,24 @@ class TabSend(QWidget):
     
     @pyqtSlot(str)
     def _on_error(self, error: str) -> None:
-        """Handle send error: the run has broken off. What was noted stays, and Resume Previous can go on with it."""
+        """
+        Handle send error: the run has broken off. What was noted stays, and Resume Previous can go on with it.
+
+        A run in Preview mode says here, too, how many emails were opened and that nothing was sent (C16).
+        """
         if not self._is_preview_run:
             self._close_record(is_finished=False)
         self._end_run()
 
         self.progress_log.log_error(f"Error: {error}")
-        self.status_label.setText("Error occurred")
-
-        show_error(self, "Send Error", error)
+        if self._is_preview_run:
+            how_it_ended = send_texts.describe_preview_end(self._done_count, self._failed_count, is_cancelled=False)
+            self.progress_log.end_preview(how_it_ended, self._done_count, self._failed_count)
+            self.status_label.setText(how_it_ended)
+            show_error(self, "Send Error", f"{error}\n\n{how_it_ended}")
+        else:
+            self.status_label.setText("Error occurred")
+            show_error(self, "Send Error", error)
         self.run_told.emit()
 
     def get_selected_account(self) -> Optional[str]:
